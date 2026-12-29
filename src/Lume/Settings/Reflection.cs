@@ -21,10 +21,10 @@ public partial class SettingsWindow
     }
     void ReflectionCaption(){
         ReflectionNote.Text=_settings.ReflectionStyle switch{
-            0=>"丝绸 · 宽而柔和的反光，适合人声与轻音乐。",
-            1=>"黑胶 · 两束柔光沿唱片纹理移动，随镲片和鼓点轻轻展开。",
-            2=>"金属 · 细窄的银白高光，突出清晰的节奏。",
-            _=>"流光 · 高频触发单向扫光，运动惯性决定扫过时间。"
+            0=>Ui.T("丝绸 · 宽而柔和的反光，适合人声与轻音乐。"),
+            1=>Ui.T("黑胶 · 两束柔光沿唱片纹理移动，随镲片和鼓点轻轻展开。"),
+            2=>Ui.T("金属 · 细窄的银白高光，突出清晰的节奏。"),
+            _=>Ui.T("流光 · 高频触发单向扫光，运动惯性决定扫过时间。")
         };
         RTwin.IsEnabled=_settings.ReflectionStyle!=3;
     }

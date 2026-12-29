@@ -185,6 +185,6 @@ public partial class MainWindow
         int i=doc.SnapshotAt(PositionForLyrics()).Index;
         string accuracy=doc.Instrumental?Ui.T("纯音乐"):doc.TimingPending?Ui.T("正在匹配逐字时间"):!doc.IsSynced?Ui.T("无时间轴"):
              i>=0&&i<doc.Lines.Count&&doc.Lines[i].Words is {Length:>0}?Ui.T("当前行有逐字时间"):Ui.T("行级时间 · 逐字估算");
-        return (Ui.IsEnglish?$"{doc.Provider} · {accuracy} · Offset {SongOffset():+0;-0;0} ms":$"{doc.Provider}  ·  {accuracy}  ·  校准 {SongOffset():+0;-0;0} ms");
+        return (Ui.IsEnglish?$"{Ui.Provider(doc.Provider)} · {accuracy} · Offset {SongOffset():+0;-0;0} ms":$"{Ui.Provider(doc.Provider)}  ·  {accuracy}  ·  校准 {SongOffset():+0;-0;0} ms");
     }
 }

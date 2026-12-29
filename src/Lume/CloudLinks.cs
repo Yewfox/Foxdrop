@@ -11,10 +11,11 @@ public partial class SettingsWindow
 {
     internal record Plan(string Exe,List<LinkEdit> Edits,List<string> Active,bool Backup);
     static string Menu=>Environment.GetFolderPath(Environment.SpecialFolder.Programs);
-    static string EntryName(string file)=>file==""?"已有开机启动项":
+    static string EntryName(string file)=>file==""?Ui.T("已有开机启动项"):
         (file.StartsWith(Menu+@"\",StringComparison.OrdinalIgnoreCase)||
         file.StartsWith(Environment.GetFolderPath(Environment.SpecialFolder.CommonPrograms)+@"\",StringComparison.OrdinalIgnoreCase)
-        ?Ui.T("开始菜单"):Ui.T("桌面"))+"  ›  "+Path.GetFileNameWithoutExtension(file);
+        ?Ui.T("开始菜单"):Ui.T("桌面"))+"  ›  "+Ui.T(Path.GetFileNameWithoutExtension(file));
+    static string EntryDisplay(string file)=>file=="" || Ui.IsEnglish && Ui.HasHan(file)?EntryName(file):file;
     static bool ValidExe(string? path)=>!string.IsNullOrWhiteSpace(path)&&!path.StartsWith(@"\\") &&
         Path.IsPathFullyQualified(path)&&MediaService.IsCloudMusic(path)&&File.Exists(path);
     internal static bool Configured(string args)
@@ -36,7 +37,7 @@ public partial class SettingsWindow
             var root=Environment.GetFolderPath(folder);
             if(string.IsNullOrEmpty(root))continue;
             bool menu=folder is Environment.SpecialFolder.Programs or Environment.SpecialFolder.CommonPrograms;
-            foreach(var dir in new[]{root,Path.Combine(root,Ui.T("网易云音乐"))})
+            foreach(var dir in new[]{root,Path.Combine(root,"网易云音乐")})
             {
                 if(!Directory.Exists(dir))continue;
                 foreach(var file in Directory.EnumerateFiles(dir,"*.lnk"))
@@ -90,8 +91,8 @@ public partial class SettingsWindow
     {
         if(Menu=="")return false;
         var relative=Path.GetRelativePath(Menu,path);
-        return new[]{"网易云音乐.lnk","cloudmusic.lnk",Path.Combine(Ui.T("网易云音乐"),"网易云音乐.lnk"),
-            Path.Combine(Ui.T("网易云音乐"),"cloudmusic.lnk")}.Contains(relative,StringComparer.OrdinalIgnoreCase);
+        return new[]{"网易云音乐.lnk","cloudmusic.lnk",Path.Combine("网易云音乐","网易云音乐.lnk"),
+            Path.Combine("网易云音乐","cloudmusic.lnk")}.Contains(relative,StringComparer.OrdinalIgnoreCase);
     }
     internal static int RepairLinks(Plan plan,string granted)
     {
@@ -123,10 +124,10 @@ public partial class SettingsWindow
         {
             if(edit.Path=="")
             {
-                if(CloudRun()!=edit.Before)throw new IOException("开机启动项已变化");
+                if(CloudRun()!=edit.Before)throw new IOException(Ui.T("开机启动项已变化"));
                 using var key=Registry.CurrentUser.CreateSubKey(RunKey);
                 key.SetValue("cloudmusic",edit.After);
-                if(CloudRun()!=edit.After)throw new IOException("未能保存开机启动项");
+                if(CloudRun()!=edit.After)throw new IOException(Ui.T("未能保存开机启动项"));
                 continue;
             }
             if(edit.Created)
@@ -145,7 +146,7 @@ public partial class SettingsWindow
             link.Arguments=edit.After;
             link.Save();
             dynamic check=shell.CreateShortcut(edit.Path);
-            if(check.TargetPath!=edit.Exe || check.Arguments!=edit.After)throw new IOException("未能保存快捷方式");
+            if(check.TargetPath!=edit.Exe || check.Arguments!=edit.After)throw new IOException(Ui.T("未能保存快捷方式"));
         }
     }
 
@@ -156,7 +157,7 @@ public partial class SettingsWindow
         {
             var plan=ScanLinks(File.Exists(detectedCloud)?detectedCloud:_settings.CloudMusicPath);
             visibleLink=plan.Active.FirstOrDefault(x=>x!="");
-            CloudEntries.Text=plan.Active.Count>0?"精确同步入口\n"+string.Join("\n",plan.Active.Select(p=>p==""?EntryName(p):EntryName(p)+"\n"+p))+
+            CloudEntries.Text=plan.Active.Count>0?Ui.T("精确同步入口\n")+string.Join("\n",plan.Active.Select(p=>p=="" || Ui.IsEnglish && Ui.HasHan(p)?EntryName(p):EntryName(p)+"\n"+p))+
                 Ui.T("\n完全退出网易云后，从上面的入口重新启动。"):Ui.T("未找到已配置的启动入口。");
             if(plan.Edits.Count>0 && (Owner as MainWindow)?.SmartMedia.SmartPath.Length is not >0)CloudEntries.Text+=Ui.T("\n检测到未配置或被覆盖的入口，请点击「配置 / 修复启动入口」。");
             LocateCloud.Visibility=visibleLink!=null?Visibility.Visible:Visibility.Collapsed;
@@ -187,7 +188,7 @@ public partial class SettingsWindow
             card.Detail.Text=Ui.T("已打开的网易云不会自动应用启动参数。重启会中断播放，并开启本机调试端口 127.0.0.1:9223，其他本机程序也可能访问或控制网易云。");
             card.VersionLine.Text=Ui.T("网易云音乐");
             card.Badge.Text=saved?Ui.T("已配置"):Ui.T("已有入口");
-            card.Notes.Text=string.Join("\n",paths.Select(x=>x==""?EntryName(x):x));
+            card.Notes.Text=string.Join("\n",paths.Select(EntryDisplay));
             card.Next.Content=Ui.T("立即重启并检测");
             card.Back.Content=Ui.T("稍后再说");
             if(link!=null)
@@ -229,7 +230,7 @@ public partial class SettingsWindow
         card.Heading.Text=automatic?Ui.T("网易云没有返回实时进度"):Ui.T("配置网易云精确同步");
         card.Detail.Text=Ui.T("精确同步可让歌词跟随拖动。确认后，下列入口会开启本机调试端口 127.0.0.1:9223，其他本机程序也可能访问或控制网易云。可在 Foxdrop 设置中还原。");
         card.VersionLine.Text=Ui.T("网易云音乐");card.Badge.Text=Ui.T("重启网易云后生效");
-        card.Notes.Text=string.Join("\n",plan.Edits.Select(x=>(x.Created?"新增  ":"修改  ")+(x.Path==""?EntryName(""):x.Path)));
+        card.Notes.Text=string.Join("\n",plan.Edits.Select(x=>(x.Created?Ui.T("新增  "):Ui.T("修改  "))+EntryDisplay(x.Path)));
         card.Next.Content=Ui.T("一键配置精确同步");
         card.Proceed=()=>{
             try
@@ -241,7 +242,7 @@ public partial class SettingsWindow
             catch(Exception ex)
             {
                 card.Next.IsEnabled=false;card.Status.Visibility=Visibility.Visible;
-                card.Status.Text=Ui.T("未能完成全部配置，请在音源与唱片中检查或还原。")+ex.Message;
+                card.Status.Text=Ui.T("未能完成全部配置，请在音源与唱片中检查或还原。")+Ui.Error(ex);
             }
         };
         return card;

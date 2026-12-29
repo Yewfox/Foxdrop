@@ -97,7 +97,7 @@ public sealed partial class MediaService
         smartStop=new();
         SmartPath=path;nextRepair=0;RepairNote="";
         smartSeen=0;
-        SmartNote=path==""?"":"已授权，将在网易云下次启动时自动检查。";
+        SmartNote=path==""?"":Ui.T("已授权，将在网易云下次启动时自动检查。");
         SmartChanged?.Invoke();
         if(path!="" && AllowCloud && _initialized)ProbeCloud();
     }

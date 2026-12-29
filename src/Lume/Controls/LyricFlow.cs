@@ -103,7 +103,7 @@ internal sealed partial class LyricFlow
     internal static string? Countdown(WidgetSettings s,LyricsDocument doc,int i,double seconds){
         if(!s.StudioGap||!IsInterlude(doc,i,seconds))return null;
         int remaining=(int)Math.Ceiling(doc.Lines[i+1].Time.TotalSeconds-seconds);
-        return remaining>0?"♪  "+remaining+" 秒":null;
+        return remaining>0?"♪  "+remaining+Ui.T(" 秒"):null;
     }
     private bool _dots, _lastMotion;
     private double _lastTime=double.NaN, _previousMs=double.NaN;

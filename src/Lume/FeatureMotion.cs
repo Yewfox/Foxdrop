@@ -28,7 +28,7 @@ public partial class MainWindow{
                 var b=new Button{Content=label,Width=36,ToolTip=hint,Foreground=Brushes.White,Background=Brushes.Transparent,BorderThickness=new Thickness(0),Cursor=Cursors.Hand,FontSize=16};
                 b.Click+=handler;DockPanel.SetDock(b,Dock.Right);controls.Children.Add(b);return b;
             }
-            Key("›|","下一首",NextButton_Click);ribbonPlay=Key("▶","播放或暂停",PlayButton_Click);Key("|‹","上一首",PrevButton_Click);
+            Key("›|",Ui.T("下一首"),NextButton_Click);ribbonPlay=Key("▶",Ui.T("播放或暂停"),PlayButton_Click);Key("|‹",Ui.T("上一首"),PrevButton_Click);
             ribbonTitle=new TextBlock{VerticalAlignment=VerticalAlignment.Center,TextTrimming=TextTrimming.CharacterEllipsis,Foreground=Brushes.White,FontSize=13};controls.Children.Add(ribbonTitle);root.Children.Add(controls);
             ribbonFill=new Border{VerticalAlignment=VerticalAlignment.Bottom,Height=3,HorizontalAlignment=HorizontalAlignment.Left,Background=Brushes.Aquamarine};
             root.Children.Add(ribbonFill);

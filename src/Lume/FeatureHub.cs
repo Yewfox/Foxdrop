@@ -44,7 +44,7 @@ public partial class SettingsWindow
     bool hubSync;
     Button HubButton(string name,Action click){
         var b=new Button{Content=name,Style=(Style)FindResource("GhostButton"),Margin=new Thickness(0,2,3,2)};
-        b.Click+=(_,_)=>{try{click();}catch(Exception ex){HubMessage(Ui.T("未完成操作 · ")+ex.Message);}};return b;
+        b.Click+=(_,_)=>{try{click();}catch(Exception ex){HubMessage(Ui.T("未完成操作 · ")+Ui.Error(ex));}};return b;
     }
     TextBlock HubText(string text,bool title=false){
         var t=new TextBlock{Text=text,TextWrapping=TextWrapping.Wrap,FontSize=title?14:12,LineHeight=20,FontWeight=title?FontWeights.SemiBold:FontWeights.Normal};
@@ -85,7 +85,7 @@ public partial class SettingsWindow
             var toggle=new CheckBox{Style=(Style)FindResource("SheetSwitch"),VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(12,0,0,0)};
             System.Windows.Automation.AutomationProperties.SetName(toggle,name);
             DockPanel.SetDock(toggle,Dock.Right);line.Children.Add(toggle);HubSwitches[key]=toggle;
-            var text=new StackPanel();text.Children.Add(HubText(name,true));text.Children.Add(HubText(note));line.Children.Add(text);
+            var text=new StackPanel();text.Children.Add(HubText(Ui.T(name),true));text.Children.Add(HubText(Ui.T(note)));line.Children.Add(text);
             var more=new StackPanel();root.Children.Add(more);hubRows[key]=more;
             toggle.Click+=(_,_)=>{
                 if(hubSync)return;
@@ -126,31 +126,31 @@ public partial class SettingsWindow
             t.ToolTip=label;t.LostKeyboardFocus+=(_,_)=>t.Text=get();buttons.Children.Add(t);syncHubInputs.Add(()=>{if(!t.IsKeyboardFocused)t.Text=get();});
         }
         switch(key){
-            case "Mark":Act("记下此刻","mark");Act("本曲书签","marks");break;
-            case "Loop":Act("设起点 A","a");Act("设终点 B","b");Act("取消循环","end");break;
-            case "Favorite":Act("收藏当前句","star");Act("我的收藏","stars");break;
-            case "Card":Act("保存当前句为图片","card");break;
+            case "Mark":Act(Ui.T("记下此刻"),"mark");Act(Ui.T("本曲书签"),"marks");break;
+            case "Loop":Act(Ui.T("设起点 A"),"a");Act(Ui.T("设终点 B"),"b");Act(Ui.T("取消循环"),"end");break;
+            case "Favorite":Act(Ui.T("收藏当前句"),"star");Act(Ui.T("我的收藏"),"stars");break;
+            case "Card":Act(Ui.T("保存当前句为图片"),"card");break;
             case "Language":
                 var combo=new ComboBox{Width=245,ItemsSource=new[]{Ui.T("原文 + 翻译"),Ui.T("原文 + 罗马音"),Ui.T("翻译优先"),Ui.T("罗马音优先"),Ui.T("原文 + 翻译 + 罗马音")}};
                 combo.SelectionChanged+=(_,_)=>{if(!hubSync&&combo.SelectedIndex>=0){_settings.Priority=combo.SelectedIndex;Notify();(Owner as MainWindow)?.HubChanged("Language");}};
                 buttons.Children.Add(combo);syncHubInputs.Add(()=>combo.SelectedIndex=_settings.Priority);break;
-            case "Review":Act("上一句","back");Act("下一句","forward");Act("回到当前","live");break;
-            case "Meeting":Input("进程名，用逗号分隔",360,()=>_settings.MeetingApps,v=>_settings.MeetingApps=v);break;
+            case "Review":Act(Ui.T("上一句"),"back");Act(Ui.T("下一句"),"forward");Act(Ui.T("回到当前"),"live");break;
+            case "Meeting":Input(Ui.T("进程名，用逗号分隔"),360,()=>_settings.MeetingApps,v=>_settings.MeetingApps=v);break;
             case "Phones":
                 var resume=new CheckBox{Content=Ui.T("重新连接后自动继续"),Margin=new Thickness(2,8,0,2)};
                 resume.SetResourceReference(ForegroundProperty,"Ink");
                 resume.Click+=(_,_)=>{_settings.ResumePhones=resume.IsChecked==true;Notify();};
                 buttons.Children.Add(resume);syncHubInputs.Add(()=>resume.IsChecked=_settings.ResumePhones);break;
-            case "Timer":Input("分钟（1–720）",70,()=>_settings.SleepMinutes.ToString(),v=>_settings.SleepMinutes=int.TryParse(v,out int n)?Math.Clamp(n,1,720):30);
+            case "Timer":Input(Ui.T("分钟（1–720）"),70,()=>_settings.SleepMinutes.ToString(),v=>_settings.SleepMinutes=int.TryParse(v,out int n)?Math.Clamp(n,1,720):30);
                 Act(Ui.T("分钟后暂停"),"timer");Act(Ui.T("查看剩余"),"remaining");Act(Ui.T("取消"),"cancel");break;
-            case "Diary":Act("查看听歌日历","diary");Act("清空日历","clearDiary");break;
-            case "Year":Act("生成今年报告","year");Act("上一年","lastYear");Act("清空报告","clearYear");break;
+            case "Diary":Act(Ui.T("查看听歌日历"),"diary");Act(Ui.T("清空日历"),"clearDiary");break;
+            case "Year":Act(Ui.T("生成今年报告"),"year");Act(Ui.T("上一年"),"lastYear");Act(Ui.T("清空报告"),"clearYear");break;
             case "Schedule":
                 Input(Ui.T("白天 HH:mm"),62,()=>_settings.LightAt,v=>_settings.LightAt=v);Act(Ui.T("保存日间外观"),"day");
                 Input(Ui.T("夜晚 HH:mm"),62,()=>_settings.DarkAt,v=>_settings.DarkAt=v);Act(Ui.T("保存夜间外观"),"night");break;
             case "Designer":BuildEditor(row);break;
-            case "Extensions":Act("打开扩展示例目录","sdk");Act("重新读取","reload");break;
-            case "Remember":Act("保存当前歌曲","remember");Act("恢复本曲","restore");Act("忘记本曲","forget");break;
+            case "Extensions":Act(Ui.T("打开扩展示例目录"),"sdk");Act(Ui.T("重新读取"),"reload");break;
+            case "Remember":Act(Ui.T("保存当前歌曲"),"remember");Act(Ui.T("恢复本曲"),"restore");Act(Ui.T("忘记本曲"),"forget");break;
         }
     }
     internal void ShowHubResult(MainWindow player,string code,StackPanel row){
@@ -158,7 +158,7 @@ public partial class SettingsWindow
         var report=new StackPanel{Tag="report"};row.Children.Add(report);
         void Line(string text)=>report.Children.Add(HubText(text));
         try{player.HubAction(code,Line,(name,act)=>report.Children.Add(HubButton(name,act)),()=>{report.Children.Clear();report.BringIntoView();});}
-        catch(Exception ex){Line(Ui.T("未完成 · ")+ex.Message);}
+        catch(Exception ex){Line(Ui.T("未完成 · ")+Ui.Error(ex));}
     }
 }
 

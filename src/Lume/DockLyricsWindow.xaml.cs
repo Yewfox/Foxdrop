@@ -101,6 +101,7 @@ public partial class DockLyricsWindow : Window
         _motionEnabled = SystemParameters.ClientAreaAnimation
             && Environment.GetEnvironmentVariable("LUME_DISABLE_MOTION") != "1";
         InitializeComponent();
+        Ui.Apply(this);
         Presence=new LyricPresence(this,PresenceLayer,settings,_motionEnabled,isDock:true);
         DockCurrentText.Foreground = _inkBrush;
         DockNextText.Foreground = _secondaryBrush;

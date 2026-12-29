@@ -11,7 +11,7 @@ public partial class MainWindow
     private double _entrance=1;
     private readonly DispatcherTimer _emptyDelay=new(){Interval=TimeSpan.FromMilliseconds(850)};
     private static bool HasSong(TrackInfo? song)=>song!=null && !string.IsNullOrWhiteSpace(song.Title)
-        && song.Title!="未知曲目";
+        && song.Title!=Ui.T("未知曲目");
     private bool _retracting,_previewHidden;
     private bool CanAnimatePresence=>_initialized && IsVisible && !_hiddenToTray && !_resting &&
         _motionEnabled && !_settings.PowerLimited && !_exiting;

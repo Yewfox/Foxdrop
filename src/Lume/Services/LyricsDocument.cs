@@ -75,7 +75,7 @@ public sealed class LyricsDocument
     /// <summary>Reuse the current time interval, binary search after a seek.</summary>
     public LyricSnapshot SnapshotAt(double seconds)
     {
-        if (Lines.Count == 0) return new LyricSnapshot(Instrumental ? "纯音乐，请欣赏" : "", "", -1);
+        if (Lines.Count == 0) return new LyricSnapshot(Instrumental ? Ui.T("纯音乐，请欣赏") : "", "", -1);
         if (!double.IsFinite(seconds)) seconds = 0;
         double at=seconds+.0005;
         int cached=Volatile.Read(ref lastLine);

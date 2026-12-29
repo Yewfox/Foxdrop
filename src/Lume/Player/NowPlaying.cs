@@ -121,14 +121,15 @@ public partial class MainWindow
         SongKey();
         _settingsWindow?.BindSong(SongKey());
         if (_dockLyrics!=null) _dockLyrics.Artwork=track.Art;
-        TitleText.Text = track.Title;
+        TitleText.Text = track.Title=="未知曲目"?Ui.T(track.Title):track.Title;
         string artistLine = string.IsNullOrWhiteSpace(track.Album) || string.Equals(track.Album, track.Artist, StringComparison.OrdinalIgnoreCase)
             ? track.Artist
             : $"{track.Artist} · {track.Album}";
+        if(track.Artist is "未知艺术家" or "网易云音乐")artistLine=Ui.T(track.Artist)+artistLine[track.Artist.Length..];
         ArtistText.Text = artistLine;
         if(_settings.FitMetadata)ArrangeMusic();
         UpdateTitleInk();
-        TitleText.ToolTip = track.Title;
+        TitleText.ToolTip = TitleText.Text;
         RefreshTitle();
         ArtistText.ToolTip = artistLine;
 

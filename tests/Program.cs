@@ -6,6 +6,28 @@ using Lume.Services;
 
 class Checks
 {
+    static void Audit(DependencyObject root)
+    {
+        var seen=new System.Collections.Generic.HashSet<DependencyObject>();
+        void Visit(DependencyObject node){
+            if(!seen.Add(node))return;
+            void Check(object value){
+                if(value is string s && Ui.HasHan(s))throw new Exception($"HAN {node.GetType().Name} {(node as FrameworkElement)?.Name} {s}");
+            }
+            if(node is FrameworkElement e){
+                Check(e.ToolTip);
+                Check(System.Windows.Automation.AutomationProperties.GetName(e));
+                Check(System.Windows.Automation.AutomationProperties.GetHelpText(e));
+            }
+            if(node is TextBlock t)Check(t.Text);
+            if(node is ContentControl c)Check(c.Content);
+            if(node is HeaderedContentControl h)Check(h.Header);
+            if(node is ComboBox box)foreach(var item in box.Items)Check(item);
+            if(node is Window w)Check(w.Title);
+            foreach(var item in LogicalTreeHelper.GetChildren(node))if(item is DependencyObject child)Visit(child);
+        }
+        Visit(root);
+    }
     [STAThread]
     static void Main()
     {
@@ -35,6 +57,11 @@ class Checks
         if(sheet.Nav3.Content.ToString()!=(english?"Animation":"歌词动效"))throw new Exception("Translation");
         sheet.FindText.Text=english?"glow":"泛光";
         if(sheet.Found.Children.Count==0)throw new Exception("Search");
+        if(english){
+            Audit(sheet);
+            Audit(new UpdateCard());
+            if(Ui.HasHan(Ui.Error(new System.IO.IOException("读取失败"))) || Ui.HasHan(Ui.Provider("网易云本机 YRC")))throw new Exception("Dynamic labels");
+        }
         sheet.Close();
         }
         Console.WriteLine("PASS local config, permissions, settings pages");

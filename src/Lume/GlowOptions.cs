@@ -115,7 +115,7 @@ public partial class SettingsWindow
     }
     void ShowGlowOptions()
     {
-        static string Label(int rgb)=>rgb<0?"自动配色":$"#{rgb:X6}";
+        static string Label(int rgb)=>rgb<0?Ui.T("自动配色"):$"#{rgb:X6}";
         DiscGlowPicker.Content=Label(_settings.DiscGlowColor);
         KeyGlowPicker.Content=Label(_settings.KeyGlowColor);
         PointerStrengthText.Text=$"{_settings.PointerStrength}%";

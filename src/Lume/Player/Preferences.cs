@@ -29,6 +29,14 @@ public partial class MainWindow
     internal void ReopenLanguage(int page)
     {
         _tray?.Localize();
+        BuildContextMenu();
+        Ui.Apply(this);
+        _dockLyrics?.RefreshLanguage();
+        SetPlayGeometry(_playback.IsPlaying);
+        if(_track==null){
+            TitleText.Text=Ui.T("未在播放");
+            ArtistText.Text=Ui.T("播放音乐后自动出现");
+        }
         OpenSettings();
         if(_settingsWindow?.FindName("Nav"+page) is RadioButton tab)tab.IsChecked=true;
     }

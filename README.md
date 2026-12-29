@@ -8,7 +8,7 @@ A small player for Windows 11 that lives alongside your music apps.
 
 <img src="docs/images/player.png" width="720" alt="Foxdrop · Midnight Signal">
 
-[**Download installer**](https://github.com/Yewfox/Foxdrop/releases/latest/download/Foxdrop-Setup.exe)　·　[Portable ZIP](https://github.com/Yewfox/Foxdrop/releases/latest/download/Foxdrop-win-x64.zip)　·　[All releases](https://github.com/Yewfox/Foxdrop/releases)
+[**Download installer**](https://github.com/Yewfox/Foxdrop/releases/latest/download/Foxdrop-Setup.exe)　·　[All releases](https://github.com/Yewfox/Foxdrop/releases)
 
 Windows 11 x64　·　MIT　·　Yewfox
 
@@ -26,8 +26,8 @@ Windows 11 x64　·　MIT　·　Yewfox
 
 ## Get started
 
-1. Choose the installer or extract the **entire ZIP** and run `Foxdrop.exe`. Both include the .NET runtime.
-2. For an installation, choose a parent folder with **Browse**. Setup creates **Foxdrop Open** there. Run a newer installer to update in place. For portable builds, exit from the tray before switching folders.
+1. Download and run **Foxdrop-Setup.exe**. The .NET runtime is included.
+2. For an installation, choose a parent folder with **Browse**. Setup creates **Foxdrop Open** there. Run a newer installer to update in place.
 3. Play music in a supported app. Right-click the tray icon to open **Settings** and switch between English and 简体中文.
 
 ## Your data
@@ -40,6 +40,6 @@ Optional precise sync for NetEase may modify launch shortcuts and open local deb
 
 ## Build
 
-Install the .NET 8 SDK, Visual Studio 2022 Build Tools with Desktop development with C++, and Windows SDK 10.0.22621 or later. Run `.\build.ps1` in PowerShell to build the native library, run checks and produce `dist\Foxdrop-Setup.exe` and `dist\Foxdrop\Foxdrop.exe`.
+Install the .NET 8 SDK, Visual Studio 2022 Build Tools with Desktop development with C++, and Windows SDK 10.0.22621 or later. Run `.\build.ps1` in PowerShell to build the native library, run checks and produce `dist\Foxdrop-Setup.exe`.
 
 [MIT](LICENSE) © Yewfox · [Third-party notices](THIRD-PARTY-NOTICES.md)

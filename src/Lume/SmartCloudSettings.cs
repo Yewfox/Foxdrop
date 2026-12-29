@@ -11,7 +11,7 @@ public partial class SettingsWindow
         bool enabled=!string.IsNullOrEmpty(media?.SmartPath);
         SmartCloudSwitch.IsChecked=enabled;
         SmartCloudNote.Text=enabled
-            ?(media!.SmartNote.Length==0?"已启用，等待网易云启动。":media.SmartNote)+(media.RepairNote==""?"":"\n"+media.RepairNote)+"\n已授权  "+media.SmartPath
+            ?(media!.SmartNote.Length==0?Ui.T("已启用，等待网易云启动。"):Ui.Status(media.SmartNote))+(media.RepairNote==""?"":"\n"+Ui.Status(media.RepairNote))+Ui.T("\n已授权  ")+media.SmartPath
             :Ui.T("Foxdrop 运行时自动检查并修复启动入口。仅在网易云刚启动、确认空闲且缺少进度时尝试重启。");
     }
 
@@ -52,7 +52,7 @@ public partial class SettingsWindow
         }
         catch(Exception ex)
         {
-            MessageBox.Show(owner,Ui.T("授权未保存。")+ex.Message,Ui.T("智能精确同步"),MessageBoxButton.OK,MessageBoxImage.Information);
+            MessageBox.Show(owner,Ui.T("授权未保存。")+Ui.Error(ex),Ui.T("智能精确同步"),MessageBoxButton.OK,MessageBoxImage.Information);
             return false;
         }
     }
@@ -73,13 +73,13 @@ public partial class SettingsWindow
             if(!ValidExe(path))path=ScanLinks("").Exe;
             if(!ValidExe(path))
             {
-                var pick=new Microsoft.Win32.OpenFileDialog{Title=Ui.T("选择要授权的网易云音乐"),Filter="网易云音乐|cloudmusic.exe"};
+                var pick=new Microsoft.Win32.OpenFileDialog{Title=Ui.T("选择要授权的网易云音乐"),Filter=Ui.T("网易云音乐|cloudmusic.exe")};
                 if(pick.ShowDialog(this)!=true)return;
                 path=pick.FileName;
             }
             AskSmart(this,path,media);
         }
-        catch(Exception ex){CloudStatus.Text=Ui.T("设置未更改。")+ex.Message;}
+        catch(Exception ex){CloudStatus.Text=Ui.T("设置未更改。")+Ui.Error(ex);}
         finally{RefreshSmart();}
     }
 }

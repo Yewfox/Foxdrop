@@ -17,6 +17,17 @@ public partial class DockLyricsWindow
 {
     // ─────────────────────────────────────────────── content + playback
 
+    internal void RefreshLanguage()
+    {
+        Ui.Apply(this);
+        if(_document!=null || string.IsNullOrEmpty(_message))return;
+        var message=Ui.T(_message);
+        if(message!=_message){
+            _message=_currentLine=message;
+            SetText(_currentLine,_nextLine,animate:false);
+        }
+    }
+
     public void ShowMessage(string message, string secondary = "", double autoHideSeconds = 0)
     {
         if (_disposed) return;
@@ -97,7 +108,7 @@ public partial class DockLyricsWindow
         string current, next;
         if (_document.Instrumental)
         {
-            current = "纯音乐，请欣赏";
+            current = Ui.T("纯音乐，请欣赏");
             next = "";
         }
         else

@@ -54,7 +54,7 @@ internal static class CloudRestart
     internal record Result(string Message,bool Connected=false,bool Live=false);
     internal static async Task<Result> Run(string exe,Action<string> status,Func<Process,bool>? autoGate=null)
     {
-        if(Interlocked.Exchange(ref busy,1)!=0)return new("已有启动任务，请稍候。");
+        if(Interlocked.Exchange(ref busy,1)!=0)return new(Ui.T("已有启动任务，请稍候。"));
         try
         {
             if(!Path.IsPathFullyQualified(exe)||exe.StartsWith(@"\\")||!MediaService.IsCloudMusic(exe)||!File.Exists(exe))
@@ -62,7 +62,7 @@ internal static class CloudRestart
             if(!File.Exists(Path.Combine(AppContext.BaseDirectory,"client_runtime.js")))
                 return new(Ui.T("Foxdrop 缺少同步组件，请重新安装 Foxdrop。"));
             using var old=Find(exe);
-            if(autoGate!=null && old==null)return new("启动会话已变化，已跳过。");
+            if(autoGate!=null && old==null)return new(Ui.T("启动会话已变化，已跳过。"));
             if(old!=null)
             {
                 status(Ui.T("正在请求网易云正常退出…"));
@@ -73,7 +73,7 @@ internal static class CloudRestart
                 await Task.Delay(650);
             }
             using var other=Find(exe);
-            if(other!=null)return new("网易云已经重新打开，请检查同步状态。");
+            if(other!=null)return new(Ui.T("网易云已经重新打开，请检查同步状态。"));
             status(Ui.T("正在启动网易云音乐…"));
             var bridge=NetEaseCdpBridge.Shared;
             long since=Environment.TickCount64;

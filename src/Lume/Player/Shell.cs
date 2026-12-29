@@ -48,7 +48,7 @@ public partial class MainWindow
         _menuStartup = Item(Ui.T("开机自启"), ToggleStartup, _settings.RunAtStartup);
         var exit = Item(Ui.T("退出 Foxdrop"), ExitApplication);
         menu.Items.Add(customize);
-        menu.Items.Add(Item("功能中心",()=>{OpenSettings();if(_settingsWindow!=null)_settingsWindow.Nav14.IsChecked=true;}));
+        menu.Items.Add(Item(Ui.T("功能中心"),()=>{OpenSettings();if(_settingsWindow!=null)_settingsWindow.Nav14.IsChecked=true;}));
         void QuickAction(string caption,string code,Func<bool> enabled){
             var item=Item(caption,()=>{try{HubAction(code,Toast,(_,_)=>{});}catch(Exception ex){AppLog.Info("Action "+ex.GetType().Name);}});
             item.Visibility=enabled()?Visibility.Visible:Visibility.Collapsed;
@@ -61,7 +61,7 @@ public partial class MainWindow
         QuickAction(Ui.T("循环 · 设为终点 B"),"b",()=>_settings.StudioLoop&&loopA>=0);
         QuickAction(Ui.T("结束循环"),"end",()=>loopB>0);
         QuickAction(Ui.T("启动渐弱计时"),"timer",()=>_settings.StudioTimer&&sleepEnd==0);
-        QuickAction("取消计时","cancel",()=>sleepEnd!=0);
+        QuickAction(Ui.T("取消计时"),"cancel",()=>sleepEnd!=0);
         menu.Items.Add(Item(Ui.T("关于 Foxdrop"),OpenAbout));
         _discMenu=Item(Ui.T("收起为唱片"),()=>SetDiscMode(!_discMode));
         menu.Items.Add(_discMenu);
@@ -205,7 +205,7 @@ public partial class MainWindow
     private void UpdateChromeState()
     {
         GlassHost.Cursor = _discMode ? Cursors.Hand : _settings.Locked ? Cursors.Arrow : Cursors.SizeAll;
-        if(_discMenu!=null) _discMenu.Header=_discMode?"固定展开":"收起为唱片";
+        if(_discMenu!=null) _discMenu.Header=_discMode?Ui.T("固定展开"):Ui.T("收起为唱片");
         if (_menuTopmost is not null) _menuTopmost.IsChecked = Topmost;
         if (_menuDesktopLayer is not null) _menuDesktopLayer.IsChecked = !Topmost;
         if (_menuLocked is not null) _menuLocked.IsChecked = _settings.Locked;

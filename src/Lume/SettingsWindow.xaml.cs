@@ -46,14 +46,15 @@ public partial class SettingsWindow : Window
         LoadFromSettings();
         _loading = false;
         SyncTools();RefreshSlots();
-        LanguageButton.Content=Ui.IsEnglish?"简体中文":"English";
+        LanguageButton.Content=Ui.IsEnglish?"Chinese":"English";
+        NowTitle.Text=Ui.T("未在播放");
         Ui.Apply(this);
     }
 
     private void ChangeLanguage(object sender,RoutedEventArgs e)
     {
         try{ Ui.Change(!Ui.IsEnglish); }
-        catch(Exception error){MessageBox.Show(this,error.Message,"Foxdrop");return;}
+        catch(Exception error){MessageBox.Show(this,Ui.Error(error),"Foxdrop");return;}
         if(Owner is MainWindow player){
             var page=_page;
             Close();
@@ -61,12 +62,13 @@ public partial class SettingsWindow : Window
         }
     }
 
-    private static readonly Lazy<string[]> Families=new(()=>Fonts.SystemFontFamilies
-        .Select(f=>f.FamilyNames.TryGetValue(System.Windows.Markup.XmlLanguage.GetLanguage("zh-cn"),out var name)?name:f.Source)
-        .Distinct().OrderBy(v=>v).Prepend("系统默认").ToArray());
+    private readonly Lazy<string[]> Families=new(()=>Fonts.SystemFontFamilies
+        .Select(f=>f.FamilyNames.TryGetValue(System.Windows.Markup.XmlLanguage.GetLanguage(Ui.IsEnglish?"en-us":"zh-cn"),out var name)?name:f.Source)
+        .Distinct().OrderBy(v=>v).Prepend(Ui.T("系统默认")).ToArray());
     private void FamilyChanged(object sender, SelectionChangedEventArgs e)
     {
         if(_loading || sender is not ComboBox {SelectedItem:string name}) return;
+        if(name==Ui.T("系统默认")) name="系统默认";
         if(sender==DockFamilyBox) _settings.DockFamily=name;
         else _settings.DesktopFamily=name;
         Notify();
@@ -175,9 +177,9 @@ public partial class SettingsWindow : Window
     private void UpdateDelay()
     {
         SleepPanel.Visibility=_settings.PauseSleep ? Visibility.Visible : Visibility.Collapsed;
-        SleepLabel.Text=$"{_settings.SleepDelay} 秒";
+        SleepLabel.Text=$"{_settings.SleepDelay}{Ui.T(" 秒")}";
         DelayPanel.Visibility = _settings.AutoFold ? Visibility.Visible : Visibility.Collapsed;
-        DelayLabel.Text = $"{_settings.AutoFoldSeconds} 秒";
+        DelayLabel.Text = $"{_settings.AutoFoldSeconds}{Ui.T(" 秒")}";
     }
 
     private void DelayChanged(object sender, RoutedPropertyChangedEventArgs<double> e)

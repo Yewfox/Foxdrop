@@ -38,7 +38,7 @@ public partial class SettingsWindow
         };
         double scale=_settings.WidgetScale/100d;
         ScaleValue.Text=$"{_settings.WidgetScale}%";
-        SizeSummary.Text=$"播放器 {_settings.WidgetWidth*scale:0} × {height*scale:0}   ·   唱片直径 {disc*scale:0} px";
+        SizeSummary.Text=$"{Ui.T("播放器 ")}{_settings.WidgetWidth*scale:0} × {height*scale:0}{Ui.T("   ·   唱片直径 ")}{disc*scale:0} px";
     }
     private void ResetScale(object sender,RoutedEventArgs e)=>PlayerScaleSlider.Value=100;
     private void PlayerScaleChanged(object sender,RoutedPropertyChangedEventArgs<double> e)
@@ -106,7 +106,7 @@ public partial class SettingsWindow
     }
 
     private void UpdateOffsetLabel(int ms) =>
-        LyricOffsetValue.Text = ms == 0 ? "同步 · 0 秒" : $"{(ms > 0 ? "提前" : "延后")} {Math.Abs(ms) / 1000.0:0.00} 秒";
+        LyricOffsetValue.Text = ms == 0 ? Ui.T("同步 · 0 秒") : $"{(ms > 0 ? Ui.T("提前") : Ui.T("延后"))} {Math.Abs(ms) / 1000.0:0.00}{Ui.T(" 秒")}";
 
     private void LyricOffsetChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
     {

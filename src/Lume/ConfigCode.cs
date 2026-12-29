@@ -164,7 +164,7 @@ public partial class SettingsWindow
         catch(Exception ex)
         {
             AppLog.Info($"Config export {ex.GetType().Name} {ex.HResult:X8}");
-            CopyHint.Text=ExportedCode.IsVisible?Ui.T("自动复制失败，请选中上方配置码并按 Ctrl+C。"):Ui.T("配置码生成失败，请检查设置。")+ex.Message;
+            CopyHint.Text=ExportedCode.IsVisible?Ui.T("自动复制失败，请选中上方配置码并按 Ctrl+C。"):Ui.T("配置码生成失败，请检查设置。")+Ui.Error(ex);
         }
         finally{CopyCodeButton.IsEnabled=true;}
     }
@@ -176,10 +176,10 @@ public partial class SettingsWindow
         {
             var cfg=ConfigCode.Decode(text);
             codePreview=cfg;lightingPreview=text.StartsWith("FD4.",StringComparison.Ordinal);fullPreview=lightingPreview||text.StartsWith("FD3.",StringComparison.Ordinal);legacyPreview=text.StartsWith("FD1.",StringComparison.Ordinal);
-            ConfigSummary.Text=$"{new[]{Ui.T("玻璃卡片"),Ui.T("无边界"),Ui.T("轻量胶囊")}[(int)cfg.Layout]}   ·   {cfg.WidgetWidth} px   ·   缩放 {cfg.WidgetScale}%   ·   桌面歌词{(cfg.DesktopLyrics?Ui.T("开启"):Ui.T("关闭"))}";
+            ConfigSummary.Text=$"{new[]{Ui.T("玻璃卡片"),Ui.T("无边界"),Ui.T("轻量胶囊")}[(int)cfg.Layout]}   ·   {cfg.WidgetWidth}{Ui.T(" px   ·   缩放 ")}{cfg.WidgetScale}{Ui.T("%   ·   桌面歌词")}{(cfg.DesktopLyrics?Ui.T("开启"):Ui.T("关闭"))}";
         }
         catch{codePreview=null;ConfigSummary.Text=text.Length==0?Ui.T("在上方粘贴 FD1 至 FD4 配置码。"):Ui.T("配置码不完整或版本不支持，请重新复制。");}
-        if(codePreview!=null)ConfigSummary.Text+=fullPreview?"\n将覆盖外观、歌词样式、快捷键及性能偏好。可撤销，保留隐私与授权。":legacyPreview?"\n旧版配置码，仅更新原有 133 项。":"\n包含字体、播放交互和性能设置。缺少的字体会使用系统默认。";
+        if(codePreview!=null)ConfigSummary.Text+=fullPreview?Ui.T("\n将覆盖外观、歌词样式、快捷键及性能偏好。可撤销，保留隐私与授权。"):legacyPreview?Ui.T("\n旧版配置码，仅更新原有 133 项。"):Ui.T("\n包含字体、播放交互和性能设置。缺少的字体会使用系统默认。");
         ApplyCode.IsEnabled=codePreview!=null;
         ConfigStatus.Text="";
     }

@@ -14,11 +14,11 @@ public partial class MainWindow
         bool cloud=MediaService.IsCloudMusic(source);
         bool precise=cloud&&NetEaseCdpBridge.Shared.Ready&&NetEaseCdpBridge.Shared.HasRecentPosition;
         var time=(_timeline?.DurationSeconds??0)>0?
-            (precise?"网易云精确同步可用":cloud?"网易云常规进度 · 未连精确同步":source=="Foxdrop.Local"?"本地接口":"系统媒体会话")+"  ·  "+ElapsedText.Text+" / "+DurationText.Text:
+            (precise?Ui.T("网易云精确同步可用"):cloud?Ui.T("网易云常规进度 · 未连精确同步"):source=="Foxdrop.Local"?Ui.T("本地接口"):Ui.T("系统媒体会话"))+"  ·  "+ElapsedText.Text+" / "+DurationText.Text:
             Ui.T("未收到时长，请检查播放器的 SMTC 开关");
         var seek=_playback.CanSeek?Ui.T("可跳转"):InteractiveTimeline?Ui.T("可尝试跳转"):Ui.T("仅显示进度");
-        var lyric=_lyricsDocument is {} d?$"{d.Provider} · "+(d.Instrumental?Ui.T("纯音乐"):!d.IsSynced?Ui.T("无时间轴"):d.Lines.Any(l=>l.Words is {Length:>0})?Ui.T("逐字"):Ui.T("逐行")):$"未获取 · {(_settings.LyricsEnabled?"检查歌词来源":Ui.T("歌词已关闭"))}";
-        return $"{source}   ·   {(_playback.IsPlaying?Ui.T("播放中"):Ui.T("未播放"))}   ·   {seek}\n{time}\n歌词   {lyric}   ·   偏移 {SongOffset()} ms";
+        var lyric=_lyricsDocument is {} d?$"{Ui.Provider(d.Provider)} · "+(d.Instrumental?Ui.T("纯音乐"):!d.IsSynced?Ui.T("无时间轴"):d.Lines.Any(l=>l.Words is {Length:>0})?Ui.T("逐字"):Ui.T("逐行")):$"{Ui.T("未获取 · ")}{(_settings.LyricsEnabled?Ui.T("检查歌词来源"):Ui.T("歌词已关闭"))}";
+        return $"{source}   ·   {(_playback.IsPlaying?Ui.T("播放中"):Ui.T("未播放"))}   ·   {seek}\n{time}{Ui.T("\n歌词   ")}{lyric}{Ui.T("   ·   偏移 ")}{SongOffset()} ms";
     }
 }
 public partial class SettingsWindow
@@ -62,20 +62,20 @@ public partial class SettingsWindow
         void Language(bool roman){
             var row=new WrapPanel{Margin=new Thickness(0,6,0,6)};more.Children.Add(row);
             row.Children.Add(Label(roman?Ui.T("音译  "):Ui.T("翻译  ")));
-            var font=new ComboBox{Width=154,ItemsSource=Families.Value,SelectedItem=roman?s.RomanFace:s.TranslationFace,MaxDropDownHeight=230};
+            var font=new ComboBox{Width=154,ItemsSource=Families.Value,SelectedItem=Ui.T(roman?s.RomanFace:s.TranslationFace),MaxDropDownHeight=230};
             var color=new TextBox{Width=88,MaxLength=7,Margin=new Thickness(6,0,6,0),Text=roman?s.RomanInk:s.TranslationInk,ToolTip=Ui.T("颜色 #RRGGBB")};
             var size=new Slider{Minimum=60,Maximum=100,Width=90,Value=roman?s.RomanScale:s.TranslationScale,AutoToolTipPlacement=System.Windows.Controls.Primitives.AutoToolTipPlacement.TopLeft,ToolTip=Ui.T("副行字号比例 %")};
             row.Children.Add(font);row.Children.Add(color);row.Children.Add(size);
             void Sync(){
                 if(_loading)return;
-                if(font.SelectedItem is string face){if(roman)s.RomanFace=face;else s.TranslationFace=face;}
+                if(font.SelectedItem is string face){if(face==Ui.T("系统默认"))face="系统默认";if(roman)s.RomanFace=face;else s.TranslationFace=face;}
                 if(roman)s.RomanScale=size.Value;else s.TranslationScale=size.Value;
                 if(System.Text.RegularExpressions.Regex.IsMatch(color.Text,"^#[0-9a-fA-F]{6}$")){
                     if(roman)s.RomanInk=color.Text;else s.TranslationInk=color.Text;
                 }else color.Text=roman?s.RomanInk:s.TranslationInk;
                 Notify();
             }
-            RefreshV2+=()=>{font.SelectedItem=roman?s.RomanFace:s.TranslationFace;color.Text=roman?s.RomanInk:s.TranslationInk;size.Value=roman?s.RomanScale:s.TranslationScale;};
+            RefreshV2+=()=>{font.SelectedItem=Ui.T(roman?s.RomanFace:s.TranslationFace);color.Text=roman?s.RomanInk:s.TranslationInk;size.Value=roman?s.RomanScale:s.TranslationScale;};
             font.SelectionChanged+=(_,_)=>Sync();color.LostKeyboardFocus+=(_,_)=>Sync();size.ValueChanged+=(_,_)=>Sync();
         }
         Language(false);Language(true);

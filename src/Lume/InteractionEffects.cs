@@ -67,7 +67,7 @@ public partial class MainWindow
         if(!_settings.DiscHint)CloseHint();
         SyncSeekHover();
         ArrangeMusic();
-        CoverGroup.ToolTip=_discMode && !_settings.DiscHint?"单击固定展开 · 拖动唱片移动":null;
+        CoverGroup.ToolTip=_discMode && !_settings.DiscHint?Ui.T("单击固定展开 · 拖动唱片移动"):null;
         ConfigureAtmosphere();
         RefreshAmbient();
         if(!_settings.VolumeWheel) HideVolume();

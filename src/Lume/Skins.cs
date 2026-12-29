@@ -136,7 +136,7 @@ public partial class SettingsWindow
                 skin=JsonSerializer.Deserialize<Skin>(File.ReadAllText(pick.FileName),new JsonSerializerOptions{UnmappedMemberHandling=System.Text.Json.Serialization.JsonUnmappedMemberHandling.Disallow});
                 if(skin==null)throw new InvalidDataException(Ui.T("空主题"));
                 skin.Apply(new WidgetSettings());
-                if(MessageBox.Show(this,$"宽度 {skin.Width} px　圆角 {skin.Radius} px　模糊 {skin.Blur} px\n扩展外观参数 {skin.Style?.Count??0} 项。应用后可撤销。","导入主题",MessageBoxButton.OKCancel)!=MessageBoxResult.OK)return;
+                if(MessageBox.Show(this,$"{Ui.T("宽度 ")}{skin.Width}{Ui.T(" px　圆角 ")}{skin.Radius}{Ui.T(" px　模糊 ")}{skin.Blur}{Ui.T(" px\n扩展外观参数 ")}{skin.Style?.Count??0}{Ui.T(" 项。应用后可撤销。")}",Ui.T("导入主题"),MessageBoxButton.OKCancel)!=MessageBoxResult.OK)return;
             }
             else skin=action switch{
                 "mono"=>new(1,2,3,10,32,.84,400,false,70,false,false,false,3),
@@ -148,6 +148,6 @@ public partial class SettingsWindow
             skin.Apply(_settings);_undo=old;LoadFromSettings();SyncHub();Notify();
             ThemeState.Text=Ui.T("已应用 · 可点击撤销主题恢复上一次外观。");
         }
-        catch(Exception ex){ThemeState.Text=Ui.T("主题操作未完成。")+ex.Message;}
+        catch(Exception ex){ThemeState.Text=Ui.T("主题操作未完成。")+Ui.Error(ex);}
     }
 }

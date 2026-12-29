@@ -13,12 +13,12 @@ public partial class MainWindow{
     void ExtensionAction(string action,Action<string> line){
         Directory.CreateDirectory(ApiFolder);
         if(action=="sdk"){
-            var sample=new MusicPacket("示例曲目","音乐人","专辑",0,200,true,"[00:00.00]第一句\n[00:06.00]第二句",3698486,true,2026);
+            var sample=new MusicPacket(Ui.T("示例曲目"),Ui.T("音乐人"),Ui.T("专辑"),0,200,true,Ui.T("[00:00.00]第一句\n[00:06.00]第二句"),3698486,true,2026);
             File.WriteAllText(Path.Combine(ApiFolder,"foxdrop-example.json"),JsonSerializer.Serialize(sample,new JsonSerializerOptions{WriteIndented=true}));
-            File.WriteAllText(Path.Combine(ApiFolder,"Foxdrop-API.txt"),"把示例另存为 current.json。使用 UTF-8，最多 256 KiB，建议原子替换。Position 和 Duration 为秒，播放时每 1–5 秒刷新，超过 15 秒回退到系统播放器。ProvideTrack 为 true 时优先使用此只读音源（无远程控制）。为 false 时匹配 Title 和 Artist 并补充 Lyrics 内嵌 LRC 或逐字 YRC。Tint 为 0 至 16777215 的 RGB 整数，启用封面流光时优先取封面。Year 可选。删除 current.json 后自动恢复。");
+            File.WriteAllText(Path.Combine(ApiFolder,"Foxdrop-API.txt"),Ui.T("把示例另存为 current.json。使用 UTF-8，最多 256 KiB，建议原子替换。Position 和 Duration 为秒，播放时每 1–5 秒刷新，超过 15 秒回退到系统播放器。ProvideTrack 为 true 时优先使用此只读音源（无远程控制）。为 false 时匹配 Title 和 Artist 并补充 Lyrics 内嵌 LRC 或逐字 YRC。Tint 为 0 至 16777215 的 RGB 整数，启用封面流光时优先取封面。Year 可选。删除 current.json 后自动恢复。"));
             System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(ApiFolder){UseShellExecute=true});
         }
-        pluginStamp=default;CheckExtension();line("已启用本机 current.json · 示例不会自动生效。");
+        pluginStamp=default;CheckExtension();line(Ui.T("已启用本机 current.json · 示例不会自动生效。"));
     }
     async void CheckExtension(){
         if(readingPacket)return;

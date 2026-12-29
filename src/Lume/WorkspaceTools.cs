@@ -166,7 +166,7 @@ public partial class SettingsWindow
             var btn=new Button{Content=key[5..],Style=(Style)FindResource("GhostButton")};
             btn.Click+=(_,_)=>SlotName.Text=key[5..];SlotList.Children.Add(btn);
         }
-        SlotNote.Text="已设置场景  "+string.Join(" · ",_settings.PresetSlots.Keys.Where(k=>k.StartsWith("scene")).Select(k=>k[5..]));
+        SlotNote.Text=Ui.T("已设置场景  ")+string.Join(" · ",_settings.PresetSlots.Keys.Where(k=>k.StartsWith("scene")).Select(k=>Ui.T(k[5..])));
     }
     internal void ShowGuide(){
         Nav12.IsChecked=true;RevealSetting(GuideNote);
@@ -174,9 +174,9 @@ public partial class SettingsWindow
             var list=Process.GetProcessesByName(name);
             foreach(var p in list)p.Dispose();return list.Length!=0;
         }
-        GuideNote.Text=$"网易云 {(Alive("cloudmusic")?Ui.T("运行中"):Ui.T("未运行"))}　QQ 音乐 {(Alive("QQMusic")?Ui.T("运行中"):Ui.T("未运行"))}\n"+
+        GuideNote.Text=$"{Ui.T("网易云 ")}{(Alive("cloudmusic")?Ui.T("运行中"):Ui.T("未运行"))}{Ui.T("　QQ 音乐 ")}{(Alive("QQMusic")?Ui.T("运行中"):Ui.T("未运行"))}\n"+
         (Owner is MainWindow player?player.LyricInfo():Ui.T("未连接播放器"))+
-        $"\n联网歌词{(_settings.LyricsOnline?"已开启":Ui.T("已关闭"))}。在播放器中打开 SMTC，播放一首歌后可在「歌词与同步」查看时间精度。";
+        $"{Ui.T("\n联网歌词")}{(_settings.LyricsOnline?Ui.T("已开启"):Ui.T("已关闭"))}{Ui.T("。在播放器中打开 SMTC，播放一首歌后可在「歌词与同步」查看时间精度。")}";
     }
     internal void ReloadScene(){LoadFromSettings();SyncTools();RefreshStudio();}
     void ToolAction(object sender,RoutedEventArgs args){
@@ -195,13 +195,13 @@ public partial class SettingsWindow
                 case "resetCue":case "applyCue":
                     if(Owner is MainWindow p && CueList.SelectedIndex>=0){
                         int i=CueList.SelectedIndex;
-                        if(!p.SetCue(_cueDoc,i,tag=="resetCue"?0:(int)CueBar.Value)){CueNote.Text="曲目有变化或时间与相邻行冲突，请重新选择。";return;}
+                        if(!p.SetCue(_cueDoc,i,tag=="resetCue"?0:(int)CueBar.Value)){CueNote.Text=Ui.T("曲目有变化或时间与相邻行冲突，请重新选择。");return;}
                         LoadCues(i);CueNote.Text=Ui.T("已保存到本机。");
                     }
                     return;
             }
             if(tag.StartsWith("scene")){
-                if(_settings.PresetSlots.ContainsKey(tag) && MessageBox.Show(this,"覆盖「"+tag[5..]+"」的主题？","场景",MessageBoxButton.OKCancel)!=MessageBoxResult.OK)return;
+                if(_settings.PresetSlots.ContainsKey(tag) && MessageBox.Show(this,Ui.T("覆盖「")+Ui.T(tag[5..])+Ui.T("」的主题？"),Ui.T("场景"),MessageBoxButton.OKCancel)!=MessageBoxResult.OK)return;
                 _settings.PresetSlots[tag]=JsonSerializer.Serialize(Skin.Read(_settings));
                 if(Owner is MainWindow owner)owner.ResetScene();
                 RefreshSlots();Notify();return;
@@ -212,7 +212,7 @@ public partial class SettingsWindow
             var slots=_settings.PresetSlots;
             if(tag=="save"){
                 if(!slots.ContainsKey(key)&&slots.Count>=24){SlotNote.Text=Ui.T("最多保存 20 个快照。");return;}
-                if(slots.ContainsKey(key)&&MessageBox.Show(this,"覆盖已有快照？","Foxdrop",MessageBoxButton.OKCancel)!=MessageBoxResult.OK)return;
+                if(slots.ContainsKey(key)&&MessageBox.Show(this,Ui.T("覆盖已有快照？"),"Foxdrop",MessageBoxButton.OKCancel)!=MessageBoxResult.OK)return;
                 slots[key]=SettingsStore.Export(_settings);
             }else if(tag=="load"&&slots.TryGetValue(key,out var json)){
                 var src=SettingsStore.Parse(json);
@@ -222,12 +222,12 @@ public partial class SettingsWindow
                 }
                 LoadFromSettings();
             }else if(tag=="delete"&&slots.ContainsKey(key)){
-                if(MessageBox.Show(this,"移除所选快照？","Foxdrop",MessageBoxButton.OKCancel)!=MessageBoxResult.OK)return;
+                if(MessageBox.Show(this,Ui.T("移除所选快照？"),"Foxdrop",MessageBoxButton.OKCancel)!=MessageBoxResult.OK)return;
                 slots.Remove(key);
             }else{SlotNote.Text=Ui.T("找不到此快照。");return;}
             RefreshSlots();Notify();
-            SlotNote.Text=(tag=="save"?"已保存":tag=="load"?"已恢复":"已移除")+"「"+key[5..]+"」";
-        }catch(Exception ex){MessageBox.Show(this,ex.Message,Ui.T("操作未完成"));}
+            SlotNote.Text=(tag=="save"?Ui.T("已保存"):tag=="load"?Ui.T("已恢复"):Ui.T("已移除"))+"「"+key[5..]+"」";
+        }catch(Exception ex){MessageBox.Show(this,Ui.Error(ex),Ui.T("操作未完成"));}
     }
     LyricsDocument? _cueDoc;
     void LoadCues(int selected=-1){
@@ -242,6 +242,6 @@ public partial class SettingsWindow
         if(CueList.SelectedIndex<0||Owner is not MainWindow p||CueBar==null)return;
         CueBar.Value=p.CueDelta(CueList.SelectedIndex);CueLabel();
     }
-    void CueLabel(){if(CueNote!=null)CueNote.Text=$"相对原始时间    {CueBar.Value:+0;-0;0} ms";}
+    void CueLabel(){if(CueNote!=null)CueNote.Text=$"{Ui.T("相对原始时间    ")}{CueBar.Value:+0;-0;0} ms";}
     void CueValue(object sender,RoutedPropertyChangedEventArgs<double> e)=>CueLabel();
 }

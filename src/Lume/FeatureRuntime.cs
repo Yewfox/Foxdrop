@@ -115,7 +115,7 @@ public partial class MainWindow{
         }catch{return -1;}finally{changingGain=false;}
     }
     void SleepCommand(string op,Action<string> line){
-        if(op=="cancel"){CancelFade(true);line("已取消。");return;}
+        if(op=="cancel"){CancelFade(true);line(Ui.T("已取消。"));return;}
         if(op=="timer"){
             if(!_playback.HasSession){line(Ui.T("请先播放音乐。"));return;}
             CancelFade(true);sleepSource=_playback.SourceApp;sleepEnd=Environment.TickCount64+60000L*_settings.SleepMinutes;RunHubTimer();

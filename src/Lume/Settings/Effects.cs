@@ -28,17 +28,17 @@ public partial class SettingsWindow
     internal event Action? ListeningPreview;
     private void UpdateLevels()
     {
-        RevealDurationValue.Text=$"{_settings.RevealDurationMs/1000d:0.00} 秒";
-        DesktopRevealDurationValue.Text=$"{_settings.DesktopRevealDurationMs/1000d:0.00} 秒";
-        DockRevealDurationValue.Text=$"{_settings.DockRevealDurationMs/1000d:0.00} 秒";
-        RetractDurationValue.Text=$"{_settings.RetractDurationMs/1000d:0.00} 秒";
-        DesktopRetractDurationValue.Text=$"{_settings.DesktopRetractDurationMs/1000d:0.00} 秒";
-        DockRetractDurationValue.Text=$"{_settings.DockRetractDurationMs/1000d:0.00} 秒";
+        RevealDurationValue.Text=$"{_settings.RevealDurationMs/1000d:0.00}{Ui.T(" 秒")}";
+        DesktopRevealDurationValue.Text=$"{_settings.DesktopRevealDurationMs/1000d:0.00}{Ui.T(" 秒")}";
+        DockRevealDurationValue.Text=$"{_settings.DockRevealDurationMs/1000d:0.00}{Ui.T(" 秒")}";
+        RetractDurationValue.Text=$"{_settings.RetractDurationMs/1000d:0.00}{Ui.T(" 秒")}";
+        DesktopRetractDurationValue.Text=$"{_settings.DesktopRetractDurationMs/1000d:0.00}{Ui.T(" 秒")}";
+        DockRetractDurationValue.Text=$"{_settings.DockRetractDurationMs/1000d:0.00}{Ui.T(" 秒")}";
         RevealDurationSlider.IsEnabled=_settings.RevealOnSong;
         RetractDurationSlider.IsEnabled=_settings.RetractOnEmpty;
         SheenStrengthSlider.IsEnabled=SheenDurationSlider.IsEnabled=_settings.GlassSheen;
         SheenStrengthValue.Text=$"{_settings.SheenStrength}%";
-        SheenDurationValue.Text=$"{_settings.SheenDurationMs/1000d:0.00} 秒";
+        SheenDurationValue.Text=$"{_settings.SheenDurationMs/1000d:0.00}{Ui.T(" 秒")}";
         BassSlider.IsEnabled=_settings.BassBreath;
         GlintSlider.IsEnabled=_settings.TrebleGlint;
         ReflectionPanel.Visibility=_settings.FoldDependencies && !_settings.TrebleGlint?Visibility.Collapsed:Visibility.Visible;

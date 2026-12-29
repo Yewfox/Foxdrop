@@ -66,14 +66,14 @@ public static class SettingsStore
     }
     internal static WidgetSettings Import(string path)
     {
-        if(new FileInfo(path).Length>2097152)throw new InvalidDataException("配置文件过大");
+        if(new FileInfo(path).Length>2097152)throw new InvalidDataException(Ui.T("配置文件过大"));
         return Parse(File.ReadAllText(path));
     }
     internal static WidgetSettings Parse(string json)
     {
         using var doc=JsonDocument.Parse(json);
         if(!doc.RootElement.TryGetProperty("WidgetWidth",out _) || !doc.RootElement.TryGetProperty("LyricsEnabled",out _))
-            throw new InvalidDataException("请选择 Foxdrop 配置文件");
+            throw new InvalidDataException(Ui.T("请选择 Foxdrop 配置文件"));
         var s=JsonSerializer.Deserialize<WidgetSettings>(json,JsonOptions)!;
         s.SongOffsets??=new();s.DockFamily??="系统默认";s.DesktopFamily??="系统默认";
         s.Normalize();

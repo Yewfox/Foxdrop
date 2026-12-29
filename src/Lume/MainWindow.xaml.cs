@@ -239,6 +239,8 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        TitleText.Text=Ui.T(TitleText.Text);
+        ArtistText.Text=Ui.T(ArtistText.Text);
         Ui.Apply(this);
         _hostTransforms.Children.Add(_spring);
         _hostTransforms.Children.Add(_stretch);

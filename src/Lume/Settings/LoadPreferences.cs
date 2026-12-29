@@ -170,9 +170,9 @@ public partial class SettingsWindow
         DesktopFullscreenSwitch.IsChecked=_settings.DesktopHideFullscreen;
         DesktopLockedSwitch.IsChecked=_settings.DesktopLocked;
         DockFamilyBox.ItemsSource=DesktopFamilyBox.ItemsSource=Families.Value;
-        DockFamilyBox.SelectedItem=Families.Value.Contains(_settings.DockFamily)?_settings.DockFamily:"系统默认";
-        DesktopFamilyBox.SelectedItem=Families.Value.Contains(_settings.DesktopFamily)?_settings.DesktopFamily:"系统默认";
-        LyricRateBox.ItemsSource=LyricRates.Select(r=>r==0?"跟随播放器":$"{r} FPS").ToArray();
+        DockFamilyBox.SelectedItem=Families.Value.Contains(_settings.DockFamily)?_settings.DockFamily:Ui.T("系统默认");
+        DesktopFamilyBox.SelectedItem=Families.Value.Contains(_settings.DesktopFamily)?_settings.DesktopFamily:Ui.T("系统默认");
+        LyricRateBox.ItemsSource=LyricRates.Select(r=>r==0?Ui.T("跟随播放器"):$"{r} FPS").ToArray();
         LyricRateBox.SelectedIndex=Array.IndexOf(LyricRates,_settings.LyricRate);
         var selected=_settings.MotionStyle switch
         {
@@ -223,14 +223,14 @@ public partial class SettingsWindow
         if (LyricsOptionsPanel is null || DockOptionsPanel is null) return;
         UpdatePlayerSize();
         bool bare = _settings.Layout == WidgetLayout.Borderless;
-        MaterialHeading.Text = bare ? "文字" : "玻璃";
+        MaterialHeading.Text = bare ? Ui.T("文字") : Ui.T("玻璃");
         MaterialControls.Visibility = ((Grid)PointerGlowSwitch.Parent).Visibility = bare ? Visibility.Collapsed : Visibility.Visible;
         RadiusSlider.Visibility = ((Grid)RadiusValue.Parent).Visibility = _settings.Layout == WidgetLayout.Glass ? Visibility.Visible : Visibility.Collapsed;
         LayoutHint.Text = _settings.Layout switch
         {
-            WidgetLayout.Borderless => "直接融入桌面，底部显示通栏进度。",
-            WidgetLayout.Capsule => "圆形封面与横排控制键，缩放时保持比例。",
-            _ => "大封面与居中控制键，圆角和模糊可调。"
+            WidgetLayout.Borderless => Ui.T("直接融入桌面，底部显示通栏进度。"),
+            WidgetLayout.Capsule => Ui.T("圆形封面与横排控制键，缩放时保持比例。"),
+            _ => Ui.T("大封面与居中控制键，圆角和模糊可调。")
         };
         bool pure = bare || _settings.Appearance == GlassAppearance.Transparent;
         InkOptions.Visibility = pure ? Visibility.Visible : Visibility.Collapsed;

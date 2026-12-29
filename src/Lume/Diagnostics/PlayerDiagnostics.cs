@@ -158,7 +158,7 @@ public partial class MainWindow
 
     private async Task RunDockPreviewAsync(string prefix)
     {
-        const string sample = "[00:00.00]把今天的光轻轻收进口袋\n[00:05.00]让路过的风也慢下来\n[00:10.00]此刻只听见心跳的节拍\n[00:15.00]把未说完的话留给明天\n";
+        string sample = Ui.T("[00:00.00]把今天的光轻轻收进口袋\n[00:05.00]让路过的风也慢下来\n[00:10.00]此刻只听见心跳的节拍\n[00:15.00]把未说完的话留给明天\n");
         var doc = LrcParser.Parse(sample, TimeSpan.FromSeconds(200));
         await Dispatcher.InvokeAsync(() =>
         {

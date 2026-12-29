@@ -61,8 +61,8 @@ public partial class MainWindow
         ButtonAt("◀",center-gap,row,42,()=>RunTransport(1));
         ButtonAt("▶Ⅱ",center,row,46,()=>RunTransport(0));
         ButtonAt("▶",center+gap,row,42,()=>RunTransport(2));
-        ButtonAt("设置",radial?center:w*.27,radial?19:h-47,60,OpenSettings,true);
-        ButtonAt(tray?"显示 / 隐藏":_discMode?"展开":"收起",radial?center:w*.72,radial?151:h-47,tray?95:60,
+        ButtonAt(Ui.T("设置"),radial?center:w*.27,radial?19:h-47,60,OpenSettings,true);
+        ButtonAt(tray?Ui.T("显示 / 隐藏"):_discMode?Ui.T("展开"):Ui.T("收起"),radial?center:w*.72,radial?151:h-47,tray?95:60,
             ()=>{if(tray)ToggleVisibilityFromTray();else SetDiscMode(!_discMode);},true);
         var material=new NativeAcrylicBackdrop();
         var timer=new DispatcherTimer{Interval=TimeSpan.FromMilliseconds(300)};

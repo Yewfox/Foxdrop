@@ -57,13 +57,13 @@ public partial class MainWindow{
     bool restorePending;
     string CurrentSong=>_track?.Identity??"";
     internal void HubSave()=>ScheduleSave();
-    static string DurationLabel(int seconds)=>seconds>=3600?(Ui.IsEnglish?$"{seconds/3600} h {seconds%3600/60} min":$"{seconds/3600} 小时 {seconds%3600/60} 分"):seconds>=60?$"{seconds/60} 分 {seconds%60} 秒":$"{seconds} 秒";
+    static string DurationLabel(int seconds)=>seconds>=3600?(Ui.IsEnglish?$"{seconds/3600} h {seconds%3600/60} min":$"{seconds/3600} 小时 {seconds%3600/60} 分"):seconds>=60?$"{seconds/60}{Ui.T(" 分 ")}{seconds%60}{Ui.T(" 秒")}":$"{seconds}{Ui.T(" 秒")}";
     internal void HubAction(string action,Action<string> line,Action<string,Action> button,Action? reset=null){
         void Paged<T>(T[] items,Action<T> render,int page=0){
             reset?.Invoke();
             int pages=Math.Max(1,(items.Length+9)/10);
             page=Math.Clamp(page,0,pages-1);
-            if(pages>1)line($"第 {page+1} / {pages} 页   ·   共 {items.Length} 条");
+            if(pages>1)line($"{Ui.T("第 ")}{page+1} / {pages}{Ui.T(" 页   ·   共 ")}{items.Length}{Ui.T(" 条")}");
             foreach(var item in items.Skip(page*10).Take(10))render(item);
             if(page>0)button(Ui.T("上一页"),()=>Paged(items,render,page-1));
             if(page+1<pages)button(Ui.T("下一页"),()=>Paged(items,render,page+1));
@@ -92,12 +92,12 @@ public partial class MainWindow{
                 foreach(var entry in data.OrderByDescending(x=>x.Seconds).Take(10))line($"{entry.Song} · {entry.Artist}    {DurationLabel(entry.Seconds)}");
                 return;
             case "clearDiary":case "clearYear":
-                if(MessageBox.Show("删除这项功能的全部本机记录？","Foxdrop",MessageBoxButton.OKCancel)!=MessageBoxResult.OK)return;
-                (action=="clearDiary"?LogBook.Days:LogBook.Years).Clear();LogBook.Dirty=true;LogBook.Flush();line("已清空。");return;
+                if(MessageBox.Show(Ui.T("删除这项功能的全部本机记录？"),"Foxdrop",MessageBoxButton.OKCancel)!=MessageBoxResult.OK)return;
+                (action=="clearDiary"?LogBook.Days:LogBook.Years).Clear();LogBook.Dirty=true;LogBook.Flush();line(Ui.T("已清空。"));return;
             case "sdk":case "reload":ExtensionAction(action,line);return;
             case "day":case "night":
-                if(!ClockTime(action=="day"?s.LightAt:s.DarkAt,out _)){line("请按 HH:mm 输入时间。");return;}
-                s.PresetSlots["clock/"+action]=JsonSerializer.Serialize(Skin.Read(s));clockMode=null;ScheduleSave();line("已保存当前外观。");return;
+                if(!ClockTime(action=="day"?s.LightAt:s.DarkAt,out _)){line(Ui.T("请按 HH:mm 输入时间。"));return;}
+                s.PresetSlots["clock/"+action]=JsonSerializer.Serialize(Skin.Read(s));clockMode=null;ScheduleSave();line(Ui.T("已保存当前外观。"));return;
             case "stars":case "marks":
                 var points=LogBook.Points.Where(x=>action=="stars"?x.Line!=null:x.Line==null&&x.Song==id).Reverse().ToArray();
                 if(points.Length==0)line(Ui.T("还没有记录。"));
@@ -107,7 +107,7 @@ public partial class MainWindow{
                     button(Ui.T("移除"),()=>{LogBook.Points.Remove(p);LogBook.Dirty=true;LogBook.Flush();reset?.Invoke();HubAction(action,line,button,reset);});
                 });return;
             case "timer":case "cancel":case "remaining":SleepCommand(action,line);return;
-            case "end":loopA=loopB=-1;RunHubTimer();line("已结束循环。");return;
+            case "end":loopA=loopB=-1;RunHubTimer();line(Ui.T("已结束循环。"));return;
         }
         if(_track==null||!_playback.HasSession){line(Ui.T("请先播放一首歌。"));return;}
         switch(action){
@@ -117,10 +117,10 @@ public partial class MainWindow{
                 else if(loopA<0||pos-loopA<1)line(Ui.T("请先设置起点，间隔至少 1 秒。"));
                 else {loopB=pos;RunHubTimer();line((Ui.IsEnglish?$"Looping {PlaybackTime.FormatTime(loopA)} – {PlaybackTime.FormatTime(pos)}":$"正在循环  {PlaybackTime.FormatTime(loopA)} – {PlaybackTime.FormatTime(pos)}"));SeekAt(loopA);}
                 return;
-            case "forget":forgotten=id;LogBook.Songs.Remove(id);LogBook.Dirty=true;LogBook.Flush();line("已忘记本曲，重新切入后继续记录。");return;
-            case "remember":forgotten=null;SaveMemo(true);LogBook.Flush();line("已保存本曲进度、可用音量和歌词偏好。");return;
-            case "restore":if(LogBook.Songs.TryGetValue(id,out var value)){RestoreMemo(value,true);line("已应用可用项目。");}else line("还没有本曲记忆。");return;
-            case "back":case "forward":case "live":Review(action=="back"?-1:action=="forward"?1:0);line(reviewIndex>=0?_lyricsDocument!.Lines[reviewIndex].Text:"已回到当前句。");return;
+            case "forget":forgotten=id;LogBook.Songs.Remove(id);LogBook.Dirty=true;LogBook.Flush();line(Ui.T("已忘记本曲，重新切入后继续记录。"));return;
+            case "remember":forgotten=null;SaveMemo(true);LogBook.Flush();line(Ui.T("已保存本曲进度、可用音量和歌词偏好。"));return;
+            case "restore":if(LogBook.Songs.TryGetValue(id,out var value)){RestoreMemo(value,true);line(Ui.T("已应用可用项目。"));}else line(Ui.T("还没有本曲记忆。"));return;
+            case "back":case "forward":case "live":Review(action=="back"?-1:action=="forward"?1:0);line(reviewIndex>=0?_lyricsDocument!.Lines[reviewIndex].Text:Ui.T("已回到当前句。"));return;
         }
         string? text=null;
         if(action!="mark"){

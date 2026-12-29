@@ -292,7 +292,7 @@ public sealed partial class MediaService
         catch (Exception ex)
         {
             AppLog.Info($"GSMTC init failed: {ex.GetType().Name}: {ex.Message}");
-            if(retryManagerAt==0)Error?.Invoke("无法连接 Windows 媒体控制，稍后自动重试");
+            if(retryManagerAt==0)Error?.Invoke(Ui.T("无法连接 Windows 媒体控制，稍后自动重试"));
             retryManagerAt=Environment.TickCount64+15000;
         }
         finally{acquiring=false;}

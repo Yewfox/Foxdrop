@@ -30,8 +30,8 @@ public sealed class TrayService : IDisposable
     internal event Action? CloudRequested;
     internal void ShowCloud(CloudReport report)
     {
-        if(!_disposed)_icon.ShowBalloonTip(8000,report.Issue==CloudIssue.Upgrade?"请更新网易云音乐":"Foxdrop · 网易云同步",
-            report.Caption+" 点击查看设置。",Forms.ToolTipIcon.Info);
+        if(!_disposed)_icon.ShowBalloonTip(8000,report.Issue==CloudIssue.Upgrade?Ui.T("请更新网易云音乐"):Ui.T("Foxdrop · 网易云同步"),
+            Ui.Status(report.Caption)+Ui.T(" 点击查看设置。"),Forms.ToolTipIcon.Info);
     }
 
     public TrayService()

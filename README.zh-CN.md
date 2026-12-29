@@ -8,7 +8,7 @@
 
 <img src="docs/images/player.png" width="720" alt="Foxdrop · Midnight Signal">
 
-[**下载安装包**](https://github.com/Yewfox/Foxdrop/releases/latest/download/Foxdrop-Setup.exe)　·　[便携版 ZIP](https://github.com/Yewfox/Foxdrop/releases/latest/download/Foxdrop-win-x64.zip)　·　[全部版本](https://github.com/Yewfox/Foxdrop/releases)
+[**下载安装包**](https://github.com/Yewfox/Foxdrop/releases/latest/download/Foxdrop-Setup.exe)　·　[全部版本](https://github.com/Yewfox/Foxdrop/releases)
 
 Windows 11 x64　·　MIT　·　Yewfox
 
@@ -26,13 +26,13 @@ Windows 11 x64　·　MIT　·　Yewfox
 
 ## 开始使用
 
-1. Windows 11 x64 可直接使用安装包，或完整解压便携包后运行 `Foxdrop.exe`。两个版本都自带运行时。
-2. 首次安装点击「浏览」选择父目录，程序会放在其中的 **Foxdrop Open** 文件夹。以后运行新版安装包即可原位升级。便携版请先从托盘退出，再切换到新版文件夹。
+1. 下载并运行 **Foxdrop-Setup.exe**。安装包已包含运行时。
+2. 首次安装点击「浏览」选择父目录，程序会放在其中的 **Foxdrop Open** 文件夹。以后运行新版安装包即可原位升级。
 3. 用音乐软件播放歌曲，右键托盘图标打开设置，可切换 English 和简体中文。
 
 ## 从源码构建
 
-安装 .NET 8 SDK、Visual Studio 2022 Build Tools 的「使用 C++ 的桌面开发」工作负载和 Windows SDK 10.0.22621 或更新版。运行 `.\build.ps1` 编译原生组件并执行检查，生成 `dist\Foxdrop-Setup.exe` 与 `dist\Foxdrop\Foxdrop.exe`。
+安装 .NET 8 SDK、Visual Studio 2022 Build Tools 的「使用 C++ 的桌面开发」工作负载和 Windows SDK 10.0.22621 或更新版。运行 `.\build.ps1` 编译原生组件并执行检查，生成 `dist\Foxdrop-Setup.exe`。
 
 ## 隐私与许可
 

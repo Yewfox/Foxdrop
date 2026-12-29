@@ -30,7 +30,7 @@ internal static class Program
     internal static string Destination(string parent)
     {
         var path=Path.TrimEndingDirectorySeparator(Path.GetFullPath(parent));
-        if(path.StartsWith(@"\\") || !Path.IsPathFullyQualified(parent))throw new IOException("请选择本机目录。");
+        if(path.StartsWith(@"\\") || !Path.IsPathFullyQualified(parent))throw new IOException(Ui.T("请选择本机目录。"));
         return Path.GetFileName(path).Equals(FolderName,StringComparison.OrdinalIgnoreCase)?path:Path.Combine(path,FolderName);
     }
     static void CheckDestination()
@@ -187,7 +187,7 @@ internal static class Program
                         if(ready.WaitOne(250) && !app.HasExited){
                             // A process can signal readiness and still crash while starting services.
                             if(app.WaitForExit(4500)){
-                                if(app.ExitCode!=0)throw new IOException("新版在启动阶段异常退出。");
+                                if(app.ExitCode!=0)throw new IOException(Ui.T("新版在启动阶段异常退出。"));
                             }else if(upgrade && System.Version.TryParse(previous,out var before) && before<System.Version.Parse(Version))Outcome("success");
                             goto Healthy;
                         }
@@ -207,7 +207,7 @@ internal static class Program
                 Outcome("rollback");
                 if(launch)Process.Start(new ProcessStartInfo(exe){WorkingDirectory=InstallDir});
                 try{foreach(var name in files)File.Delete(Path.Combine(backup,name));Directory.Delete(backup);}catch{}
-                throw new IOException(Ui.T("已恢复上一版本。")+error.Message,error);
+                throw new IOException(Ui.T("已恢复上一版本。")+Ui.Error(error),error);
             }
             if(backup!=null)try{foreach(var file in files)File.Delete(Path.Combine(backup,file));Directory.Delete(backup);}catch{}
         }
@@ -402,7 +402,7 @@ internal static class Program
                     InstallDir=Destination(picker.FolderName);
                     card.Folder.Text=InstallDir;card.Folder.ToolTip=InstallDir;
                     card.Status.Visibility=System.Windows.Visibility.Collapsed;
-                }catch(Exception ex){card.Status.Text=ex.Message;card.Status.Visibility=System.Windows.Visibility.Visible;}
+                }catch(Exception ex){card.Status.Text=Ui.Error(ex);card.Status.Visibility=System.Windows.Visibility.Visible;}
             };
         }
         card.Folder.Text=InstallDir;
@@ -437,7 +437,7 @@ internal static class Program
             {
                 card.Heading.Text=action+Ui.T("未完成");
                 card.Detail.Text=Ui.T("请检查以下信息后重试。");
-                card.Status.Text=ex.Message;
+                card.Status.Text=Ui.Error(ex);
                 card.Status.Visibility=System.Windows.Visibility.Visible;
                 card.Next.Content=Ui.T("重试");
             }

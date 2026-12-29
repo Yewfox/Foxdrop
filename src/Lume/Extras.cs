@@ -22,7 +22,7 @@ public partial class SettingsWindow
         var dialog=new SaveFileDialog{Filter=Ui.T("Foxdrop 配置|*.json"),FileName="Foxdrop.json"};
         if(dialog.ShowDialog(this)!=true)return;
         try{File.WriteAllText(dialog.FileName,SettingsStore.Export(_settings));}
-        catch(Exception ex){MessageBox.Show(this,ex.Message);}
+        catch(Exception ex){MessageBox.Show(this,Ui.Error(ex));}
     }
     private void ImportConfig(object sender,RoutedEventArgs e)
     {
@@ -31,10 +31,10 @@ public partial class SettingsWindow
         try
         {
             var s=SettingsStore.Import(dialog.FileName);
-            if(MessageBox.Show(this,"将覆盖当前样式、歌词设置与快捷键。继续吗？","导入配置",MessageBoxButton.YesNo)!=MessageBoxResult.Yes)return;
+            if(MessageBox.Show(this,Ui.T("将覆盖当前样式、歌词设置与快捷键。继续吗？"),Ui.T("导入配置"),MessageBoxButton.YesNo)!=MessageBoxResult.Yes)return;
             ApplyConfig(s);
         }
-        catch(Exception ex){MessageBox.Show(this,ex.Message);}
+        catch(Exception ex){MessageBox.Show(this,Ui.Error(ex));}
     }
 
     private void ApplyConfig(WidgetSettings s)
@@ -63,7 +63,7 @@ public partial class SettingsWindow
             var plan=ScanLinks(File.Exists(detectedCloud)?detectedCloud:_settings.CloudMusicPath);
             if(plan.Exe=="")
             {
-                var pick=new OpenFileDialog{Title=Ui.T("选择网易云音乐"),Filter="网易云音乐|cloudmusic.exe"};
+                var pick=new OpenFileDialog{Title=Ui.T("选择网易云音乐"),Filter=Ui.T("网易云音乐|cloudmusic.exe")};
                 if(pick.ShowDialog(this)!=true)return;
                 plan=ScanLinks(pick.FileName);
             }
@@ -73,7 +73,7 @@ public partial class SettingsWindow
             card.ShowDialog();
             ShowEntries();
         }
-        catch(Exception ex){CloudStatus.Text=Ui.T("无法读取启动入口。")+ex.Message;}
+        catch(Exception ex){CloudStatus.Text=Ui.T("无法读取启动入口。")+Ui.Error(ex);}
     }
     private void OnLinked(string path)
     {
@@ -110,6 +110,6 @@ public partial class SettingsWindow
             }
             File.Delete(Snapshot);ShowEntries();CloudStatus.Text=Ui.T("已还原。之后被其他程序改过的入口保持不变。");
         }
-        catch(Exception ex){CloudStatus.Text=ex.Message;}
+        catch(Exception ex){CloudStatus.Text=Ui.Error(ex);}
     }
 }

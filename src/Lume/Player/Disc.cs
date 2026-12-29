@@ -134,7 +134,7 @@ public partial class MainWindow
             SettingsButton.IsHitTestVisible=FoldButton.IsHitTestVisible=false;
         }
         else SettingsButton.IsHitTestVisible=FoldButton.IsHitTestVisible=true;
-        CoverGroup.ToolTip=compact && !_settings.DiscHint?"单击固定展开 · 拖动唱片移动":null;
+        CoverGroup.ToolTip=compact && !_settings.DiscHint?Ui.T("单击固定展开 · 拖动唱片移动"):null;
         UpdateChromeState();
         if (!pinning) MoveDisc(compact);
         else SyncMonitoring();

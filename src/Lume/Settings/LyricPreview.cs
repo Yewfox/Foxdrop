@@ -14,7 +14,7 @@ namespace Lume;
 public partial class SettingsWindow
 {
     private readonly LyricFlow _sampleFlow=new();
-    private static readonly LyricsDocument SampleSong=new(new[]{
+    private readonly LyricsDocument SampleSong=new(new[]{
         new LyricLine(TimeSpan.Zero,Ui.T("微风吹过安静的夜晚"),new LyricWord[]{
             new(0,360,0,1),new(360,620,1,1),new(980,260,2,1),new(1240,270,3,1),
             new(1510,180,4,1),new(1690,170,5,1),new(1860,155,6,1),new(2015,410,7,1),new(2425,1180,8,1)})},
@@ -89,10 +89,10 @@ public partial class SettingsWindow
         TimingSource.Text=loading?Ui.T("正在读取歌词时间信息…"):
             doc==null || !doc.HasContent?Ui.T("当前没有歌词"):
             doc.Instrumental?Ui.T("纯音乐"):
-            !doc.IsSynced?(Ui.IsEnglish?$"{doc.Provider} · Unsynced":$"{doc.Provider} · 无同步时间"):
-            timed==0?(Ui.IsEnglish?$"{doc.Provider} · Line timing, estimated words":$"{doc.Provider} · 只有逐行时间，逐字位置由程序估算"):
-            timed==doc.Lines.Count?(Ui.IsEnglish?$"{doc.Provider} · All {timed} lines timed by word":$"{doc.Provider} · 全部 {timed} 行带有字词时间"):
-            (Ui.IsEnglish?$"{doc.Provider} · {timed} of {doc.Lines.Count} lines timed by word":$"{doc.Provider} · {timed} / {doc.Lines.Count} 行带有字词时间，其余按行估算");
+            !doc.IsSynced?(Ui.IsEnglish?$"{Ui.Provider(doc.Provider)} · Unsynced":$"{Ui.Provider(doc.Provider)} · 无同步时间"):
+            timed==0?(Ui.IsEnglish?$"{Ui.Provider(doc.Provider)} · Line timing, estimated words":$"{Ui.Provider(doc.Provider)} · 只有逐行时间，逐字位置由程序估算"):
+            timed==doc.Lines.Count?(Ui.IsEnglish?$"{Ui.Provider(doc.Provider)} · All {timed} lines timed by word":$"{Ui.Provider(doc.Provider)} · 全部 {timed} 行带有字词时间"):
+            (Ui.IsEnglish?$"{Ui.Provider(doc.Provider)} · {timed} of {doc.Lines.Count} lines timed by word":$"{Ui.Provider(doc.Provider)} · {timed} / {doc.Lines.Count} 行带有字词时间，其余按行估算");
     }
 
     internal void UpdateColors()
