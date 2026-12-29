@@ -12,13 +12,15 @@ public partial class SettingsWindow
         var panel=new StackPanel{Margin=new Thickness(24)};
         var dialog=new Window{Owner=this,Title=Ui.T("选择颜色"),WindowStartupLocation=WindowStartupLocation.CenterOwner,
             ResizeMode=ResizeMode.NoResize,Width=396,SizeToContent=SizeToContent.Height,ShowInTaskbar=false,
-            Background=(Brush)FindResource("TrackInk"),Foreground=(Brush)FindResource("Ink"),Content=panel};
+            Background=(Brush)FindResource("DropPanel"),Foreground=(Brush)FindResource("Ink"),Content=panel};
         dialog.Resources=Resources;
-        var sample=new Border{Height=72,CornerRadius=new CornerRadius(13)};
+        var sample=new Border{Height=82,CornerRadius=new CornerRadius(13),BorderBrush=(Brush)FindResource("LineInk"),BorderThickness=new Thickness(1)};
         panel.Children.Add(sample);
         var input=new TextBox{Text=$"#{initial:X6}",FontSize=18,Padding=new Thickness(10,6,10,6),MaxLength=7,
             Margin=new Thickness(0,12,0,8),HorizontalContentAlignment=HorizontalAlignment.Center};
-        panel.Children.Add(input);
+        var field=new Border{CornerRadius=new CornerRadius(10),Background=(Brush)FindResource("TrackInk"),Margin=input.Margin,Child=input};
+        input.Margin=new Thickness(0);input.Background=Brushes.Transparent;input.BorderThickness=new Thickness(0);
+        input.Foreground=dialog.Foreground;input.CaretBrush=dialog.Foreground;panel.Children.Add(field);
         var sliders=new Slider[3];
         var numbers=new TextBlock[3];
         var save=new Button{Content=Ui.T("确定"),IsDefault=true};
@@ -59,7 +61,7 @@ public partial class SettingsWindow
         var swatches=new WrapPanel{Margin=new Thickness(0,10,0,16)};
         panel.Children.Add(swatches);
         foreach(int rgb in new[]{initial,(Owner as MainWindow)?.DiscTone??initial,0xEF895E,0xD993B3,0xA395E8,0x79BDDB,0x49AE98,0x232321,0xFFFFFF}){
-            var chip=new Button{Width=33,Height=33,Margin=new Thickness(2),Padding=new Thickness(0),BorderThickness=new Thickness(0),
+            var chip=new Button{Width=31,Height=33,Margin=new Thickness(2),Padding=new Thickness(0),BorderThickness=new Thickness(0),
                 Background=Brushes.Transparent,ToolTip=$"#{rgb:X6}",Content=new System.Windows.Shapes.Ellipse{Width=27,Height=27,
                 Fill=new SolidColorBrush(Color.FromRgb((byte)(rgb>>16),(byte)(rgb>>8),(byte)rgb))}};
             System.Windows.Automation.AutomationProperties.SetName(chip,$"#{rgb:X6}");
@@ -68,7 +70,8 @@ public partial class SettingsWindow
         var actions=new StackPanel{Orientation=Orientation.Horizontal,HorizontalAlignment=HorizontalAlignment.Right};
         panel.Children.Add(actions);
         foreach(var b in new[]{new Button{Content=Ui.T("取消"),IsCancel=true},save}){
-            b.Style=(Style)FindResource("GhostButton");b.MinWidth=90;b.Height=36;actions.Children.Add(b);
+            b.Style=(Style)FindResource("GhostButton");b.MinWidth=90;b.Height=36;
+            if(b==save){b.Background=(Brush)FindResource("Accent");b.Foreground=(Brush)FindResource("OnAccent");}actions.Children.Add(b);
         }
         save.Click+=(_,_)=>{result=value;dialog.DialogResult=true;};
         Sync(initial);dialog.ShowDialog();return result;
