@@ -1,0 +1,11 @@
+**/bin/
+**/obj/
+.vs/
+*.user
+*.dll
+*.pdb
+*.exe
+*.lib
+*.exp
+scratch/
+dist/

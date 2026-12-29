@@ -1,0 +1,1561 @@
+<Window x:Class="Lume.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Foxdrop 设置" Icon="/Assets/foxdrop.ico"
+        Width="944"
+        Height="734"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        Topmost="True"
+        WindowStartupLocation="CenterScreen"
+        FontFamily="{StaticResource Font.Text}"
+        TextOptions.TextFormattingMode="Ideal"
+        TextOptions.TextRenderingMode="Grayscale"
+        PreviewKeyDown="Window_PreviewKeyDown">
+  <Window.Resources>
+   <ResourceDictionary>
+    <ResourceDictionary.MergedDictionaries><ResourceDictionary Source="Themes/SlimScroll.xaml"/></ResourceDictionary.MergedDictionaries>
+    <SolidColorBrush x:Key="TransparentStage" Color="Transparent"/>
+    <SolidColorBrush x:Key="OnAccent" Color="White"/>
+    <SolidColorBrush x:Key="Ink" Color="#15263B"/>
+    <SolidColorBrush x:Key="Muted" Color="#495C70"/>
+    <SolidColorBrush x:Key="Accent" Color="#246BAA"/>
+    <SolidColorBrush x:Key="Plate" Color="#62FFFFFF"/>
+    <SolidColorBrush x:Key="ControlTrack" Color="#38255247"/>
+    <SolidColorBrush x:Key="TrackInk" Color="#2422354D"/>
+    <SolidColorBrush x:Key="SelectInk" Color="#DFFFFFFF"/>
+    <SolidColorBrush x:Key="HoverInk" Color="#41FFFFFF"/>
+    <SolidColorBrush x:Key="LineInk" Color="#60FFFFFF"/>
+    <SolidColorBrush x:Key="Hero" Color="#E5ECFF"/>
+    <SolidColorBrush x:Key="Body" Color="#BCE9EFF6"/>
+    <SolidColorBrush x:Key="Side" Color="#3BFFFFFF"/>
+    <SolidColorBrush x:Key="DropPanel" Color="#F5F8FC"/>
+    <Style TargetType="ComboBox">
+      <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="ScrollViewer.CanContentScroll" Value="True"/>
+      <Setter Property="ItemsPanel">
+        <Setter.Value><ItemsPanelTemplate><VirtualizingStackPanel/></ItemsPanelTemplate></Setter.Value>
+      </Setter>
+      <Setter Property="ItemContainerStyle">
+        <Setter.Value>
+          <Style TargetType="ComboBoxItem">
+            <Setter Property="Template">
+              <Setter.Value>
+                <ControlTemplate TargetType="ComboBoxItem">
+                  <Border x:Name="Option" CornerRadius="8" Padding="10,6" Background="Transparent">
+                    <ContentPresenter TextElement.Foreground="{DynamicResource Ink}"/>
+                  </Border>
+                  <ControlTemplate.Triggers>
+                    <Trigger Property="IsSelected" Value="True"><Setter TargetName="Option" Property="Background" Value="{DynamicResource SelectInk}"/></Trigger>
+                    <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="Option" Property="Background" Value="{DynamicResource TrackInk}"/></Trigger>
+                  </ControlTemplate.Triggers>
+                </ControlTemplate>
+              </Setter.Value>
+            </Setter>
+          </Style>
+        </Setter.Value>
+      </Setter>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ComboBox">
+            <Grid>
+              <ToggleButton Focusable="False" Cursor="Hand" IsChecked="{Binding IsDropDownOpen,RelativeSource={RelativeSource TemplatedParent},Mode=TwoWay}">
+                <ToggleButton.Template>
+                  <ControlTemplate TargetType="ToggleButton">
+                    <Border CornerRadius="12" Background="{DynamicResource TrackInk}">
+                      <Path HorizontalAlignment="Right" Margin="0,0,12,0" VerticalAlignment="Center" Data="M0,0 L4,4 8,0" StrokeThickness="1.4" Stroke="{DynamicResource Muted}"/>
+                    </Border>
+                  </ControlTemplate>
+                </ToggleButton.Template>
+              </ToggleButton>
+              <ContentPresenter Content="{TemplateBinding SelectionBoxItem}" VerticalAlignment="Center" Margin="13,0,30,0" IsHitTestVisible="False"/>
+              <Popup x:Name="PART_Popup" IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" AllowsTransparency="True" PopupAnimation="Fade">
+                <Border Width="{Binding ActualWidth,RelativeSource={RelativeSource TemplatedParent}}" MaxHeight="{TemplateBinding MaxDropDownHeight}" CornerRadius="14" Background="{DynamicResource DropPanel}" BorderBrush="{DynamicResource LineInk}" BorderThickness="1" Padding="4">
+                  <ScrollViewer CanContentScroll="True" VerticalScrollBarVisibility="Auto"><ItemsPresenter/></ScrollViewer>
+                </Border>
+              </Popup>
+            </Grid>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="Nav" TargetType="RadioButton">
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
+      <Setter Property="Margin" Value="0,3"/>
+      <Setter Property="FontSize" Value="14"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="RadioButton">
+            <Grid Height="40" Background="Transparent">
+              <Border x:Name="Rail" CornerRadius="10" IsHitTestVisible="False"/>
+              <Border x:Name="Gleam" CornerRadius="10" IsHitTestVisible="False"/>
+              <Grid Margin="14,0">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="29"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                <TextBlock Text="{TemplateBinding Tag}" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16" VerticalAlignment="Center"/>
+                <ContentPresenter Grid.Column="1" VerticalAlignment="Center"/>
+              </Grid>
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Rail" Property="Background" Value="{DynamicResource HoverInk}"/></Trigger>
+              <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="Rail" Property="Background" Value="{DynamicResource SelectInk}"/>
+                <Setter Property="Foreground" Value="{DynamicResource Accent}"/>
+                <Setter Property="FontWeight" Value="SemiBold"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="SectionLabel" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="{DynamicResource Muted}" />
+      <Setter Property="Margin" Value="3,0,0,8" />
+    </Style>
+
+    <Style x:Key="RowLabel" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="13.5" />
+      <Setter Property="Foreground" Value="{DynamicResource Ink}" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <Style x:Key="RowValue" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="11.5" />
+      <Setter Property="FontWeight" Value="Medium" />
+      <Setter Property="Foreground" Value="{DynamicResource Muted}" />
+      <Setter Property="HorizontalAlignment" Value="Right" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="FontFamily" Value="{StaticResource Font.Numeric}" />
+    </Style>
+
+    <Style x:Key="Card" TargetType="Border">
+      <Setter Property="Background" Value="{DynamicResource Plate}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource LineInk}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="16"/>
+      <Setter Property="Padding" Value="20,15"/>
+    </Style>
+    <Style x:Key="SegmentHost" TargetType="Border">
+      <Setter Property="Background" Value="{DynamicResource TrackInk}" />
+      <Setter Property="CornerRadius" Value="14" />
+      <Setter Property="Padding" Value="2" />
+    </Style>
+
+    <Style x:Key="FocusRing">
+      <Setter Property="Control.Template">
+        <Setter.Value>
+          <ControlTemplate>
+            <Border Margin="0" CornerRadius="8" BorderBrush="#660A84FF" BorderThickness="1.5" />
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style x:Key="SegmentRadio" TargetType="RadioButton">
+      <Setter Property="Foreground" Value="{DynamicResource Muted}" />
+      <Setter Property="FontSize" Value="11.5" />
+      <Setter Property="FontWeight" Value="Medium" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="RadioButton">
+            <Grid Background="Transparent">
+              <Border x:Name="Bd" CornerRadius="12" IsHitTestVisible="False"/>
+              <Border x:Name="Gleam" CornerRadius="12" IsHitTestVisible="False"/>
+              <ContentPresenter Margin="4,7" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SelectInk}" />
+                <Setter Property="Foreground" Value="{DynamicResource Ink}" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+              </Trigger>
+              <MultiTrigger>
+                <MultiTrigger.Conditions>
+                  <Condition Property="IsMouseOver" Value="True" />
+                  <Condition Property="IsChecked" Value="False" />
+                </MultiTrigger.Conditions>
+                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource HoverInk}" />
+              </MultiTrigger>
+              <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Opacity" Value="0.42" />
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style x:Key="SliderFillButton" TargetType="RepeatButton">
+      <Setter Property="Focusable" Value="False" />
+      <Setter Property="IsTabStop" Value="False" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="RepeatButton">
+            <Border Background="{DynamicResource Accent}" Height="4" CornerRadius="2" VerticalAlignment="Center" />
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="SliderRestButton" TargetType="RepeatButton">
+      <Setter Property="Focusable" Value="False" />
+      <Setter Property="IsTabStop" Value="False" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="RepeatButton">
+            <Border Background="Transparent" Height="4" VerticalAlignment="Center" />
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="SliderThumb" TargetType="Thumb">
+      <Setter Property="Focusable" Value="False" />
+      <Setter Property="Width" Value="16" />
+      <Setter Property="Height" Value="16" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Thumb">
+            <Ellipse Fill="#FFFFFF" Stroke="#CBD2DB" StrokeThickness="1">
+              <Ellipse.Effect>
+                <DropShadowEffect BlurRadius="6" ShadowDepth="1.5" Direction="270" Opacity="0.20" Color="#162333" />
+              </Ellipse.Effect>
+            </Ellipse>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="LumeSlider" TargetType="Slider">
+      <Setter Property="Height" Value="24" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Slider">
+            <Grid Height="24" Background="Transparent">
+              <Border Height="4" CornerRadius="2" Background="{DynamicResource ControlTrack}" VerticalAlignment="Center" />
+              <Border x:Name="FocusRing" Margin="-5,0,-5,0" CornerRadius="10" BorderBrush="#700A84FF" BorderThickness="1.5"
+                      Visibility="Collapsed" IsHitTestVisible="False" />
+              <Track x:Name="PART_Track">
+                <Track.DecreaseRepeatButton>
+                  <RepeatButton Command="{x:Static Slider.DecreaseLarge}" Style="{StaticResource SliderFillButton}" />
+                </Track.DecreaseRepeatButton>
+                <Track.IncreaseRepeatButton>
+                  <RepeatButton Command="{x:Static Slider.IncreaseLarge}" Style="{StaticResource SliderRestButton}" />
+                </Track.IncreaseRepeatButton>
+                <Track.Thumb>
+                  <Thumb Style="{StaticResource SliderThumb}" />
+                </Track.Thumb>
+              </Track>
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="FocusRing" Property="Visibility" Value="Visible" />
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style x:Key="SheetSwitch" TargetType="CheckBox">
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="CheckBox">
+            <Grid Width="40" Height="23">
+              <Border CornerRadius="12" Background="{DynamicResource ControlTrack}"/>
+              <Border x:Name="On" CornerRadius="12" Background="{DynamicResource Accent}" Opacity="0"/>
+              <Ellipse Width="19" Height="19" Fill="White" HorizontalAlignment="Left" Margin="2,0">
+                <Ellipse.RenderTransform><TranslateTransform x:Name="Shift"/></Ellipse.RenderTransform>
+                <Ellipse.Effect><DropShadowEffect Color="#16283A" Opacity=".17" ShadowDepth="1" BlurRadius="4"/></Ellipse.Effect>
+              </Ellipse>
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsChecked" Value="True">
+                <Trigger.EnterActions>
+                  <BeginStoryboard><Storyboard>
+                    <DoubleAnimation Storyboard.TargetName="Shift" Storyboard.TargetProperty="X" To="17" Duration="0:0:0.20" DecelerationRatio=".8"/>
+                    <DoubleAnimation Storyboard.TargetName="On" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.16"/>
+                  </Storyboard></BeginStoryboard>
+                </Trigger.EnterActions>
+                <Trigger.ExitActions>
+                  <BeginStoryboard><Storyboard>
+                    <DoubleAnimation Storyboard.TargetName="Shift" Storyboard.TargetProperty="X" To="0" Duration="0:0:0.18" DecelerationRatio=".8"/>
+                    <DoubleAnimation Storyboard.TargetName="On" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.14"/>
+                  </Storyboard></BeginStoryboard>
+                </Trigger.ExitActions>
+              </Trigger>
+              <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".42"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="BluePillButton" TargetType="Button">
+      <Setter Property="Foreground" Value="{DynamicResource OnAccent}" />
+      <Setter Property="Background" Value="{DynamicResource Accent}" />
+      <Setter Property="FontSize" Value="13.5" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Padding" Value="24,8" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="18" Padding="{TemplateBinding Padding}">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Accent}" />
+              </Trigger>
+              <Trigger Property="IsPressed" Value="True">
+                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Accent}" />
+                <Setter TargetName="Bd" Property="RenderTransform">
+                  <Setter.Value><ScaleTransform ScaleX="0.97" ScaleY="0.97" /></Setter.Value>
+                </Setter>
+                <Setter TargetName="Bd" Property="RenderTransformOrigin" Value="0.5,0.5" />
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style x:Key="GhostButton" TargetType="Button">
+      <Setter Property="Foreground" Value="{DynamicResource Muted}" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="FontSize" Value="13.5" />
+      <Setter Property="HorizontalContentAlignment" Value="Center"/>
+      <Setter Property="Padding" Value="12,7" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="10" Padding="{TemplateBinding Padding}">
+              <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource HoverInk}" />
+                <Setter Property="Foreground" Value="{DynamicResource Ink}" />
+              </Trigger>
+              <Trigger Property="IsPressed" Value="True">
+                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource TrackInk}" />
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style x:Key="CloseButton" TargetType="Button">
+      <Setter Property="Width" Value="28" />
+      <Setter Property="Height" Value="28" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="Bd" CornerRadius="14" Background="Transparent">
+              <Path Data="M 9,9 L 19,19 M 19,9 L 9,19" Stroke="{DynamicResource Muted}" StrokeThickness="1.7" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                    Width="28" Height="28" Stretch="None" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource HoverInk}" />
+              </Trigger>
+              <Trigger Property="IsPressed" Value="True">
+                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource TrackInk}" />
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <!-- Slim modern scrollbar: no legacy arrow buttons or heavy chrome. -->
+
+  <ControlTemplate x:Key="GlassGlyph" TargetType="ContentControl">
+                      <StackPanel>
+                        <Viewbox Height="48" MaxWidth="108" Stretch="Uniform">
+                          <Border Width="108" Height="44" CornerRadius="11" Background="{DynamicResource TrackInk}" Padding="6,0">
+                            <Grid>
+                              <Grid.ColumnDefinitions><ColumnDefinition Width="30"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                              <Grid Height="30"><Ellipse Fill="#253143"/><Ellipse Margin="3" Stroke="#51FFFFFF" StrokeThickness=".7"/>
+                                <Ellipse Margin="8" Fill="{DynamicResource Accent}"/><Ellipse Width="3" Height="3" Fill="White"/></Grid>
+                              <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="5,0,2,0">
+                                <Border Width="43" Height="3" Background="{DynamicResource Ink}" CornerRadius="1.5" HorizontalAlignment="Left"/>
+                                <Border Width="21" Height="2" Background="{DynamicResource Muted}" CornerRadius="1" Margin="0,3,0,3" HorizontalAlignment="Left"/>
+                                <Border Height="1.5" Background="{DynamicResource Accent}" Opacity=".7" CornerRadius="1"/>
+                                <Path Data="M 0,0 L 0,6 5,3 Z M 9,0 L 9,6 14,3 Z M 18,0 L 18,6 23,3 Z" Fill="{DynamicResource Muted}" HorizontalAlignment="Center" Margin="0,5,0,0"/>
+                              </StackPanel>
+                            </Grid>
+                          </Border>
+                        </Viewbox>
+                        <TextBlock Text="玻璃卡片" HorizontalAlignment="Center" Margin="0,3,0,1"/>
+                      </StackPanel>
+                    </ControlTemplate>
+<ControlTemplate x:Key="BareGlyph" TargetType="ContentControl">
+                      <StackPanel>
+                        <Viewbox Height="48" MaxWidth="108" Stretch="Uniform">
+                          <Border Width="108" Height="32" CornerRadius="20" Background="Transparent" Padding="6,0">
+                            <Grid>
+                              <Grid.ColumnDefinitions><ColumnDefinition Width="21"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                              <Grid Height="21"><Ellipse Fill="#253143"/><Ellipse Margin="3" Stroke="#51FFFFFF" StrokeThickness=".7"/>
+                                <Ellipse Margin="5" Fill="{DynamicResource Accent}"/><Ellipse Width="3" Height="3" Fill="White"/></Grid>
+                              <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="5,0,2,0">
+                                <Border Width="31" Height="3" Background="{DynamicResource Ink}" CornerRadius="1.5" HorizontalAlignment="Left"/>
+                                <Border Width="21" Height="2" Background="{DynamicResource Muted}" CornerRadius="1" Margin="0,3,0,3" HorizontalAlignment="Left"/>
+                                <Border Height="1.5" Background="{DynamicResource Accent}" Opacity=".7" CornerRadius="1"/>
+                              </StackPanel>
+                              <Grid Grid.Column="1" HorizontalAlignment="Right" Width="24" Height="14" Margin="0,0,2,4"><Ellipse Width="14" Fill="{DynamicResource Accent}"/><Path Data="M 0,0 L 0,6 5,3 Z" Fill="White" HorizontalAlignment="Center" VerticalAlignment="Center"/></Grid>
+                            </Grid>
+                          </Border>
+                        </Viewbox>
+                        <TextBlock Text="无边界" HorizontalAlignment="Center" Margin="0,3,0,1"/>
+                      </StackPanel>
+                    </ControlTemplate>
+<ControlTemplate x:Key="PillGlyph" TargetType="ContentControl">
+                      <StackPanel>
+                        <Viewbox Height="48" MaxWidth="108" Stretch="Uniform">
+                          <Border Width="108" Height="32" CornerRadius="20" Background="{DynamicResource TrackInk}" Padding="6,0">
+                            <Grid>
+                              <Grid.ColumnDefinitions><ColumnDefinition Width="21"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                              <Grid Height="21"><Ellipse Fill="#253143"/><Ellipse Margin="3" Stroke="#51FFFFFF" StrokeThickness=".7"/>
+                                <Ellipse Margin="5" Fill="{DynamicResource Accent}"/><Ellipse Width="3" Height="3" Fill="White"/></Grid>
+                              <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="5,0,2,0">
+                                <Border Width="31" Height="3" Background="{DynamicResource Ink}" CornerRadius="1.5" HorizontalAlignment="Left"/>
+                                <Border Width="21" Height="2" Background="{DynamicResource Muted}" CornerRadius="1" Margin="0,3,0,3" HorizontalAlignment="Left"/>
+                                <Border Height="1.5" Background="{DynamicResource Accent}" Opacity=".7" CornerRadius="1"/>
+                              </StackPanel>
+                              <Grid Grid.Column="1" HorizontalAlignment="Right" Width="24" Height="14" Margin="0,0,2,4"><Ellipse Width="14" Fill="{DynamicResource Accent}"/><Path Data="M 0,0 L 0,6 5,3 Z" Fill="White" HorizontalAlignment="Center" VerticalAlignment="Center"/></Grid>
+                            </Grid>
+                          </Border>
+                        </Viewbox>
+                        <TextBlock Text="轻量胶囊" HorizontalAlignment="Center" Margin="0,3,0,1"/>
+                      </StackPanel>
+                    </ControlTemplate>
+<Style x:Key="DetailGroup" TargetType="Expander">
+ <Setter Property="Margin" Value="0,0,0,8"/>
+ <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Expander">
+ <StackPanel>
+  <ToggleButton IsChecked="{Binding IsExpanded,RelativeSource={RelativeSource TemplatedParent},Mode=TwoWay}" Cursor="Hand" Content="{TemplateBinding Header}" Tag="{TemplateBinding Tag}">
+   <ToggleButton.Template><ControlTemplate TargetType="ToggleButton">
+    <Border x:Name="Face" Background="{DynamicResource Plate}" CornerRadius="13" Padding="17,0" Height="53">
+     <DockPanel LastChildFill="False">
+      <ContentPresenter DockPanel.Dock="Left" VerticalAlignment="Center"/>
+      <TextBlock DockPanel.Dock="Right" x:Name="Arrow" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="12" Foreground="{DynamicResource Muted}" Text="&#xE70D;" VerticalAlignment="Center"/>
+      <TextBlock DockPanel.Dock="Right" Text="{TemplateBinding Tag}" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Muted}" Margin="12,0,14,0" VerticalAlignment="Center" FontSize="12"/>
+     </DockPanel>
+    </Border>
+    <ControlTemplate.Triggers>
+     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Face" Property="Background" Value="{DynamicResource HoverInk}"/></Trigger>
+     <Trigger Property="IsChecked" Value="True"><Setter TargetName="Arrow" Property="Text" Value="&#xE70E;"/></Trigger>
+    </ControlTemplate.Triggers>
+   </ControlTemplate></ToggleButton.Template>
+  </ToggleButton>
+  <ContentPresenter x:Name="Detail" Margin="0,3,0,0" VerticalAlignment="Top" ClipToBounds="True" Visibility="Collapsed"/>
+ </StackPanel>
+
+ </ControlTemplate></Setter.Value></Setter>
+</Style>
+ </ResourceDictionary>
+  </Window.Resources>
+  <Grid>
+    <Border x:Name="Sheet" Background="{DynamicResource Body}" BorderBrush="{DynamicResource LineInk}" BorderThickness="1" CornerRadius="30">
+      <Grid>
+        <Grid.ColumnDefinitions><ColumnDefinition Width="216"/><ColumnDefinition/></Grid.ColumnDefinitions>
+        <Border Background="{DynamicResource Side}" CornerRadius="29,0,0,29"/>
+        <Grid Margin="14,0,14,18">
+          <Grid.RowDefinitions><RowDefinition Height="75"/><RowDefinition Height="42"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+          <StackPanel Orientation="Horizontal" Margin="12,0,0,0" MouseLeftButtonDown="Header_MouseLeftButtonDown" Background="Transparent">
+            <Image Source="/Assets/foxdrop.png" Width="31" Height="31" RenderOptions.BitmapScalingMode="HighQuality"/>
+            <TextBlock Text="Foxdrop" Margin="10,0,0,1" Foreground="{DynamicResource Ink}" FontFamily="{StaticResource Font.Display}" FontSize="21" FontWeight="SemiBold" VerticalAlignment="Center"/>
+          </StackPanel>
+                      <Grid Grid.Row="1" Height="36" Margin="2,0,2,0" VerticalAlignment="Center" x:Name="FindHost"><Border Background="{DynamicResource TrackInk}" CornerRadius="10"/>
+<TextBlock Text="&#xE721;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Margin="11,0" FontSize="13" VerticalAlignment="Center" Foreground="{DynamicResource Muted}" IsHitTestVisible="False"/><TextBox x:Name="FindText" CaretBrush="{DynamicResource Ink}" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource Ink}" Margin="32,0,10,0" VerticalContentAlignment="Center" AutomationProperties.Name="搜索设置" TextChanged="SearchChanged"/><TextBlock x:Name="FindHint" Text="搜索设置" Margin="33,0" IsHitTestVisible="False" Foreground="{DynamicResource Muted}" VerticalAlignment="Center"/><TextBlock Text="Ctrl+F" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="0,0,11,0" Foreground="{DynamicResource Muted}" FontSize="11" IsHitTestVisible="False" Visibility="{Binding Visibility,ElementName=FindHint}"/></Grid><ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+<ScrollViewer.Resources><Style TargetType="ScrollBar" BasedOn="{StaticResource SlimScrollBar}"/></ScrollViewer.Resources>
+            <StackPanel x:Name="SideMenu" Margin="0,12,0,0">
+<RadioButton Content="概览" Tag="&#xE80F;" GroupName="Section" Style="{StaticResource Nav}" Click="SelectSection"/>
+<TextBlock Text="播放与显示" Margin="14,15,0,5" Foreground="{DynamicResource Muted}" FontWeight="SemiBold" FontSize="11"/>
+<RadioButton Content="播放器外观" Tag="&#xE790;" GroupName="Section" Style="{StaticResource Nav}" Click="SelectSection"/>
+<RadioButton Content="音源与唱片" Tag="&#xE189;" GroupName="Section" Style="{StaticResource Nav}" Click="SelectSection"/>
+<RadioButton Content="交互与快捷键" Tag="&#xE765;" GroupName="Section" Style="{StaticResource Nav}" Click="SelectSection"/>
+<RadioButton Content="歌词" Tag="&#xE8D2;" GroupName="Section" Style="{StaticResource Nav}" Click="SelectSection"/>
+<TextBlock Text="个性化" Margin="14,15,0,5" Foreground="{DynamicResource Muted}" FontWeight="SemiBold" FontSize="11"/>
+<RadioButton Content="主题与配置码" Tag="&#xE8B7;" GroupName="Section" Style="{StaticResource Nav}" Click="SelectSection"/>
+<RadioButton Content="场景与工具" Tag="&#xE80A;" GroupName="Section" Style="{StaticResource Nav}" Click="SelectSection"/>
+<TextBlock Text="系统" Margin="14,15,0,5" Foreground="{DynamicResource Muted}" FontWeight="SemiBold" FontSize="11"/>
+<RadioButton Content="性能与监控" Tag="&#xE9D9;" GroupName="Section" Style="{StaticResource Nav}" Click="SelectSection"/>
+<RadioButton Content="关于 Foxdrop" Tag="&#xE895;" GroupName="Section" Style="{StaticResource Nav}" Click="SelectSection"/>
+</StackPanel>
+          </ScrollViewer>
+          <Grid x:Name="SidebarSong" Grid.Row="3" Margin="10,14,4,4">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="36"/><ColumnDefinition/></Grid.ColumnDefinitions>
+            <Grid Height="34" Width="34">
+              <Ellipse Fill="#213044"/>
+              <Ellipse Margin="2"><Ellipse.Fill><ImageBrush x:Name="AlbumImage" Stretch="UniformToFill"/></Ellipse.Fill></Ellipse>
+              <Ellipse Width="5" Height="5" Fill="#F3F7FA" Stroke="#24354B"/>
+            </Grid>
+            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="9,0,0,0">
+              <TextBlock x:Name="NowTitle" Text="未在播放" Foreground="{DynamicResource Ink}" FontSize="12" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+              <TextBlock x:Name="NowArtist" Text="Foxdrop" Foreground="{DynamicResource Muted}" FontSize="11" TextTrimming="CharacterEllipsis"/>
+            </StackPanel>
+          </Grid>
+        </Grid>
+        <Grid Grid.Column="1" Margin="32,0,22,0">
+          <Grid.RowDefinitions><RowDefinition Height="84"/><RowDefinition/><RowDefinition Height="64"/></Grid.RowDefinitions>
+          <Grid x:Name="HeaderDragArea" Background="Transparent" MouseLeftButtonDown="Header_MouseLeftButtonDown">
+            <TextBlock x:Name="PageTitle" FontSize="25" FontWeight="SemiBold" Margin="4,0,0,0" Foreground="{DynamicResource Ink}" VerticalAlignment="Center"/>
+<Button x:Name="CloseButton" Style="{StaticResource CloseButton}" HorizontalAlignment="Right" Margin="0,0,7,0" AutomationProperties.Name="关闭设置" Click="CloseButton_Click"/>
+          </Grid>
+<DockPanel x:Name="SectionContent" Grid.Row="1">
+<Border x:Name="TabStrip" DockPanel.Dock="Top" Style="{StaticResource SegmentHost}" Margin="0,0,10,14"><UniformGrid x:Name="Navigation" Rows="1">
+<RadioButton x:Name="Nav0" Content="布局与尺寸" GroupName="Page" Style="{StaticResource SegmentRadio}" FontSize="13" Checked="Navigate"/>
+<RadioButton x:Name="Nav1" Content="配色与光影" GroupName="Page" Style="{StaticResource SegmentRadio}" FontSize="13" Checked="Navigate"/>
+<RadioButton x:Name="Nav2" Content="来源与校准" GroupName="Page" Style="{StaticResource SegmentRadio}" FontSize="13" Checked="Navigate"/>
+<RadioButton x:Name="Nav3" Content="歌词动效" GroupName="Page" Style="{StaticResource SegmentRadio}" FontSize="13" Checked="Navigate"/>
+<RadioButton x:Name="Nav4" Content="任务栏歌词" GroupName="Page" Style="{StaticResource SegmentRadio}" FontSize="13" Checked="Navigate"/>
+<RadioButton x:Name="Nav5" Content="桌面歌词" GroupName="Page" Style="{StaticResource SegmentRadio}" FontSize="13" Checked="Navigate"/>
+<RadioButton x:Name="Nav6" Content="帧率与省电" GroupName="Page" Style="{StaticResource SegmentRadio}" FontSize="13" Checked="Navigate"/>
+<RadioButton x:Name="Nav7" Content="交互与快捷键" GroupName="Page" Style="{StaticResource SegmentRadio}" FontSize="13" Checked="Navigate"/>
+<RadioButton x:Name="Nav8" Content="音源与唱片" GroupName="Page" Style="{StaticResource SegmentRadio}" FontSize="13" Checked="Navigate"/>
+<RadioButton x:Name="Nav9" Content="关于 Foxdrop" GroupName="Page" Style="{StaticResource SegmentRadio}" FontSize="13" Checked="Navigate"/>
+<RadioButton x:Name="Nav10" Content="主题与同步" GroupName="Page" Style="{StaticResource SegmentRadio}" FontSize="13" Checked="Navigate"/>
+<RadioButton x:Name="Nav11" Content="实时监控" GroupName="Page" Style="{StaticResource SegmentRadio}" FontSize="13" Checked="Navigate"/>
+<RadioButton x:Name="Nav12" Content="自动场景与工具" GroupName="Page" Style="{StaticResource SegmentRadio}" FontSize="13" Checked="Navigate"/>
+<RadioButton x:Name="Nav14" Content="扩展功能" GroupName="Page" Style="{StaticResource SegmentRadio}" FontSize="13" Checked="Navigate"/>
+<RadioButton x:Name="Nav15" Content="常用" GroupName="Page" Style="{StaticResource SegmentRadio}" FontSize="13" Checked="Navigate"/>
+<RadioButton x:Name="Nav17" Content="配置码" GroupName="Page" Style="{StaticResource SegmentRadio}" FontSize="13" Checked="Navigate"/>
+</UniformGrid></Border>
+<ScrollViewer x:Name="SheetScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <ScrollViewer.Resources><Style TargetType="ScrollBar" BasedOn="{StaticResource SlimScrollBar}"/></ScrollViewer.Resources>
+            <Grid x:Name="Pages" Margin="0,0,9,6" VerticalAlignment="Top">
+              <StackPanel x:Name="Page0" Visibility="Collapsed">
+            <TextBlock Text="布局与宽度" Style="{StaticResource SectionLabel}" />
+            <Border Style="{StaticResource Card}">
+              <StackPanel>
+                <Border Style="{StaticResource SegmentHost}">
+                  <UniformGrid Columns="3" Rows="1">
+                    <RadioButton x:Name="GlassLayoutRadio" Tag="Glass" GroupName="WidgetStyle" AutomationProperties.Name="玻璃卡片" Style="{StaticResource SegmentRadio}" Checked="Layout_Checked"><ContentControl Template="{StaticResource GlassGlyph}"/></RadioButton>
+                    <RadioButton x:Name="BareLayoutRadio" Tag="Borderless" GroupName="WidgetStyle" AutomationProperties.Name="无边界" Style="{StaticResource SegmentRadio}" Checked="Layout_Checked"><ContentControl Template="{StaticResource BareGlyph}"/></RadioButton>
+                    <RadioButton x:Name="PillLayoutRadio" Tag="Capsule" GroupName="WidgetStyle" AutomationProperties.Name="轻量胶囊" Style="{StaticResource SegmentRadio}" Checked="Layout_Checked"><ContentControl Template="{StaticResource PillGlyph}"/></RadioButton>
+                  </UniformGrid>
+                </Border>
+                <TextBlock x:Name="LayoutHint" Foreground="{DynamicResource Muted}" FontSize="11" Margin="1,6,0,10" />
+                <Grid>
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                  <TextBlock Text="基础宽度" Style="{StaticResource RowLabel}"/>
+                  <TextBlock x:Name="WidgetWidthValue" Grid.Column="1" Style="{StaticResource RowValue}"/>
+                </Grid>
+                <Slider x:Name="WidgetWidthSlider" Style="{StaticResource LumeSlider}" Minimum="320" Maximum="800" TickFrequency="1" IsSnapToTickEnabled="True" SmallChange="1" LargeChange="20" Value="400" ValueChanged="WidgetWidthChanged" AutomationProperties.Name="基础宽度" />
+                <Grid Margin="0,10,0,0">
+                  <TextBlock Text="整体缩放" Style="{StaticResource RowLabel}"/>
+                  <TextBlock x:Name="ScaleValue" HorizontalAlignment="Right" Style="{StaticResource RowValue}"/>
+                </Grid>
+                <Slider x:Name="PlayerScaleSlider" Style="{StaticResource LumeSlider}" Minimum="60" Maximum="200" TickFrequency="1" IsSnapToTickEnabled="True" SmallChange="1" LargeChange="10" ValueChanged="PlayerScaleChanged" AutomationProperties.Name="播放器整体缩放"/>
+                <Grid Margin="0,3,0,0">
+                  <TextBlock x:Name="SizeSummary" FontSize="11.5" VerticalAlignment="Center" Foreground="{DynamicResource Muted}"/>
+                  <Button Content="还原 100%" HorizontalAlignment="Right" Style="{StaticResource GhostButton}" Click="ResetScale"/>
+                </Grid>
+              </StackPanel>
+            </Border>
+            <TextBlock x:Name="MaterialHeading" Text="玻璃" Style="{StaticResource SectionLabel}" Margin="4,18,0,8" />
+            <Border Style="{StaticResource Card}">
+              <StackPanel>
+                <StackPanel x:Name="MaterialControls">
+                <Grid Margin="0,3,0,0">
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="62" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                  <TextBlock Text="外观" Style="{StaticResource RowLabel}" />
+                  <Border Grid.Column="1" Style="{StaticResource SegmentHost}">
+                    <UniformGrid Rows="1" Columns="4">
+                      <RadioButton x:Name="AppearanceAutoRadio" Content="自动" Tag="Auto" GroupName="Appearance" Style="{StaticResource SegmentRadio}" Checked="Appearance_Checked" />
+                      <RadioButton x:Name="AppearanceClearRadio" Content="清透" Tag="Clear" GroupName="Appearance" Style="{StaticResource SegmentRadio}" Checked="Appearance_Checked" />
+                      <RadioButton x:Name="AppearanceSmokeRadio" Content="烟熏" Tag="Smoke" GroupName="Appearance" Style="{StaticResource SegmentRadio}" Checked="Appearance_Checked" />
+                      <RadioButton x:Name="AppearanceTransparentRadio" Content="无色" Tag="Transparent" GroupName="Appearance" Style="{StaticResource SegmentRadio}" Checked="Appearance_Checked" />
+                    </UniformGrid>
+                  </Border>
+                </Grid>
+                <Grid>
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                  <TextBlock Text="通透度" Style="{StaticResource RowLabel}" />
+                  <TextBlock x:Name="ClarityValue" Grid.Column="1" Text="72%" Style="{StaticResource RowValue}" />
+                </Grid>
+                <Slider x:Name="ClaritySlider" Style="{StaticResource LumeSlider}" Minimum="35" Maximum="95" TickFrequency="1" IsSnapToTickEnabled="True"
+                        SmallChange="1" LargeChange="5" Value="72" ValueChanged="ClaritySlider_ValueChanged" AutomationProperties.Name="通透度" Margin="0,1,0,6" />
+
+                <Grid>
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                  <TextBlock Text="圆角" Style="{StaticResource RowLabel}" />
+                  <TextBlock x:Name="RadiusValue" Grid.Column="1" Text="30 px" Style="{StaticResource RowValue}" />
+                </Grid>
+                <Slider x:Name="RadiusSlider" Style="{StaticResource LumeSlider}" Minimum="0" Maximum="52" TickFrequency="0.1" IsSnapToTickEnabled="False"
+                        SmallChange="0.1" LargeChange="2" Value="30" ValueChanged="RadiusSlider_ValueChanged" AutomationProperties.Name="圆角" Margin="0,1,0,6" />
+
+                <Grid>
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                  <TextBlock Text="模糊半径" Style="{StaticResource RowLabel}" />
+                  <TextBlock x:Name="BlurValue" Grid.Column="1" Text="16 px" Style="{StaticResource RowValue}" />
+                </Grid>
+                <Slider x:Name="BlurSlider" Style="{StaticResource LumeSlider}" Minimum="0" Maximum="120" TickFrequency="0.1" IsSnapToTickEnabled="False"
+                        SmallChange="0.1" LargeChange="8" Value="16" ValueChanged="BlurSlider_ValueChanged" AutomationProperties.Name="模糊半径" Margin="0,1,0,4" />
+
+                <Grid>
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                  <TextBlock Text="模糊强度" Style="{StaticResource RowLabel}" />
+                  <TextBlock x:Name="RefractionValue" Grid.Column="1" Text="100%" Style="{StaticResource RowValue}" />
+                </Grid>
+                <Slider x:Name="RefractionSlider" Style="{StaticResource LumeSlider}" Minimum="0" Maximum="100" TickFrequency="1" IsSnapToTickEnabled="True"
+                        SmallChange="1" LargeChange="5" Value="100" ValueChanged="RefractionSlider_ValueChanged" AutomationProperties.Name="模糊强度" Margin="0,1,0,4" />
+
+                <Grid>
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                  <TextBlock Text="毛玻璃颗粒" Style="{StaticResource RowLabel}" ToolTip="叠加在模糊背景上的细颗粒；0% 为纯净柔焦，100% 为明显霜面颗粒" />
+                  <TextBlock x:Name="HighlightValue" Grid.Column="1" Text="100%" Style="{StaticResource RowValue}" />
+                </Grid>
+                <Slider x:Name="HighlightSlider" Style="{StaticResource LumeSlider}" Minimum="0" Maximum="100" TickFrequency="1" IsSnapToTickEnabled="True"
+                        SmallChange="1" LargeChange="5" Value="0" ValueChanged="HighlightSlider_ValueChanged" AutomationProperties.Name="毛玻璃颗粒"
+                        AutomationProperties.HelpText="细颗粒强度；0 为纯净模糊，100 为明显霜面颗粒" Margin="0,1,0,4" />
+
+                <Grid>
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                  <TextBlock Text="色彩饱和度" Style="{StaticResource RowLabel}" ToolTip="0% 为黑白，100% 保持原色，200% 为双倍鲜艳" />
+                  <TextBlock x:Name="SaturationValue" Grid.Column="1" Text="100%" Style="{StaticResource RowValue}" />
+                </Grid>
+                <Slider x:Name="SaturationSlider" Style="{StaticResource LumeSlider}" Minimum="0" Maximum="200" TickFrequency="1" IsSnapToTickEnabled="True"
+                        SmallChange="1" LargeChange="10" Value="100" ValueChanged="SaturationSlider_ValueChanged" AutomationProperties.Name="色彩饱和度"
+                        AutomationProperties.HelpText="0% 黑白，100% 原色，200% 双倍饱和度" Margin="0,1,0,4" />
+
+                </StackPanel>
+                <Grid x:Name="InkOptions" Margin="0,8,0,0">
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="62" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                  <TextBlock Text="文字" Style="{StaticResource RowLabel}"/>
+                  <Border Grid.Column="1" Style="{StaticResource SegmentHost}">
+                    <UniformGrid Rows="1" Columns="3">
+                      <RadioButton x:Name="InkAuto" Content="随背景" Tag="Auto" GroupName="WidgetInk" Style="{StaticResource SegmentRadio}" Checked="Ink_Checked"/>
+                      <RadioButton x:Name="InkDark" Content="深色" Tag="DarkText" GroupName="WidgetInk" Style="{StaticResource SegmentRadio}" Checked="Ink_Checked"/>
+                      <RadioButton x:Name="InkLight" Content="浅色" Tag="LightText" GroupName="WidgetInk" Style="{StaticResource SegmentRadio}" Checked="Ink_Checked"/>
+                    </UniformGrid>
+                  </Border>
+                </Grid>
+                <Grid Margin="0,12,0,0">
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                  <TextBlock Text="指针动态高光" Style="{StaticResource RowLabel}" />
+                  <CheckBox x:Name="PointerGlowSwitch" Grid.Column="1" Style="{StaticResource SheetSwitch}"
+                            AutomationProperties.Name="指针动态高光" Checked="PointerGlow_Changed" Unchecked="PointerGlow_Changed" />
+                </Grid>
+<Grid Height="39" IsEnabled="{Binding IsChecked,ElementName=PointerGlowSwitch}"><TextBlock Text="宽幅鼠标泛光  ·  关闭后集中" Style="{StaticResource RowLabel}" VerticalAlignment="Center"/><CheckBox x:Name="WidePointerLightSwitch" HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="宽幅鼠标泛光  ·  关闭后集中" Checked="GlowOptionChanged" Unchecked="GlowOptionChanged"/></Grid>
+<StackPanel IsEnabled="{Binding IsChecked,ElementName=PointerGlowSwitch}">
+<Grid Height="28"><TextBlock Text="指针泛光强度" Style="{StaticResource RowLabel}" VerticalAlignment="Center"/><TextBlock x:Name="PointerStrengthText" Style="{StaticResource RowValue}" HorizontalAlignment="Right" VerticalAlignment="Center"/></Grid>
+<Slider x:Name="PointerStrengthBar" Minimum="0" Maximum="300" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="GlowOptionChanged" Style="{StaticResource LumeSlider}" AutomationProperties.Name="指针泛光强度"/>
+<Grid Height="28"><TextBlock Text="指针泛光宽度" Style="{StaticResource RowLabel}" VerticalAlignment="Center"/><TextBlock x:Name="PointerWidthText" Style="{StaticResource RowValue}" HorizontalAlignment="Right" VerticalAlignment="Center"/></Grid>
+<Slider x:Name="PointerWidthBar" Minimum="25" Maximum="200" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="GlowOptionChanged" Style="{StaticResource LumeSlider}" AutomationProperties.Name="指针泛光宽度"/>
+<Grid Height="28"><TextBlock Text="指针泛光高度" Style="{StaticResource RowLabel}" VerticalAlignment="Center"/><TextBlock x:Name="PointerHeightText" Style="{StaticResource RowValue}" HorizontalAlignment="Right" VerticalAlignment="Center"/></Grid>
+<Slider x:Name="PointerHeightBar" Minimum="25" Maximum="200" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="GlowOptionChanged" Style="{StaticResource LumeSlider}" AutomationProperties.Name="指针泛光高度"/></StackPanel>
+              </StackPanel>
+            </Border>
+              </StackPanel>
+              <StackPanel x:Name="Page1" Visibility="Collapsed"><TextBlock Text="主题细节" Style="{StaticResource SectionLabel}" Margin="4,8,0,8"/><Border Style="{StaticResource Card}" Margin="0,0,0,12"><StackPanel><TextBlock  Text="色调使用 #RRGGBB，强度为零时保留无色玻璃。" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" FontSize="12" Margin="0,3,0,8"/><Border CornerRadius="10" Margin="0,3,0,7" Background="{DynamicResource TrackInk}">
+ <TextBox x:Name="TintHex" MaxLength="36" Padding="10,7" BorderThickness="0" Foreground="{DynamicResource Ink}" CaretBrush="{DynamicResource Ink}" Background="Transparent"/></Border><WrapPanel><Button Style="{StaticResource GhostButton}" Tag="tint" Content="应用色调" Click="ToolAction" Margin="0,2,5,4"/><Button Style="{StaticResource GhostButton}" Tag="clearTint" Content="无色" Click="ToolAction" Margin="0,2,5,4"/></WrapPanel><DockPanel><TextBlock x:Name="TintAmountDisplay" DockPanel.Dock="Right" Foreground="{DynamicResource Ink}"/><TextBlock Text="色调强度" Style="{StaticResource RowLabel}"/></DockPanel><Slider Style="{StaticResource LumeSlider}" x:Name="TintAmountBar" Tag="TintAmount" Minimum="0" Maximum="30" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="ThemeNumber" Margin="0,6,0,12"/><DockPanel><TextBlock x:Name="TitleScaleDisplay" DockPanel.Dock="Right" Foreground="{DynamicResource Ink}"/><TextBlock Text="标题字号" Style="{StaticResource RowLabel}"/></DockPanel><Slider Style="{StaticResource LumeSlider}" x:Name="TitleScaleBar" Tag="TitleScale" Minimum="85" Maximum="115" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="ThemeNumber" Margin="0,6,0,12"/><DockPanel><TextBlock x:Name="RingWidthDisplay" DockPanel.Dock="Right" Foreground="{DynamicResource Ink}"/><TextBlock Text="进度环粗细" Style="{StaticResource RowLabel}"/></DockPanel><Slider Style="{StaticResource LumeSlider}" x:Name="RingWidthBar" Tag="RingWidth" Minimum="1" Maximum="4" TickFrequency="0.1" IsSnapToTickEnabled="True" ValueChanged="ThemeNumber" Margin="0,6,0,12"/><DockPanel><TextBlock x:Name="MotionSpeedDisplay" DockPanel.Dock="Right" Foreground="{DynamicResource Ink}"/><TextBlock Text="换片与形变速度" Style="{StaticResource RowLabel}"/></DockPanel><Slider Style="{StaticResource LumeSlider}" x:Name="MotionSpeedBar" Tag="MotionSpeed" Minimum="60" Maximum="150" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="ThemeNumber" Margin="0,6,0,12"/></StackPanel></Border><TextBlock Text="唱片泛光" Style="{StaticResource SectionLabel}"/><Border Style="{StaticResource Card}"><StackPanel>
+<Grid Height="39"><TextBlock Text="唱片周围的专辑柔光" Style="{StaticResource RowLabel}" VerticalAlignment="Center"/><CheckBox x:Name="AmbientLightSwitch" HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="唱片周围的专辑柔光" Checked="GlowOptionChanged" Unchecked="GlowOptionChanged"/></Grid>
+<Grid Height="39" IsEnabled="{Binding IsChecked,ElementName=AmbientLightSwitch}"><TextBlock Text="缓存唱片泛光  ·  关闭后柔和渐变" Style="{StaticResource RowLabel}" VerticalAlignment="Center"/><CheckBox x:Name="CacheDiscLightSwitch" HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="缓存唱片泛光  ·  关闭后柔和渐变" Checked="GlowOptionChanged" Unchecked="GlowOptionChanged"/></Grid>
+<StackPanel IsEnabled="{Binding IsChecked,ElementName=AmbientLightSwitch}"><DockPanel><Button DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Click="ResetGlowTint" Tag="Disc" Content="恢复自动"/><Button DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Click="PickGlowTint" Tag="Disc" x:Name="DiscGlowPicker"/><TextBlock Text="泛光颜色" Style="{StaticResource RowLabel}" VerticalAlignment="Center"/></DockPanel><Grid Margin="0,7,0,0"><TextBlock Text="泛光强度" Style="{StaticResource RowLabel}"/><TextBlock x:Name="DiscGlowStrengthText" HorizontalAlignment="Right" Style="{StaticResource RowValue}"/></Grid><Slider x:Name="DiscGlowStrengthBar" Minimum="0" Maximum="200" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="GlowOptionChanged" Style="{StaticResource LumeSlider}" AutomationProperties.Name="唱片泛光泛光强度"/>
+<Grid Margin="0,7,0,0"><TextBlock Text="泛光范围" Style="{StaticResource RowLabel}"/><TextBlock x:Name="DiscGlowRangeText" HorizontalAlignment="Right" Style="{StaticResource RowValue}"/></Grid><Slider x:Name="DiscGlowRangeBar" Minimum="60" Maximum="160" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="GlowOptionChanged" Style="{StaticResource LumeSlider}" AutomationProperties.Name="唱片泛光泛光范围"/>
+<Grid Height="39"><TextBlock Text="跟随低音律动" Style="{StaticResource RowLabel}" VerticalAlignment="Center"/><CheckBox x:Name="DiscGlowBassSwitch" HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="跟随低音律动" Checked="GlowOptionChanged" Unchecked="GlowOptionChanged"/></Grid>
+<StackPanel x:Name="DiscBassOptions"><Grid Margin="0,7,0,0"><TextBlock Text="律动幅度" Style="{StaticResource RowLabel}"/><TextBlock x:Name="DiscGlowDepthText" HorizontalAlignment="Right" Style="{StaticResource RowValue}"/></Grid><Slider x:Name="DiscGlowDepthBar" Minimum="0" Maximum="200" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="GlowOptionChanged" Style="{StaticResource LumeSlider}" AutomationProperties.Name="唱片泛光律动幅度"/>
+<TextBlock Text="低音越强，光晕越亮、扩散越远。暂停时恢复静态。" Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,4"/></StackPanel></StackPanel></StackPanel></Border>
+<TextBlock Text="播放键泛光" Style="{StaticResource SectionLabel}"/><Border Style="{StaticResource Card}"><StackPanel>
+<Grid Height="39"><TextBlock Text="播放与暂停键柔光" Style="{StaticResource RowLabel}" VerticalAlignment="Center"/><CheckBox x:Name="PlayGlowSwitch" HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="播放与暂停键柔光" Checked="GlowOptionChanged" Unchecked="GlowOptionChanged"/></Grid>
+<Grid Height="39" IsEnabled="{Binding IsChecked,ElementName=PlayGlowSwitch}"><TextBlock Text="缓存播放键泛光  ·  关闭后柔和渐变" Style="{StaticResource RowLabel}" VerticalAlignment="Center"/><CheckBox x:Name="CacheKeyLightSwitch" HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="缓存播放键泛光  ·  关闭后柔和渐变" Checked="GlowOptionChanged" Unchecked="GlowOptionChanged"/></Grid>
+<StackPanel IsEnabled="{Binding IsChecked,ElementName=PlayGlowSwitch}"><DockPanel><Button DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Click="ResetGlowTint" Tag="Key" Content="恢复自动"/><Button DockPanel.Dock="Right" Style="{StaticResource GhostButton}" Click="PickGlowTint" Tag="Key" x:Name="KeyGlowPicker"/><TextBlock Text="泛光颜色" Style="{StaticResource RowLabel}" VerticalAlignment="Center"/></DockPanel><Grid Margin="0,7,0,0"><TextBlock Text="泛光强度" Style="{StaticResource RowLabel}"/><TextBlock x:Name="KeyGlowStrengthText" HorizontalAlignment="Right" Style="{StaticResource RowValue}"/></Grid><Slider x:Name="KeyGlowStrengthBar" Minimum="0" Maximum="200" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="GlowOptionChanged" Style="{StaticResource LumeSlider}" AutomationProperties.Name="播放键泛光泛光强度"/>
+<Grid Margin="0,7,0,0"><TextBlock Text="泛光范围" Style="{StaticResource RowLabel}"/><TextBlock x:Name="KeyGlowRangeText" HorizontalAlignment="Right" Style="{StaticResource RowValue}"/></Grid><Slider x:Name="KeyGlowRangeBar" Minimum="60" Maximum="160" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="GlowOptionChanged" Style="{StaticResource LumeSlider}" AutomationProperties.Name="播放键泛光泛光范围"/>
+<Grid Height="39"><TextBlock Text="跟随低音律动" Style="{StaticResource RowLabel}" VerticalAlignment="Center"/><CheckBox x:Name="KeyGlowBassSwitch" HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="跟随低音律动" Checked="GlowOptionChanged" Unchecked="GlowOptionChanged"/></Grid>
+<StackPanel x:Name="KeyBassOptions"><Grid Margin="0,7,0,0"><TextBlock Text="律动幅度" Style="{StaticResource RowLabel}"/><TextBlock x:Name="KeyGlowDepthText" HorizontalAlignment="Right" Style="{StaticResource RowValue}"/></Grid><Slider x:Name="KeyGlowDepthBar" Minimum="0" Maximum="200" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="GlowOptionChanged" Style="{StaticResource LumeSlider}" AutomationProperties.Name="播放键泛光律动幅度"/>
+<TextBlock Text="低音越强，光晕越亮、扩散越远。暂停时恢复静态。" Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,4"/></StackPanel></StackPanel></StackPanel></Border>
+<TextBlock Text="边缘光影" Margin="4,8,0,8" Style="{StaticResource SectionLabel}"/>
+              <Border Style="{StaticResource Card}" Margin="0,0,0,12"><StackPanel>
+                <Grid Margin="0,6">
+                  <TextBlock Text="复杂背景下保护歌名" Style="{StaticResource RowLabel}"/><CheckBox x:Name="ShieldTextBox" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" Tag="ShieldText" Checked="ExtraOption" Unchecked="ExtraOption" AutomationProperties.Name="复杂背景下保护歌名"/></Grid><Grid Margin="0,6"><TextBlock Text="切色时玻璃微光" Style="{StaticResource RowLabel}"/>
+                  <CheckBox x:Name="GlassSheenSwitch" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="切色时玻璃微光" Checked="EffectChanged" Unchecked="EffectChanged"/>
+                </Grid>
+                <Grid Margin="0,4,0,0">
+                  <TextBlock Text="微光强度" Style="{StaticResource RowLabel}"/>
+                  <TextBlock x:Name="SheenStrengthValue" HorizontalAlignment="Right" Style="{StaticResource RowValue}"/>
+                </Grid>
+                <Slider x:Name="SheenStrengthSlider" Style="{StaticResource LumeSlider}" Minimum="0" Maximum="200"
+                        TickFrequency="1" SmallChange="1" LargeChange="10" IsSnapToTickEnabled="True"
+                        AutomationProperties.Name="玻璃微光强度" ValueChanged="SheenChanged"/>
+                <Grid Margin="0,5,0,0">
+                  <TextBlock Text="动画时长" Style="{StaticResource RowLabel}"/>
+                  <TextBlock x:Name="SheenDurationValue" HorizontalAlignment="Right" Style="{StaticResource RowValue}"/>
+                </Grid>
+                <Slider x:Name="SheenDurationSlider" Style="{StaticResource LumeSlider}" Minimum="200" Maximum="3000"
+                        TickFrequency="10" SmallChange="10" LargeChange="100" IsSnapToTickEnabled="True"
+                        AutomationProperties.Name="玻璃微光动画时长（毫秒）" ValueChanged="SheenChanged"/>
+                <Button Content="预览玻璃微光" HorizontalAlignment="Left" Style="{StaticResource GhostButton}" Click="GlassSheenPreview_Click" Margin="0,3,0,4"/>
+                <TextBlock Text="文字切换深浅时，一道微光从唱片侧沿玻璃内缘掠过。" TextWrapping="Wrap" FontSize="11.5" Foreground="{DynamicResource Muted}" Margin="0,2,0,8"/>
+                <Grid Margin="0,6">
+                  <TextBlock Text="指针边缘微光" Style="{StaticResource RowLabel}"/>
+                  <CheckBox x:Name="EdgeLightSwitch" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="指针边缘微光" Checked="EffectChanged" Unchecked="EffectChanged"/>
+                </Grid>
+                <TextBlock Text="鼠标靠近玻璃边缘时，明暗光带沿圆角移动。" TextWrapping="Wrap" FontSize="11.5" Foreground="{DynamicResource Muted}" Margin="0,2,0,6"/>
+              </StackPanel></Border>
+
+            <TextBlock Text="播放器质感" Style="{StaticResource SectionLabel}" Margin="4,0,0,8"/>
+            <Border Style="{StaticResource Card}">
+              <StackPanel>
+                                
+                <Grid Margin="0,6">
+                  <TextBlock Text="专辑色彩映射" Style="{StaticResource RowLabel}"/>
+                  <CheckBox x:Name="AlbumAccentSwitch" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="专辑色彩映射" Checked="EffectChanged" Unchecked="EffectChanged"/>
+                </Grid>
+                <Grid Margin="0,6">
+                  <TextBlock Text="黑胶纹理与金属轴心" Style="{StaticResource RowLabel}"/>
+                  <CheckBox x:Name="VinylDetailSwitch" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="黑胶纹理与金属轴心" Checked="EffectChanged" Unchecked="EffectChanged"/>
+                </Grid>
+                <Grid Margin="0,6">
+                  <TextBlock Text="黑胶扇形反光" Style="{StaticResource RowLabel}"/>
+                  <CheckBox x:Name="VinylLightSwitch" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="黑胶扇形反光" Checked="EffectChanged" Unchecked="EffectChanged"/>
+                </Grid>
+                <Grid Margin="0,6"><TextBlock Text="随封面变化的唱片材质" Style="{StaticResource RowLabel}"/><CheckBox x:Name="RecordMaterialToggle" Tag="RecordMaterial" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" Checked="ExtraOption" Unchecked="ExtraOption"/></Grid>
+                <Grid Margin="0,6">
+                  <TextBlock Text="长歌名无缝滚动" Style="{StaticResource RowLabel}"/>
+                  <CheckBox x:Name="ScrollTitleSwitch" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="长歌名无缝滚动" Checked="EffectChanged" Unchecked="EffectChanged"/>
+                </Grid>
+              </StackPanel>
+            </Border>
+              </StackPanel>
+              <StackPanel x:Name="Page2" Visibility="Collapsed"><StackPanel x:Name="CueHost" Visibility="Collapsed"><TextBlock Text="单句时间轴" Style="{StaticResource SectionLabel}" Margin="4,8,0,8"/><Border Style="{StaticResource Card}" Margin="0,0,0,12"><StackPanel><WrapPanel><Button Style="{StaticResource GhostButton}" Tag="cue" Content="加载当前歌词" Click="ToolAction" Margin="0,2,5,4"/><Button Style="{StaticResource GhostButton}" Tag="focus" Content="当前行" Click="ToolAction" Margin="0,2,5,4"/><Button Style="{StaticResource GhostButton}" Tag="resetCue" Content="恢复该行" Click="ToolAction" Margin="0,2,5,4"/></WrapPanel><ListBox Background="{DynamicResource TrackInk}" Foreground="{DynamicResource Ink}" BorderThickness="0" Padding="5" x:Name="CueList" Height="180" DisplayMemberPath="Label" SelectionChanged="CueSelect"/><Slider Style="{StaticResource LumeSlider}" x:Name="CueBar" Tag="Cue" Minimum="-5000" Maximum="5000" TickFrequency="10" IsSnapToTickEnabled="True" ValueChanged="CueValue" Margin="0,6,0,12"/><WrapPanel><Button Style="{StaticResource GhostButton}" Tag="early" Content="提前50ms" Click="ToolAction" Margin="0,2,5,4"/><Button Style="{StaticResource GhostButton}" Tag="late" Content="延后50ms" Click="ToolAction" Margin="0,2,5,4"/><Button Style="{StaticResource GhostButton}" Tag="applyCue" Content="应用到这句" Click="ToolAction" Margin="0,2,5,4"/></WrapPanel><TextBlock x:Name="CueNote" Text="选择要校准的歌词" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" FontSize="12" Margin="0,3,0,8"/></StackPanel></Border></StackPanel><TextBlock Text="时间与来源" Style="{StaticResource SectionLabel}" Margin="4,8,0,8"/><Border Style="{StaticResource Card}" Margin="0,0,0,12"><StackPanel><Grid Margin="0,6"><TextBlock Text="分播放器记忆歌曲校准" Style="{StaticResource RowLabel}"/><CheckBox x:Name="PlayerOffsetsBox" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" Tag="PlayerOffsets" Checked="ExtraOption" Unchecked="ExtraOption" AutomationProperties.Name="分播放器记忆歌曲校准"/></Grid>
+<Grid Margin="0,6"><TextBlock Text="显示歌词来源与时间精度" Style="{StaticResource RowLabel}"/><CheckBox x:Name="ShowProviderBox" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" Tag="ShowProvider" Checked="ExtraOption" Unchecked="ExtraOption" AutomationProperties.Name="显示歌词来源与时间精度"/></Grid>
+<TextBlock x:Name="ProviderLabel" Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,6"/></StackPanel></Border>
+              <TextBlock Text="歌词语言" Margin="4,8,0,8" Style="{StaticResource SectionLabel}"/>
+              <Border Style="{StaticResource Card}" Margin="0,0,0,12"><StackPanel>
+                <Grid Margin="0,6">
+                  <TextBlock Text="繁体歌词转简体" Style="{StaticResource RowLabel}"/>
+                  <CheckBox x:Name="SimplifyLyricsSwitch" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="繁体歌词转简体" Checked="EffectChanged" Unchecked="EffectChanged"/>
+                </Grid>
+                <Grid Margin="0,6">
+                  <TextBlock Text="显示原文" Style="{StaticResource RowLabel}"/>
+                  <CheckBox x:Name="LyricOriginalSwitch" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="显示原文" Checked="EffectChanged" Unchecked="EffectChanged"/>
+                </Grid>
+                <Grid Margin="0,6">
+                  <TextBlock Text="显示中文翻译" Style="{StaticResource RowLabel}"/>
+                  <CheckBox x:Name="LyricTranslationSwitch" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="显示中文翻译" Checked="EffectChanged" Unchecked="EffectChanged"/>
+                </Grid>
+                <Grid Margin="0,6">
+                  <TextBlock Text="显示罗马音" Style="{StaticResource RowLabel}"/>
+                  <CheckBox x:Name="LyricRomanSwitch" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="显示罗马音" Checked="EffectChanged" Unchecked="EffectChanged"/>
+                </Grid>
+                <TextBlock Text="可组合显示。双行模式优先在第二行显示译文和罗马音，单行与连续滚动模式同行显示。缺少对应歌词时保留原文。" TextWrapping="Wrap" FontSize="11.5" Foreground="{DynamicResource Muted}" Margin="0,2,0,6"/>
+              </StackPanel></Border>
+
+              <TextBlock Text="单曲同步" Margin="4,8,0,8" Style="{StaticResource SectionLabel}"/>
+              <Border Style="{StaticResource Card}" Margin="0,0,0,12"><StackPanel>
+                <Grid Margin="0,6">
+                  <TextBlock Text="记住单曲校准" Style="{StaticResource RowLabel}"/>
+                  <CheckBox x:Name="SongSyncSwitch" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="记住单曲校准" Checked="EffectChanged" Unchecked="EffectChanged"/>
+                </Grid>
+                <StackPanel x:Name="SongPanel">
+                  <Grid><TextBlock Text="相对全局校准" Style="{StaticResource RowLabel}"/><TextBlock x:Name="SongValue" HorizontalAlignment="Right" Style="{StaticResource RowValue}"/></Grid>
+                  <Slider x:Name="SongSlider" Style="{StaticResource LumeSlider}" Minimum="-3000" Maximum="3000" TickFrequency="50" IsSnapToTickEnabled="True" ValueChanged="SongChanged" AutomationProperties.Name="单曲额外提前毫秒数"/>
+                  <Button HorizontalAlignment="Right" Style="{StaticResource GhostButton}" Content="清除此曲校准" Click="ClearSong"/>
+                </StackPanel>
+                <TextBlock Text="向右提前，向左延后。只对当前歌曲生效，和下方全局校准叠加。" TextWrapping="Wrap" FontSize="11.5" Foreground="{DynamicResource Muted}" Margin="0,2,0,6"/>
+              </StackPanel></Border>
+
+            <TextBlock Text="获取方式" Style="{StaticResource SectionLabel}"/>
+            <Border Style="{StaticResource Card}"><StackPanel>
+                <StackPanel x:Name="LyricsOptionsPanel">
+                  <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <StackPanel>
+                      <TextBlock Text="启用歌词" Style="{StaticResource RowLabel}" />
+                      <TextBlock Text="任务栏与桌面可以同时显示，也可以单独使用" FontSize="11.5" Foreground="{DynamicResource Muted}" Margin="0,2,0,0" />
+                    </StackPanel>
+                    <CheckBox x:Name="LyricsEnabledSwitch" Grid.Column="1" Style="{StaticResource SheetSwitch}" VerticalAlignment="Center"
+                              AutomationProperties.Name="启用歌词" Checked="LyricsEnabled_Changed" Unchecked="LyricsEnabled_Changed" />
+                  </Grid>
+
+                  <Grid Margin="0,6"><TextBlock Text="无歌词时显示音乐律动" Style="{StaticResource RowLabel}"/><CheckBox x:Name="InstrumentBarsToggle" Tag="InstrumentBars" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" Checked="ExtraOption" Unchecked="ExtraOption"/></Grid>
+                  <Grid Margin="0,11,0,0">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <TextBlock Text="联网补全网易云封面与时长" Style="{StaticResource RowLabel}" />
+                    <CheckBox x:Name="ArtworkSwitch" Grid.Column="1" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="联网补全网易云封面与时长" Checked="ArtworkChanged" Unchecked="ArtworkChanged"/>
+                  </Grid>
+                  <Grid Margin="0,11,0,0">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <TextBlock Text="联网获取歌词" Style="{StaticResource RowLabel}" />
+                    <CheckBox x:Name="LyricsOnlineSwitch" Grid.Column="1" Style="{StaticResource SheetSwitch}"
+                              AutomationProperties.Name="联网获取歌词" Checked="LyricsOnline_Changed" Unchecked="LyricsOnline_Changed" />
+                  </Grid>
+
+                  <Grid Margin="0,10,0,0">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="68" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                    <TextBlock Text="歌词来源" Style="{StaticResource RowLabel}" />
+                    <Border Grid.Column="1" Style="{StaticResource SegmentHost}">
+                      <UniformGrid Rows="1" Columns="4">
+                        <RadioButton x:Name="LyricsSourceAutoRadio" Content="自动" Tag="Auto" GroupName="LyricsSource" Style="{StaticResource SegmentRadio}" Checked="LyricsSource_Checked" />
+                        <RadioButton x:Name="LyricsSourceLocalRadio" Content="本地" Tag="Local" GroupName="LyricsSource" Style="{StaticResource SegmentRadio}" Checked="LyricsSource_Checked" />
+                        <RadioButton x:Name="LyricsSourceQqRadio" Content="QQ" Tag="QqMusic" GroupName="LyricsSource" Style="{StaticResource SegmentRadio}" Checked="LyricsSource_Checked" />
+                        <RadioButton x:Name="LyricsSourceLrclibRadio" Content="LRCLIB" Tag="Lrclib" GroupName="LyricsSource" Style="{StaticResource SegmentRadio}" Checked="LyricsSource_Checked" />
+                      </UniformGrid>
+                    </Border>
+                  </Grid>
+                  <TextBlock x:Name="TimingSource" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource Accent}" Margin="0,12,0,0"/>
+                  <TextBlock x:Name="LyricsSourceHint" FontSize="11.5" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,8,0,0"
+                             Text="先查本机歌词。在线模式会补查网易云、QQ 音乐、AMLL 逐字库和 LRCLIB。找不到字词时间时按行估算。" />
+                </StackPanel>
+            </StackPanel></Border>
+            <TextBlock Text="时间校准" Margin="4,18,0,8" Style="{StaticResource SectionLabel}"/>
+            <Border Style="{StaticResource Card}"><StackPanel>
+                  <Grid Margin="0,10,0,0">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <TextBlock Text="歌词时间微调" Style="{StaticResource RowLabel}" />
+                    <TextBlock x:Name="LyricOffsetValue" Grid.Column="1" Style="{StaticResource RowValue}" />
+                  </Grid>
+                  <Slider x:Name="LyricOffsetSlider" Style="{StaticResource LumeSlider}" Minimum="-3000" Maximum="3000"
+                          SmallChange="50" LargeChange="250" TickFrequency="50" IsSnapToTickEnabled="True"
+                          ValueChanged="LyricOffsetChanged" AutomationProperties.Name="歌词提前毫秒数" Margin="0,1,0,3" />
+                  <TextBlock Text="歌词慢就向右调，歌词快就向左调。每格 0.05 秒。" FontSize="11.5" Foreground="{DynamicResource Muted}" />
+            </StackPanel></Border>
+              </StackPanel>
+              <StackPanel x:Name="Page3" Visibility="Collapsed"><TextBlock Text="节奏" Style="{StaticResource SectionLabel}" Margin="4,8,0,8"/><Border Style="{StaticResource Card}" Margin="0,0,0,12"><StackPanel><Grid Margin="0,6"><TextBlock Text="按演唱速度平滑逐字动画" Style="{StaticResource RowLabel}"/><CheckBox x:Name="TempoEaseBox" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" Tag="TempoEase" Checked="ExtraOption" Unchecked="ExtraOption" AutomationProperties.Name="按演唱速度平滑逐字动画"/></Grid>
+</StackPanel></Border>
+                <Border Style="{StaticResource Card}" Margin="0,0,0,14" Padding="8,12"
+                        Background="{DynamicResource Plate}" Cursor="Hand" ToolTip="点击重播预览" MouseLeftButtonUp="ReplayMotion">
+                  <Grid>
+                    <Canvas Width="284" Height="36" HorizontalAlignment="Center" ClipToBounds="True" Background="Transparent">
+                      <TextBlock x:Name="LyricSample" Text="微风吹过安静的夜晚" FontSize="20" FontWeight="SemiBold" Canvas.Top="4"
+                                 TextAlignment="Center" FontFamily="{StaticResource Font.Display}"/>
+                    </Canvas>
+                    <TextBlock Text="重播" Margin="0,0,10,0" FontSize="11" Foreground="{DynamicResource Muted}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                  </Grid>
+                </Border>
+            <TextBlock x:Name="EffectsHeading" Text="跟唱与配色" Style="{StaticResource SectionLabel}" Margin="4,0,0,8"/>
+            <Border Style="{StaticResource Card}">
+              <StackPanel>
+                  <Grid Margin="0,2,0,10">
+                    <TextBlock Text="逐字动效" Style="{StaticResource RowLabel}"/>
+                    <CheckBox x:Name="WordGlowSwitch" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="逐字动效" Checked="ExtraChanged" Unchecked="ExtraChanged"/>
+                  </Grid>
+                  <Border Style="{StaticResource SegmentHost}">
+                    <UniformGrid Columns="5" Rows="1">
+                      <RadioButton x:Name="GentleMotion" GroupName="Motion" Content="柔和浮起" Tag="Gentle" Style="{StaticResource SegmentRadio}" Checked="MotionChanged"/>
+                      <RadioButton x:Name="WaveMotion" GroupName="Motion" Content="水波" Tag="Wave" Style="{StaticResource SegmentRadio}" Checked="MotionChanged"/>
+                      <RadioButton x:Name="LightMotion" GroupName="Motion" Content="光影聚焦" Tag="Light" Style="{StaticResource SegmentRadio}" Checked="MotionChanged"/>
+                      <RadioButton x:Name="SmartMotion" GroupName="Motion" Content="智能节奏" Tag="Smart" Style="{StaticResource SegmentRadio}" Checked="MotionChanged"/>
+                      <RadioButton x:Name="DockMotion" GroupName="Motion" Content="原版 Dock" Tag="Dock" Style="{StaticResource SegmentRadio}" Checked="MotionChanged"/>
+                    </UniformGrid>
+                  </Border>
+                  <TextBlock x:Name="MotionHint" TextWrapping="Wrap" FontSize="11.5" Foreground="{DynamicResource Muted}" Margin="1,7,1,6"/>
+                  <Grid x:Name="RhythmRow" Margin="0,4,0,5">
+                    <TextBlock Text="节奏自适应" Style="{StaticResource RowLabel}"/>
+                    <CheckBox x:Name="RhythmSwitch" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="节奏自适应" Checked="MotionChanged" Unchecked="MotionChanged"/>
+                  </Grid>
+                  <StackPanel x:Name="ZoomRow">
+                    <Grid Margin="0,5,0,0"><TextBlock Text="放大幅度" Style="{StaticResource RowLabel}"/><TextBlock x:Name="ZoomValue" HorizontalAlignment="Right" Style="{StaticResource RowValue}"/></Grid>
+                    <Slider x:Name="ZoomSlider" Style="{StaticResource LumeSlider}" Minimum="0" Maximum="30" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="ZoomChanged" AutomationProperties.Name="放大幅度"/>
+                  </StackPanel>
+                  <Grid Margin="0,8,0,4"><TextBlock Text="歌词滚动与逐字帧率" Style="{StaticResource RowLabel}"/>
+                    <ComboBox x:Name="LyricRateBox" Height="29" Width="152" HorizontalAlignment="Right" VerticalContentAlignment="Center" SelectionChanged="RateChanged"/>
+                  </Grid>
+                <Grid Margin="0,8,0,0">
+                  <TextBlock Text="歌词描边强度" Style="{StaticResource RowLabel}"/>
+                  <TextBlock x:Name="LyricEdgeValue" HorizontalAlignment="Right" Style="{StaticResource RowValue}"/>
+                </Grid>
+                <Slider x:Name="LyricEdgeSlider" Style="{StaticResource LumeSlider}" Minimum="0" Maximum="100"
+                        TickFrequency="1" IsSnapToTickEnabled="True" SmallChange="1" LargeChange="5"
+                        ValueChanged="LyricEdgeChanged" AutomationProperties.Name="歌词描边强度" Margin="0,1,0,0"/>
+                <TextBlock Text="同时调整任务栏和桌面歌词，滑到最左侧关闭描边。" Foreground="{DynamicResource Muted}" FontSize="11.5" Margin="0,1,0,4"/>
+                <Grid Margin="0,6">
+                  <TextBlock Text="逐字渐进染色" Style="{StaticResource RowLabel}"/>
+                  <CheckBox x:Name="WordSweepSwitch" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="逐字渐进染色" Checked="EffectChanged" Unchecked="EffectChanged"/>
+                </Grid>
+                <TextBlock Text="有逐字时间时跟随原曲，否则按行估算进度。" Foreground="{DynamicResource Muted}" FontSize="11.5" Margin="0,0,0,5"/>
+                <Grid Margin="0,6">
+                  <TextBlock Text="自定义歌词染色" Style="{StaticResource RowLabel}"/>
+                  <CheckBox x:Name="CustomLyricColorSwitch" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="自定义歌词染色" Checked="EffectChanged" Unchecked="EffectChanged"/>
+                </Grid>
+                <StackPanel x:Name="SweepPanel" Margin="0,3,0,6">
+                  <Border Style="{StaticResource SegmentHost}">
+                    <UniformGrid Rows="2" Columns="3">
+                      <RadioButton x:Name="SolidSweep" GroupName="Sweep" Content="纯色" Tag="Solid" Style="{StaticResource SegmentRadio}" Checked="SweepChecked"/>
+                      <RadioButton x:Name="GradientSweep" GroupName="Sweep" Content="双色渐变" Tag="Gradient" Style="{StaticResource SegmentRadio}" Checked="SweepChecked"/>
+                      <RadioButton x:Name="AlbumSweep" GroupName="Sweep" Content="跟随专辑" Tag="Album" Style="{StaticResource SegmentRadio}" Checked="SweepChecked"/>
+                                          <RadioButton x:Name="MoonSweep" GroupName="Sweep" Content="月光白" Tag="Moon" Style="{StaticResource SegmentRadio}" Checked="SweepChecked"/>
+                      <RadioButton x:Name="MistSweep" GroupName="Sweep" Content="雾霾蓝" Tag="Mist" Style="{StaticResource SegmentRadio}" Checked="SweepChecked"/>
+                      <RadioButton x:Name="GoldSweep" GroupName="Sweep" Content="暖香槟" Tag="Gold" Style="{StaticResource SegmentRadio}" Checked="SweepChecked"/>
+</UniformGrid>
+                  </Border>
+                  <Border x:Name="SweepSample" Height="5" CornerRadius="2.5" Margin="4,10,4,4"/>
+                  <StackPanel x:Name="ColorChoices" Orientation="Horizontal">
+                    <Button x:Name="StartColor" Style="{StaticResource GhostButton}" Click="PickColor" AutomationProperties.Name="选择歌词起始色"/>
+                    <Button x:Name="EndColor" Style="{StaticResource GhostButton}" Click="PickColor" AutomationProperties.Name="选择歌词结束色"/>
+                  </StackPanel>
+                </StackPanel>
+                <Grid Margin="0,6" ToolTip="桌面与任务栏歌词在自动配色时，分别根据每个字附近的背景明暗调整字色">
+                  <TextBlock Text="逐字随背景" Style="{StaticResource RowLabel}"/>
+                  <CheckBox x:Name="LocalInkSwitch" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="逐字随背景" Checked="EffectChanged" Unchecked="EffectChanged"/>
+                </Grid>
+                <Grid Margin="0,6">
+                  <TextBlock Text="柔和光晕" Style="{StaticResource RowLabel}"/>
+                  <CheckBox x:Name="LyricHaloSwitch" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="柔和光晕" Checked="EffectChanged" Unchecked="EffectChanged"/>
+                </Grid>
+                                <Grid Margin="0,6">
+                  <TextBlock Text="估算逐字时减弱动效" Style="{StaticResource RowLabel}"/>
+                  <CheckBox x:Name="TimingConfidenceSwitch" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="估算逐字时减弱动效" Checked="EffectChanged" Unchecked="EffectChanged"/>
+                </Grid>
+                <Grid Margin="0,6">
+                  <TextBlock Text="开唱前倒计时" Style="{StaticResource RowLabel}"/>
+                  <CheckBox x:Name="CountInSwitch" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="开唱前倒计时" Checked="EffectChanged" Unchecked="EffectChanged"/>
+                </Grid>
+                <TextBlock Text="倒计时会在开唱前 3 秒依次点亮圆点，可独立于间奏呼吸启用。" TextWrapping="Wrap" FontSize="11.5" Foreground="{DynamicResource Muted}" Margin="0,2,0,6"/>
+<Grid Margin="0,6">
+                  <TextBlock Text="间奏呼吸圆点" Style="{StaticResource RowLabel}"/>
+                  <CheckBox x:Name="InterludeDotsSwitch" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="间奏呼吸圆点" Checked="EffectChanged" Unchecked="EffectChanged"/>
+                </Grid>
+                                                <Grid Margin="0,6">
+                  <TextBlock Text="长句跟随演唱位置" Style="{StaticResource RowLabel}"/>
+                  <CheckBox x:Name="FollowTextSwitch" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="长句跟随演唱位置" Checked="EffectChanged" Unchecked="EffectChanged"/>
+                </Grid>
+                <Grid Margin="0,6">
+                  <TextBlock Text="歌词智能聚焦" Style="{StaticResource RowLabel}"/>
+                  <CheckBox x:Name="FocusLyricsSwitch" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="歌词智能聚焦" Checked="EffectChanged" Unchecked="EffectChanged"/>
+                </Grid>
+                <Grid Margin="0,6">
+                  <TextBlock Text="长音呼吸" Style="{StaticResource RowLabel}"/>
+                  <CheckBox x:Name="LongBreathSwitch" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="长音呼吸" Checked="EffectChanged" Unchecked="EffectChanged"/>
+                </Grid>
+                <Grid Margin="0,6">
+                  <TextBlock Text="双行歌词景深" Style="{StaticResource RowLabel}"/>
+                  <CheckBox x:Name="LineDepthSwitch" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="双行歌词景深" Checked="EffectChanged" Unchecked="EffectChanged"/>
+                </Grid>
+              </StackPanel>
+            </Border>
+              </StackPanel>
+              <StackPanel x:Name="Page4" Visibility="Collapsed">
+            <TextBlock Text="显示与排版" Style="{StaticResource SectionLabel}"/>
+            <Border Style="{StaticResource Card}"><StackPanel>
+                <StackPanel x:Name="DockOptionsPanel">
+                  <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <StackPanel>
+                      <TextBlock Text="任务栏歌词" Style="{StaticResource RowLabel}" />
+                      <TextBlock Text="歌词显示在任务栏空白处，鼠标可穿透。" FontSize="11.5" Foreground="{DynamicResource Muted}" Margin="0,2,0,0" />
+                    </StackPanel>
+                    <CheckBox x:Name="DockLyricsEnabledSwitch" Grid.Column="1" Style="{StaticResource SheetSwitch}"
+                              AutomationProperties.Name="任务栏歌词" Checked="DockLyricsEnabled_Changed" Unchecked="DockLyricsEnabled_Changed" />
+                  </Grid>
+
+                  <Grid Margin="0,10,0,0">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="68" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                    <TextBlock Text="排数" Style="{StaticResource RowLabel}" />
+                    <Border Grid.Column="1" Style="{StaticResource SegmentHost}">
+                      <UniformGrid Rows="1" Columns="2">
+                        <RadioButton x:Name="DockSingleRadio" Content="单行" Tag="Single" GroupName="DockLines" Style="{StaticResource SegmentRadio}" Checked="DockLines_Checked" />
+                        <RadioButton x:Name="DockDoubleRadio" Content="双行（当前 + 下一句）" Tag="Double" GroupName="DockLines" Style="{StaticResource SegmentRadio}" Checked="DockLines_Checked" />
+                      </UniformGrid>
+                    </Border>
+                  </Grid>
+
+                  <Grid Margin="0,9,0,0">
+                    <TextBlock Text="悬停展开封面与三行歌词" Style="{StaticResource RowLabel}"/>
+                    <CheckBox x:Name="HoverLyricsSwitch" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="悬停展开封面与三行歌词" Checked="ExtraChanged" Unchecked="ExtraChanged"/>
+                  </Grid>
+                  <Grid Margin="0,10,0,0">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <TextBlock Text="最大宽度" Style="{StaticResource RowLabel}" ToolTip="在任务栏图标群与系统托盘之间的空白区中使用；空间不足时自动收窄" />
+                    <TextBlock x:Name="DockWidthValue" Grid.Column="1" Text="680 px" Style="{StaticResource RowValue}" />
+                  </Grid>
+                  <Slider x:Name="DockWidthSlider" Style="{StaticResource LumeSlider}" Minimum="360" Maximum="1200" TickFrequency="10" IsSnapToTickEnabled="True"
+                          SmallChange="10" LargeChange="40" Value="680" ValueChanged="DockWidthSlider_ValueChanged" AutomationProperties.Name="任务栏歌词宽度" Margin="0,1,0,3" />
+
+                  <Grid Margin="0,6,0,10">
+                    <TextBlock Text="字体" Style="{StaticResource RowLabel}"/>
+                    <ComboBox x:Name="DockFamilyBox" Width="235" Height="29" HorizontalAlignment="Right" VerticalContentAlignment="Center"
+                              IsTextSearchEnabled="True" MaxDropDownHeight="290" VirtualizingPanel.IsVirtualizing="True"
+                              SelectionChanged="FamilyChanged" AutomationProperties.Name="歌词字体"/>
+                  </Grid>
+                  <Grid><TextBlock Text="字距与词距" ToolTip="中文按字调整，英文只调整单词之间的距离" Style="{StaticResource RowLabel}"/><TextBlock x:Name="DockSpacingValue" HorizontalAlignment="Right" Style="{StaticResource RowValue}"/></Grid>
+                  <Slider x:Name="DockSpacingSlider" Style="{StaticResource LumeSlider}" Minimum="0" Maximum="8" TickFrequency=".5" IsSnapToTickEnabled="True" ValueChanged="ExtraSlider" AutomationProperties.Name="任务栏字距与词距"/>
+                  <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <TextBlock Text="字号" Style="{StaticResource RowLabel}" />
+                    <TextBlock x:Name="DockFontValue" Grid.Column="1" Text="15.5 px" Style="{StaticResource RowValue}" />
+                  </Grid>
+                  <Slider x:Name="DockFontSlider" Style="{StaticResource LumeSlider}" Minimum="11" Maximum="26" TickFrequency="0.5" IsSnapToTickEnabled="True"
+                          SmallChange="0.5" LargeChange="2" Value="15.5" ValueChanged="DockFontSlider_ValueChanged" AutomationProperties.Name="任务栏歌词字号" Margin="0,1,0,3" />
+
+                  
+                  <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <TextBlock Text="不透明度" Style="{StaticResource RowLabel}" />
+                    <TextBlock x:Name="DockOpacityValue" Grid.Column="1" Text="96%" Style="{StaticResource RowValue}" />
+                  </Grid>
+                  <Slider x:Name="DockOpacitySlider" Style="{StaticResource LumeSlider}" Minimum="50" Maximum="100" TickFrequency="1" IsSnapToTickEnabled="True"
+                          SmallChange="1" LargeChange="5" Value="96" ValueChanged="DockOpacitySlider_ValueChanged" AutomationProperties.Name="任务栏歌词不透明度" Margin="0,1,0,4" />
+
+                  <Grid Margin="0,8,0,0">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="68" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                    <TextBlock Text="文字颜色" Style="{StaticResource RowLabel}" ToolTip="自动根据任务栏实际明暗切换；也可强制白字或灰蓝字" />
+                    <Border Grid.Column="1" Style="{StaticResource SegmentHost}">
+                      <UniformGrid Rows="1" Columns="3">
+                        <RadioButton x:Name="DockInkAutoRadio" Content="自动" Tag="Auto" GroupName="TaskbarInk" Style="{StaticResource SegmentRadio}" Checked="DockInk_Checked" />
+                        <RadioButton x:Name="DockInkLightRadio" Content="白字" Tag="LightText" GroupName="TaskbarInk" Style="{StaticResource SegmentRadio}" Checked="DockInk_Checked" />
+                        <RadioButton x:Name="DockInkDarkRadio" Content="灰蓝" Tag="DarkText" GroupName="TaskbarInk" Style="{StaticResource SegmentRadio}" Checked="DockInk_Checked" />
+                      </UniformGrid>
+                    </Border>
+                  </Grid>
+                  <Grid Margin="0,11,0,0">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <TextBlock Text="全屏应用时隐藏" Style="{StaticResource RowLabel}" />
+                    <CheckBox x:Name="DockFullscreenSwitch" Grid.Column="1" Style="{StaticResource SheetSwitch}"
+                              AutomationProperties.Name="全屏应用时隐藏任务栏歌词" Checked="DockFullscreen_Changed" Unchecked="DockFullscreen_Changed" />
+                  </Grid>
+                </StackPanel>
+            </StackPanel></Border>
+              <TextBlock Text="任务栏歌词进出动画" Margin="4,8,0,8" Style="{StaticResource SectionLabel}"/>
+              <Border Style="{StaticResource Card}" Margin="0,0,0,12"><StackPanel>
+                <Grid Margin="0,4,0,0"><TextBlock Text="出现时长" Style="{StaticResource RowLabel}"/>
+                  <TextBlock x:Name="DockRevealDurationValue" HorizontalAlignment="Right" Style="{StaticResource RowValue}"/></Grid>
+                <Slider x:Name="DockRevealDurationSlider" Style="{StaticResource LumeSlider}" Minimum="0" Maximum="3000" TickFrequency="10" SmallChange="10" LargeChange="100" IsSnapToTickEnabled="True" AutomationProperties.Name="任务栏歌词出现时长（毫秒）" ValueChanged="PresenceDurationChanged"/>
+                <Grid Margin="0,4,0,0"><TextBlock Text="消失时长" Style="{StaticResource RowLabel}"/>
+                  <TextBlock x:Name="DockRetractDurationValue" HorizontalAlignment="Right" Style="{StaticResource RowValue}"/></Grid>
+                <Slider x:Name="DockRetractDurationSlider" Style="{StaticResource LumeSlider}" Minimum="0" Maximum="3000" TickFrequency="10" SmallChange="10" LargeChange="100" IsSnapToTickEnabled="True" AutomationProperties.Name="任务栏歌词消失时长（毫秒）" ValueChanged="PresenceDurationChanged"/>
+                <Button Content="预览当前任务栏歌词" Tag="Dock" Click="LyricPreview_Click" Style="{StaticResource GhostButton}" HorizontalAlignment="Left" Margin="0,4"/>
+                <TextBlock Text="设为 0 秒即可跳过该动画。预览时需正在显示任务栏歌词。" FontSize="11.5" Foreground="{DynamicResource Muted}" TextWrapping="Wrap"/>
+              </StackPanel></Border>
+              </StackPanel>
+              <StackPanel x:Name="Page5" Visibility="Collapsed">
+              <TextBlock Text="歌词可读性" Margin="4,8,0,8" Style="{StaticResource SectionLabel}"/>
+              <Border Style="{StaticResource Card}" Margin="0,0,0,12"><StackPanel>
+                <Grid Margin="0,6"><TextBlock Text="复杂背景局部增强" Style="{StaticResource RowLabel}"/><CheckBox x:Name="ContrastAssistToggle" Tag="ContrastAssist" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" Checked="ExtraOption" Unchecked="ExtraOption"/></Grid><Grid Margin="0,6"><TextBlock Text="字形柔影" Style="{StaticResource RowLabel}"/>
+                  <CheckBox x:Name="ShadeSwitch" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="字形柔影" Checked="EffectChanged" Unchecked="EffectChanged"/>
+                </Grid>
+                <Grid><TextBlock Text="柔影强度" Style="{StaticResource RowLabel}"/><TextBlock x:Name="ShadeValue" HorizontalAlignment="Right" Style="{StaticResource RowValue}"/></Grid>
+                <Slider x:Name="ShadeSlider" Minimum="0" Maximum="100" ValueChanged="ListeningChanged" Style="{StaticResource LumeSlider}" AutomationProperties.Name="歌词柔影强度"/>
+              </StackPanel></Border>
+              <TextBlock Text="排版与位置" Margin="4,8,0,8" Style="{StaticResource SectionLabel}"/>
+              <Border Style="{StaticResource Card}" Margin="0,0,0,12"><StackPanel>
+                <Grid Margin="0,6">
+                  <TextBlock Text="自动避让播放器" Style="{StaticResource RowLabel}"/>
+                  <CheckBox x:Name="AvoidPlayerSwitch" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="自动避让播放器" Checked="EffectChanged" Unchecked="EffectChanged"/>
+                </Grid>
+                <Grid Margin="0,6">
+                  <TextBlock Text="连续滚动" Style="{StaticResource RowLabel}"/>
+                  <CheckBox x:Name="RollingLinesSwitch" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="连续滚动" Checked="EffectChanged" Unchecked="EffectChanged"/>
+                </Grid>
+                <Grid x:Name="RowsPanel"><TextBlock Text="显示行数" Style="{StaticResource RowLabel}"/>
+                <ComboBox x:Name="RowsBox" HorizontalAlignment="Right" Width="106" Height="32" SelectionChanged="ChoiceChanged" AutomationProperties.Name="显示行数">
+                  <ComboBoxItem Content="1 行"/>
+                  <ComboBoxItem Content="2 行"/>
+                  <ComboBoxItem Content="3 行"/>
+                  <ComboBoxItem Content="4 行"/>
+                  <ComboBoxItem Content="5 行"/>
+                  <ComboBoxItem Content="6 行"/>
+                  <ComboBoxItem Content="7 行"/>
+                </ComboBox></Grid>
+                <TextBlock Text="连续滚动开启时使用这里的行数，关闭后恢复原来的单双行设置。" TextWrapping="Wrap" FontSize="11.5" Foreground="{DynamicResource Muted}" Margin="0,2,0,6"/>
+              </StackPanel></Border>
+
+            <TextBlock Text="显示与位置" Style="{StaticResource SectionLabel}" Margin="4,0,0,8"/>
+            <Border Style="{StaticResource Card}">
+              <StackPanel>
+                  <Grid Margin="0,9,0,0">
+                    <TextBlock Text="无边界桌面歌词" Style="{StaticResource RowLabel}"/>
+                    <CheckBox x:Name="DesktopLyricsSwitch" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="无边界桌面歌词" Checked="ExtraChanged" Unchecked="ExtraChanged"/>
+                  </Grid>
+                <TextBlock Text="直接拖动歌词定位。解锁后可重新移动，位置会自动保存。" FontSize="11.5" Foreground="{DynamicResource Muted}" Margin="0,4,0,0"/>
+                <StackPanel x:Name="FloatOptions">
+                  <TextBlock Margin="0,8,0,3" Text="快速定位" Style="{StaticResource RowLabel}"/>
+                  <UniformGrid Columns="4" Rows="1" Margin="0,0,0,6">
+                    <Button Content="仅水平居中" Tag="0" Style="{StaticResource GhostButton}" Click="CenterDesktop" ToolTip="保留当前高度"/>
+                    <Button Content="顶部居中" Tag="1" Style="{StaticResource GhostButton}" Click="CenterDesktop"/>
+                    <Button Content="屏幕正中" Tag="2" Style="{StaticResource GhostButton}" Click="CenterDesktop"/>
+                    <Button Content="底部居中" Tag="3" Style="{StaticResource GhostButton}" Click="CenterDesktop"/>
+                  </UniformGrid>
+                  <Grid Margin="0,9,0,0">
+                    <TextBlock Text="显示下一句" Style="{StaticResource RowLabel}"/>
+                    <CheckBox x:Name="DesktopDoubleSwitch" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="显示下一句" Checked="ExtraChanged" Unchecked="ExtraChanged"/>
+                  </Grid>
+                  <Grid Margin="0,9,0,0">
+                    <TextBlock Text="始终置顶" Style="{StaticResource RowLabel}"/>
+                    <CheckBox x:Name="DesktopTopSwitch" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="始终置顶" Checked="ExtraChanged" Unchecked="ExtraChanged"/>
+                  </Grid>
+                  <Grid Margin="0,9,0,0">
+                    <TextBlock Text="全屏应用时隐藏" Style="{StaticResource RowLabel}"/>
+                    <CheckBox x:Name="DesktopFullscreenSwitch" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="全屏应用时隐藏" Checked="ExtraChanged" Unchecked="ExtraChanged"/>
+                  </Grid>
+                  <Grid Margin="0,9,0,0">
+                    <TextBlock Text="锁定位置并穿透鼠标" Style="{StaticResource RowLabel}"/>
+                    <CheckBox x:Name="DesktopLockedSwitch" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="锁定位置并穿透鼠标" Checked="ExtraChanged" Unchecked="ExtraChanged"/>
+                  </Grid>
+                  <Border Style="{StaticResource SegmentHost}" Margin="0,10,0,3">
+                    <UniformGrid Rows="1" Columns="3">
+                      <RadioButton x:Name="FloatAuto" Content="随背景" GroupName="FloatInk" Style="{StaticResource SegmentRadio}" Checked="ExtraChanged"/>
+                      <RadioButton x:Name="FloatWhite" Content="珍珠白" GroupName="FloatInk" Style="{StaticResource SegmentRadio}" Checked="ExtraChanged"/>
+                      <RadioButton x:Name="FloatDark" Content="灰蓝" GroupName="FloatInk" Style="{StaticResource SegmentRadio}" Checked="ExtraChanged"/>
+                    </UniformGrid>
+                  </Border>
+                  <Grid Margin="0,6,0,10">
+                    <TextBlock Text="字体" Style="{StaticResource RowLabel}"/>
+                    <ComboBox x:Name="DesktopFamilyBox" Width="235" Height="29" HorizontalAlignment="Right" VerticalContentAlignment="Center"
+                              IsTextSearchEnabled="True" MaxDropDownHeight="290" VirtualizingPanel.IsVirtualizing="True"
+                              SelectionChanged="FamilyChanged" AutomationProperties.Name="歌词字体"/>
+                  </Grid>
+                  <Grid Margin="0,7,0,0"><TextBlock Text="字号" Style="{StaticResource RowLabel}"/>
+                    <TextBlock x:Name="DesktopFontValue" HorizontalAlignment="Right" Style="{StaticResource RowValue}"/></Grid>
+                  <Slider x:Name="DesktopFontSlider" Style="{StaticResource LumeSlider}" Minimum="16" Maximum="64" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="ExtraSlider" AutomationProperties.Name="桌面歌词字号"/>
+                  <Grid Margin="0,7,0,0"><TextBlock Text="宽度" Style="{StaticResource RowLabel}"/>
+                    <TextBlock x:Name="DesktopWidthValue" HorizontalAlignment="Right" Style="{StaticResource RowValue}"/></Grid>
+                  <Slider x:Name="DesktopWidthSlider" Style="{StaticResource LumeSlider}" Minimum="300" Maximum="1600" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="ExtraSlider" AutomationProperties.Name="桌面歌词宽度"/>
+                  <Grid Margin="0,7,0,0"><TextBlock Text="字距与词距" ToolTip="中文按字调整，英文只调整单词之间的距离" Style="{StaticResource RowLabel}"/>
+                    <TextBlock x:Name="DesktopSpacingValue" HorizontalAlignment="Right" Style="{StaticResource RowValue}"/></Grid>
+                  <Slider x:Name="DesktopSpacingSlider" Style="{StaticResource LumeSlider}" Minimum="0" Maximum="8" TickFrequency=".5" IsSnapToTickEnabled="True" ValueChanged="ExtraSlider" AutomationProperties.Name="桌面歌词字距与词距"/>
+                  <Grid Margin="0,7,0,0"><TextBlock Text="行距" Style="{StaticResource RowLabel}"/>
+                    <TextBlock x:Name="DesktopGapValue" HorizontalAlignment="Right" Style="{StaticResource RowValue}"/></Grid>
+                  <Slider x:Name="DesktopGapSlider" Style="{StaticResource LumeSlider}" Minimum="0" Maximum="32" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="ExtraSlider" AutomationProperties.Name="桌面歌词行距"/>
+                  <Grid Margin="0,7,0,0"><TextBlock Text="不透明度" Style="{StaticResource RowLabel}"/>
+                    <TextBlock x:Name="DesktopAlphaValue" HorizontalAlignment="Right" Style="{StaticResource RowValue}"/></Grid>
+                  <Slider x:Name="DesktopAlphaSlider" Style="{StaticResource LumeSlider}" Minimum="30" Maximum="100" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="ExtraSlider" AutomationProperties.Name="桌面歌词不透明度"/>
+
+                </StackPanel>
+              </StackPanel>
+            </Border>
+              <TextBlock Text="桌面歌词进出动画" Margin="4,8,0,8" Style="{StaticResource SectionLabel}"/>
+              <Border Style="{StaticResource Card}" Margin="0,0,0,12"><StackPanel>
+                <Grid Margin="0,4,0,0"><TextBlock Text="出现时长" Style="{StaticResource RowLabel}"/>
+                  <TextBlock x:Name="DesktopRevealDurationValue" HorizontalAlignment="Right" Style="{StaticResource RowValue}"/></Grid>
+                <Slider x:Name="DesktopRevealDurationSlider" Style="{StaticResource LumeSlider}" Minimum="0" Maximum="3000" TickFrequency="10" SmallChange="10" LargeChange="100" IsSnapToTickEnabled="True" AutomationProperties.Name="桌面歌词出现时长（毫秒）" ValueChanged="PresenceDurationChanged"/>
+                <Grid Margin="0,4,0,0"><TextBlock Text="消失时长" Style="{StaticResource RowLabel}"/>
+                  <TextBlock x:Name="DesktopRetractDurationValue" HorizontalAlignment="Right" Style="{StaticResource RowValue}"/></Grid>
+                <Slider x:Name="DesktopRetractDurationSlider" Style="{StaticResource LumeSlider}" Minimum="0" Maximum="3000" TickFrequency="10" SmallChange="10" LargeChange="100" IsSnapToTickEnabled="True" AutomationProperties.Name="桌面歌词消失时长（毫秒）" ValueChanged="PresenceDurationChanged"/>
+                <Button Content="预览当前桌面歌词" Tag="Desktop" Click="LyricPreview_Click" Style="{StaticResource GhostButton}" HorizontalAlignment="Left" Margin="0,4"/>
+                <TextBlock Text="设为 0 秒即可跳过该动画。预览时需正在显示桌面歌词。" FontSize="11.5" Foreground="{DynamicResource Muted}" TextWrapping="Wrap"/>
+              </StackPanel></Border>
+              </StackPanel>
+              <StackPanel x:Name="Page6" Visibility="Collapsed"><TextBlock Text="资源管理" Style="{StaticResource SectionLabel}" Margin="4,8,0,8"/><Border Style="{StaticResource Card}" Margin="0,0,0,12"><StackPanel><Grid Margin="0,6"><TextBlock Text="游戏模式 · 保留已启用的歌词" Style="{StaticResource RowLabel}"/><CheckBox x:Name="GameLyricsBox" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" Tag="GameLyrics" Checked="ExtraOption" Unchecked="ExtraOption" AutomationProperties.Name="游戏模式 · 保留已启用的歌词"/></Grid>
+<Grid Margin="0,6"><TextBlock Text="休眠或显示器变化后恢复渲染" Style="{StaticResource RowLabel}"/><CheckBox x:Name="RecoverGraphicsBox" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" Tag="RecoverGraphics" Checked="ExtraOption" Unchecked="ExtraOption" AutomationProperties.Name="休眠或显示器变化后恢复渲染"/></Grid>
+<Grid Margin="0,6"><TextBlock Text="动画跟随显示器刷新率" Style="{StaticResource RowLabel}"/><CheckBox x:Name="MonitorPaceBox" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" Tag="MonitorPace" Checked="ExtraOption" Unchecked="ExtraOption" AutomationProperties.Name="动画跟随显示器刷新率"/></Grid>
+</StackPanel></Border>
+              <TextBlock Text="本地缓存" Margin="4,8,0,8" Style="{StaticResource SectionLabel}"/>
+              <Border Style="{StaticResource Card}" Margin="0,0,0,12"><StackPanel>
+                <Grid Margin="0,6">
+                  <TextBlock Text="歌词缓存" Style="{StaticResource RowLabel}"/>
+                  <CheckBox x:Name="MemoryLyricsSwitch" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="歌词缓存" Checked="EffectChanged" Unchecked="EffectChanged"/>
+                </Grid>
+                <Grid Margin="0,6">
+                  <TextBlock Text="封面缓存" Style="{StaticResource RowLabel}"/>
+                  <CheckBox x:Name="MemoryCoversSwitch" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="封面缓存" Checked="EffectChanged" Unchecked="EffectChanged"/>
+                </Grid>
+                <TextBlock Text="优先复用已解析歌词和已解码封面。关闭歌词缓存会停止读写缓存文件，保留已有文件。" TextWrapping="Wrap" FontSize="11.5" Foreground="{DynamicResource Muted}" Margin="0,2,0,6"/>
+              </StackPanel></Border>
+
+              <TextBlock Text="全屏" Margin="4,8,0,8" Style="{StaticResource SectionLabel}"/>
+              <Border Style="{StaticResource Card}" Margin="0,0,0,12"><StackPanel>
+                <Grid Margin="0,6">
+                  <TextBlock Text="全屏时隐藏并休眠" Style="{StaticResource RowLabel}"/>
+                  <CheckBox x:Name="FullRestSwitch" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="全屏时隐藏并休眠" Checked="EffectChanged" Unchecked="EffectChanged"/>
+                </Grid>
+                <TextBlock Text="隐藏播放器和歌词，暂停装饰动画。退出全屏后自动恢复。" TextWrapping="Wrap" FontSize="11.5" Foreground="{DynamicResource Muted}" Margin="0,2,0,6"/>
+              </StackPanel></Border>
+
+            <TextBlock Text="流畅度" Style="{StaticResource SectionLabel}"/>
+            <Border Style="{StaticResource Card}"><StackPanel>
+                <Grid Margin="0,7,0,0">
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="68" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                  <TextBlock Text="动画帧率" ToolTip="歌词换句动画目标帧率（FPS），实际表现取决于屏幕和系统" Style="{StaticResource RowLabel}" />
+                  <Border Grid.Column="1" Style="{StaticResource SegmentHost}">
+                    <UniformGrid Rows="1" Columns="5">
+                      <RadioButton x:Name="Rate30Radio" Content="30" Tag="30" GroupName="RefreshRate" Style="{StaticResource SegmentRadio}" Checked="RefreshRate_Checked" />
+                      <RadioButton x:Name="Rate60Radio" Content="60" Tag="60" GroupName="RefreshRate" Style="{StaticResource SegmentRadio}" Checked="RefreshRate_Checked" />
+                      <RadioButton x:Name="Rate120Radio" Content="120" Tag="120" GroupName="RefreshRate" Style="{StaticResource SegmentRadio}" Checked="RefreshRate_Checked" />
+                      <RadioButton x:Name="Rate180Radio" Content="180" Tag="180" GroupName="RefreshRate" Style="{StaticResource SegmentRadio}" Checked="RefreshRate_Checked" />
+                      <RadioButton x:Name="Rate220Radio" Content="220" Tag="220" GroupName="RefreshRate" Style="{StaticResource SegmentRadio}" Checked="RefreshRate_Checked" />
+                    </UniformGrid>
+                  </Border>
+                </Grid>
+            </StackPanel></Border>
+            <TextBlock Text="资源使用" Style="{StaticResource SectionLabel}" Margin="4,18,0,8"/>
+            <Border Style="{StaticResource Card}">
+              <StackPanel>
+                <Grid Margin="0,6">
+                  <TextBlock Text="低占用渲染" Style="{StaticResource RowLabel}"/>
+                  <CheckBox x:Name="LeanRenderingSwitch" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="低占用渲染" Checked="EffectChanged" Unchecked="EffectChanged"/>
+                </Grid>
+                <TextBlock Text="使用小尺寸封面缓存，跳过没有变化的歌词。新封面尺寸在下次加载时生效。"
+                           FontSize="11.5" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Margin="0,0,0,9"/>
+                                <Grid Margin="0,6">
+                  <TextBlock Text="窗口遮挡时暂停装饰动画" Style="{StaticResource RowLabel}"/>
+                  <CheckBox x:Name="OcclusionSaverSwitch" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="窗口遮挡时暂停装饰动画" Checked="EffectChanged" Unchecked="EffectChanged"/>
+                </Grid>
+                <Grid Margin="0,6">
+                  <TextBlock Text="静止时减少刷新" Style="{StaticResource RowLabel}"/>
+                  <CheckBox x:Name="IdleSaverSwitch" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="静止时减少刷新" Checked="EffectChanged" Unchecked="EffectChanged"/>
+                </Grid>
+                <Grid Margin="0,6">
+                  <TextBlock Text="动态刷新率" Style="{StaticResource RowLabel}"/>
+                  <CheckBox x:Name="AdaptiveRateSwitch" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="动态刷新率" Checked="EffectChanged" Unchecked="EffectChanged"/>
+                </Grid>
+                <Grid Margin="0,6">
+                  <TextBlock Text="全屏时降低资源占用" Style="{StaticResource RowLabel}"/>
+                  <CheckBox x:Name="FullscreenSaverSwitch" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="全屏时降低资源占用" Checked="EffectChanged" Unchecked="EffectChanged"/>
+                </Grid>
+              </StackPanel>
+            </Border>
+              </StackPanel>
+              <StackPanel x:Name="Page7" Visibility="Collapsed"><TextBlock Text="移动与穿透" Style="{StaticResource SectionLabel}" Margin="4,8,0,8"/><Border Style="{StaticResource Card}" Margin="0,0,0,12"><StackPanel><Grid Margin="0,6"><TextBlock Text="松手后惯性滑动" Style="{StaticResource RowLabel}"/><CheckBox x:Name="GlideDragBox" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" Tag="GlideDrag" Checked="ExtraOption" Unchecked="ExtraOption" AutomationProperties.Name="松手后惯性滑动"/></Grid>
+<Grid Margin="0,6"><TextBlock Text="Ctrl + Alt + Space 临时穿透" Style="{StaticResource RowLabel}"/><CheckBox x:Name="PassKeyBox" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" Tag="PassKey" Checked="ExtraOption" Unchecked="ExtraOption" AutomationProperties.Name="Ctrl + Alt + Space 临时穿透"/></Grid>
+<TextBlock x:Name="PassStatus" Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap"/></StackPanel></Border>
+                <TextBlock Text="显示与收回" Style="{StaticResource SectionLabel}"/>
+                <Border Style="{StaticResource Card}" Margin="0,0,0,12"><StackPanel>
+                  <Grid Margin="0,5"><TextBlock Text="没有歌名时隐藏组件" Style="{StaticResource RowLabel}"/>
+                    <CheckBox x:Name="HideUntitledSwitch" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" Checked="EffectChanged" Unchecked="EffectChanged"/></Grid>
+                  <Grid Margin="0,5"><TextBlock Text="从左向右展开" Style="{StaticResource RowLabel}"/>
+                    <CheckBox x:Name="RevealOnSongSwitch" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" Checked="EffectChanged" Unchecked="EffectChanged"/></Grid>
+                  <Grid Margin="0,4,0,0"><TextBlock Text="出现时长" Style="{StaticResource RowLabel}"/>
+                    <TextBlock x:Name="RevealDurationValue" HorizontalAlignment="Right" Style="{StaticResource RowValue}"/></Grid>
+                  <Slider x:Name="RevealDurationSlider" Style="{StaticResource LumeSlider}" Minimum="150" Maximum="3000"
+                          TickFrequency="10" SmallChange="10" LargeChange="100" IsSnapToTickEnabled="True"
+                          AutomationProperties.Name="出现时长（毫秒）" ValueChanged="PresenceDurationChanged"/>
+                  <Grid Margin="0,7"><TextBlock Text="从右向左收回" Style="{StaticResource RowLabel}"/>
+                    <CheckBox x:Name="RetractOnEmptySwitch" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" Checked="EffectChanged" Unchecked="EffectChanged"/></Grid>
+                  <Grid Margin="0,4,0,0"><TextBlock Text="消失时长" Style="{StaticResource RowLabel}"/>
+                    <TextBlock x:Name="RetractDurationValue" HorizontalAlignment="Right" Style="{StaticResource RowValue}"/></Grid>
+                  <Slider x:Name="RetractDurationSlider" Style="{StaticResource LumeSlider}" Minimum="150" Maximum="3000"
+                          TickFrequency="10" SmallChange="10" LargeChange="100" IsSnapToTickEnabled="True"
+                          AutomationProperties.Name="消失时长（毫秒）" ValueChanged="PresenceDurationChanged"/>
+                  <Button Content="预览收回与展开" HorizontalAlignment="Left" Style="{StaticResource GhostButton}" Click="PreviewPresence_Click" Margin="0,4"/>
+                  <TextBlock Text="以上时长仅用于播放器。两种歌词可在各自页面单独调整。暂停时保留显示。流光时长可在「配色与光影」单独调整。" TextWrapping="Wrap" FontSize="11.5" Foreground="{DynamicResource Muted}"/>
+                </StackPanel></Border>
+                <TextBlock Text="全局快捷键" Style="{StaticResource SectionLabel}"/>
+                <Border Style="{StaticResource Card}" Margin="0,0,0,12"><StackPanel>
+                  <Grid Margin="0,4"><TextBlock Text="播放 / 暂停" Style="{StaticResource RowLabel}"/>
+                    <Button x:Name="KeyPlay" Style="{StaticResource GhostButton}" HorizontalAlignment="Right" MinWidth="156" Click="BeginRecording" AutomationProperties.Name="播放 / 暂停快捷键"/></Grid>
+                  <Grid Margin="0,4"><TextBlock Text="上一曲" Style="{StaticResource RowLabel}"/>
+                    <Button x:Name="KeyPrevious" Style="{StaticResource GhostButton}" HorizontalAlignment="Right" MinWidth="156" Click="BeginRecording" AutomationProperties.Name="上一曲快捷键"/></Grid>
+                  <Grid Margin="0,4"><TextBlock Text="下一曲" Style="{StaticResource RowLabel}"/>
+                    <Button x:Name="KeyNext" Style="{StaticResource GhostButton}" HorizontalAlignment="Right" MinWidth="156" Click="BeginRecording" AutomationProperties.Name="下一曲快捷键"/></Grid>
+                  <TextBlock Text="点击按钮录入快捷键，退格键清除。控制当前播放器。" TextWrapping="Wrap" FontSize="11.5" Foreground="{DynamicResource Muted}"/>
+                  <TextBlock x:Name="KeyNotice" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource Ink}" Margin="0,3,0,0"/>
+                </StackPanel></Border>
+                <TextBlock Text="唱片与播放控制" Style="{StaticResource SectionLabel}"/>
+                <Border Style="{StaticResource Card}"><StackPanel>
+                <Grid Margin="0,6">
+                  <TextBlock Text="唱片惯性与悬停反光" Style="{StaticResource RowLabel}"/>
+                  <CheckBox x:Name="DiscInertiaSwitch" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="唱片惯性与悬停反光" Checked="EffectChanged" Unchecked="EffectChanged"/>
+                </Grid>
+                <Grid Margin="0,6">
+                  <TextBlock Text="收起时显示环形进度" Style="{StaticResource RowLabel}"/>
+                  <CheckBox x:Name="DiscProgressSwitch" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="收起时显示环形进度" Checked="EffectChanged" Unchecked="EffectChanged"/>
+                </Grid>
+                                <Grid Margin="0,6">
+                  <TextBlock Text="播放与暂停图标形变" Style="{StaticResource RowLabel}"/>
+                  <CheckBox x:Name="MorphIconSwitch" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="播放与暂停图标形变" Checked="EffectChanged" Unchecked="EffectChanged"/>
+                </Grid>
+                <Grid Margin="0,6">
+                  <TextBlock Text="按钮磁吸与回弹" Style="{StaticResource RowLabel}"/>
+                  <CheckBox x:Name="MagneticSwitch" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="按钮磁吸与回弹" Checked="EffectChanged" Unchecked="EffectChanged"/>
+                </Grid>
+                                <Grid Margin="0,6">
+                  <TextBlock Text="切歌方向滑动" Style="{StaticResource RowLabel}"/>
+                  <CheckBox x:Name="DirectionSlideSwitch" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="切歌方向滑动" Checked="EffectChanged" Unchecked="EffectChanged"/>
+                </Grid>
+                                <Grid Margin="0,6">
+                  <TextBlock Text="切歌时更换唱片" Style="{StaticResource RowLabel}"/>
+                  <CheckBox x:Name="SwapDiscSwitch" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="切歌时更换唱片" Checked="EffectChanged" Unchecked="EffectChanged"/>
+                </Grid>
+                <Grid Margin="0,6">
+                  <TextBlock Text="歌名与歌手切换过渡" Style="{StaticResource RowLabel}"/>
+                  <CheckBox x:Name="TrackMotionSwitch" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="歌名与歌手切换过渡" Checked="EffectChanged" Unchecked="EffectChanged"/>
+                </Grid>
+                                <Grid Margin="0,6">
+                  <TextBlock Text="唱片滚轮调节应用音量" Style="{StaticResource RowLabel}"/>
+                  <CheckBox x:Name="VolumeWheelSwitch" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="唱片滚轮调节应用音量" Checked="EffectChanged" Unchecked="EffectChanged"/>
+                </Grid>
+                <Grid Margin="0,6">
+                  <TextBlock Text="隐藏进度条" Style="{StaticResource RowLabel}"/>
+                  <CheckBox x:Name="HideProgressBarSwitch" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="隐藏进度条" Checked="EffectChanged" Unchecked="EffectChanged"/>
+                </Grid>
+                <Grid Margin="16,6,0,6" IsEnabled="{Binding IsChecked, ElementName=HideProgressBarSwitch}">
+                  <TextBlock Text="鼠标移入时显示进度条" Style="{StaticResource RowLabel}"/>
+                  <CheckBox x:Name="HoverProgressBarSwitch" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="鼠标移入时显示进度条" Checked="EffectChanged" Unchecked="EffectChanged"/>
+                </Grid>
+                <Grid Margin="16,6,0,6">
+                  <TextBlock Text="隐藏进度条时保留时间" Style="{StaticResource RowLabel}"/>
+                  <CheckBox x:Name="KeepProgressTimeSwitch" IsEnabled="{Binding IsChecked, ElementName=HideProgressBarSwitch}" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="隐藏进度条时保留时间" Checked="EffectChanged" Unchecked="EffectChanged"/>
+                </Grid>
+                <Grid Margin="0,6">
+                  <TextBlock Text="动态进度条与时间气泡" Style="{StaticResource RowLabel}"/>
+                  <CheckBox x:Name="SeekPreviewSwitch" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="动态进度条与时间气泡" Checked="EffectChanged" Unchecked="EffectChanged"/>
+                </Grid>
+                <Grid Margin="0,6"><TextBlock Text="悬停预览对应歌词" Style="{StaticResource RowLabel}"/><CheckBox x:Name="SeekLyricsToggle" Tag="SeekLyrics" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" Checked="ExtraOption" Unchecked="ExtraOption"/></Grid>
+                </StackPanel></Border>
+            <TextBlock Text="自动收起与避让" Style="{StaticResource SectionLabel}" Margin="4,18,0,8"/>
+            <Border Style="{StaticResource Card}">
+              <StackPanel>
+                <Grid Margin="0,6">
+                  <TextBlock Text="自动收起为唱片" Style="{StaticResource RowLabel}"/>
+                  <CheckBox x:Name="AutoFoldSwitch" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="自动收起为唱片" Checked="EffectChanged" Unchecked="EffectChanged"/>
+                </Grid>
+                <StackPanel x:Name="DelayPanel">
+                  <Grid><TextBlock Text="鼠标离开后等待" Style="{StaticResource RowLabel}"/>
+                    <TextBlock x:Name="DelayLabel" HorizontalAlignment="Right" Style="{StaticResource RowValue}"/></Grid>
+                  <Slider x:Name="DelaySlider" Style="{StaticResource LumeSlider}" Minimum="3" Maximum="120" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="DelayChanged" AutomationProperties.Name="自动收起等待秒数"/>
+                </StackPanel>
+                                <Grid Margin="0,6">
+                  <TextBlock Text="拖动时弹性形变" Style="{StaticResource RowLabel}"/>
+                  <CheckBox x:Name="LiquidDragSwitch" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="拖动时弹性形变" Checked="EffectChanged" Unchecked="EffectChanged"/>
+                </Grid>
+                <Grid Margin="0,6">
+                  <TextBlock Text="屏幕边缘吸附" Style="{StaticResource RowLabel}"/>
+                  <CheckBox x:Name="EdgeSnapSwitch" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="屏幕边缘吸附" Checked="EffectChanged" Unchecked="EffectChanged"/>
+                </Grid>
+                <Grid Margin="0,6">
+                  <TextBlock Text="拖动其他窗口靠近时淡出" Style="{StaticResource RowLabel}"/>
+                  <CheckBox x:Name="SmartAvoidSwitch" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="拖动其他窗口靠近时淡出" Checked="EffectChanged" Unchecked="EffectChanged"/>
+                </Grid>
+                <Grid Margin="0,6">
+                  <TextBlock Text="暂停后渐暗休眠" Style="{StaticResource RowLabel}"/>
+                  <CheckBox x:Name="PauseSleepSwitch" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="暂停后渐暗休眠" Checked="EffectChanged" Unchecked="EffectChanged"/>
+                </Grid>
+                <StackPanel x:Name="SleepPanel">
+                  <Grid><TextBlock Text="暂停后等待" Style="{StaticResource RowLabel}"/>
+                    <TextBlock x:Name="SleepLabel" HorizontalAlignment="Right" Style="{StaticResource RowValue}"/></Grid>
+                  <Slider x:Name="SleepSlider" Style="{StaticResource LumeSlider}" Minimum="5" Maximum="300" TickFrequency="5" IsSnapToTickEnabled="True" ValueChanged="DelayChanged" AutomationProperties.Name="暂停休眠等待秒数"/>
+                </StackPanel>
+              </StackPanel>
+            </Border>
+              </StackPanel>
+              <StackPanel x:Name="Page8" Visibility="Collapsed"><TextBlock Text="灵动唱片岛" Style="{StaticResource SectionLabel}" Margin="4,8,0,8"/><Border Style="{StaticResource Card}" Margin="0,0,0,12"><StackPanel><Grid Margin="0,6"><TextBlock Text="启用唱片岛" Style="{StaticResource RowLabel}"/><CheckBox x:Name="IslandToggle" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" Tag="Island" Checked="ExtraOption" Unchecked="ExtraOption" AutomationProperties.Name="启用唱片岛"/></Grid>
+<Grid Margin="0,6"><TextBlock Text="切歌时短暂展开" Style="{StaticResource RowLabel}"/><CheckBox x:Name="IslandTrackToggle" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" Tag="IslandTrack" Checked="ExtraOption" Unchecked="ExtraOption" AutomationProperties.Name="切歌时短暂展开"/></Grid>
+<Grid Margin="0,6"><TextBlock Text="暂停时显示中心标志" Style="{StaticResource RowLabel}"/><CheckBox x:Name="IslandPauseToggle" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" Tag="IslandPause" Checked="ExtraOption" Unchecked="ExtraOption" AutomationProperties.Name="暂停时显示中心标志"/></Grid>
+<Grid Margin="0,6"><TextBlock Text="最后 14 秒强化进度光弧" Style="{StaticResource RowLabel}"/><CheckBox x:Name="IslandTailToggle" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" Tag="IslandTail" Checked="ExtraOption" Unchecked="ExtraOption" AutomationProperties.Name="最后 14 秒强化进度光弧"/></Grid>
+<Grid Margin="0,6"><TextBlock Text="空闲 12 秒后移到最近边缘" Style="{StaticResource RowLabel}"/><CheckBox x:Name="IslandParkToggle" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" Tag="IslandPark" Checked="ExtraOption" Unchecked="ExtraOption" AutomationProperties.Name="空闲 12 秒后移到最近边缘"/></Grid>
+<TextBlock Text="收起为唱片后生效。悬停展开，点击固定。滚轮音量、低频呼吸和旋转惯性沿用各自设置。" Margin="0,5" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" FontSize="12"/>
+</StackPanel></Border>
+
+              <TextBlock Text="网易云音乐" Style="{StaticResource SectionLabel}" Margin="4,8,0,8"/>
+              <Border Style="{StaticResource Card}" Margin="0,0,0,12"><StackPanel>
+                <Grid Margin="0,0,0,6"><TextBlock Text="智能精确同步" Style="{StaticResource RowLabel}"/><CheckBox x:Name="SmartCloudSwitch" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" Click="SmartCloud_Click" AutomationProperties.Name="智能精确同步"/></Grid>
+                <TextBlock x:Name="SmartCloudNote" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" LineHeight="20" Margin="0,0,0,12"/>
+                <TextBlock x:Name="CloudHealthText" TextWrapping="Wrap" Foreground="{DynamicResource Ink}" Margin="0,0,0,8" LineHeight="21"/>
+                <TextBlock Text="在网易云设置中勾选「开启 SMTC」并播放歌曲。若没有进度，先修复启动入口，再点「立即重启并检测」。直接打开原程序或旧的任务栏固定图标可能跳过参数，可在这里重启并检测。" Foreground="{DynamicResource Muted}" TextWrapping="Wrap"/>
+                <WrapPanel Margin="0,8"><Button Content="启动 / 重启并检测" Style="{StaticResource GhostButton}" Click="LaunchCloud_Click"/>
+                <Button Content="检测连接" Margin="8,0" Style="{StaticResource GhostButton}" Click="CloudStatus_Click"/><Button Content="网易云官网下载 ↗" Style="{StaticResource GhostButton}" Click="CloudDownload_Click"/></WrapPanel>
+                <WrapPanel Margin="0,4"><Button Content="配置 / 修复启动入口" Style="{StaticResource GhostButton}" Click="LinkCloud"/><Button Margin="8,0" Content="还原启动入口" Style="{StaticResource GhostButton}" Click="UndoCloud"/></WrapPanel>
+                <TextBlock x:Name="CloudEntries" TextWrapping="Wrap" Foreground="{DynamicResource Ink}" LineHeight="21" Margin="0,7,0,2"/>
+                <Button x:Name="LocateCloud" Content="打开快捷方式所在位置" Click="LocateCloud_Click" HorizontalAlignment="Left" Style="{StaticResource GhostButton}" Visibility="Collapsed" Margin="0,4,0,8"/>
+                <TextBlock x:Name="CloudStatus" Foreground="{DynamicResource Ink}" TextWrapping="Wrap"/>
+              </StackPanel></Border>
+              <TextBlock Text="唱片动效" Margin="4,8,0,8" Style="{StaticResource SectionLabel}"/>
+              <Border Style="{StaticResource Card}" Margin="0,0,0,12"><StackPanel>
+                <Grid Margin="0,6">
+                  <TextBlock Text="低频呼吸" Style="{StaticResource RowLabel}"/>
+                  <CheckBox x:Name="BassSwitch" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="低频呼吸" Checked="EffectChanged" Unchecked="EffectChanged"/>
+                </Grid>
+                <Grid><TextBlock Text="最大放大幅度" Style="{StaticResource RowLabel}"/><TextBlock x:Name="BassValue" HorizontalAlignment="Right" Style="{StaticResource RowValue}"/></Grid>
+                <Slider x:Name="BassSlider" Minimum="0" Maximum="15" SmallChange="0.1" LargeChange="1" ValueChanged="ListeningChanged" Style="{StaticResource LumeSlider}" AutomationProperties.Name="最大放大幅度"/>
+                <Grid Margin="0,6">
+                  <TextBlock Text="高频动态反光" Style="{StaticResource RowLabel}"/>
+                  <CheckBox x:Name="GlintSwitch" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="高频动态反光" Checked="EffectChanged" Unchecked="EffectChanged"/>
+                </Grid>
+                <Grid><TextBlock Text="反光强度" Style="{StaticResource RowLabel}"/><TextBlock x:Name="GlintValue" HorizontalAlignment="Right" Style="{StaticResource RowValue}"/></Grid>
+                <Slider x:Name="GlintSlider" Minimum="0" Maximum="100" SmallChange="2.0" LargeChange="10.0" ValueChanged="ListeningChanged" Style="{StaticResource LumeSlider}" AutomationProperties.Name="反光强度"/>
+<StackPanel x:Name="ReflectionPanel" IsEnabled="{Binding IsChecked,ElementName=GlintSwitch}">
+<Border Style="{StaticResource SegmentHost}" Margin="0,6,0,10"><UniformGrid Columns="4"><RadioButton Style="{StaticResource SegmentRadio}" GroupName="Reflections" x:Name="Reflect0" Content="丝绸" Checked="ReflectionEdited"/><RadioButton Style="{StaticResource SegmentRadio}" GroupName="Reflections" x:Name="Reflect1" Content="黑胶" Checked="ReflectionEdited"/><RadioButton Style="{StaticResource SegmentRadio}" GroupName="Reflections" x:Name="Reflect2" Content="金属" Checked="ReflectionEdited"/><RadioButton Style="{StaticResource SegmentRadio}" GroupName="Reflections" x:Name="Reflect3" Content="流光" Checked="ReflectionEdited"/></UniformGrid></Border>
+<TextBlock x:Name="ReflectionNote" Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,12"/>
+<Grid Margin="0,6,0,0"><TextBlock Style="{StaticResource RowLabel}" Text="高频灵敏度"/><TextBlock Style="{StaticResource RowValue}" Text="{Binding ElementName=RSensitivity, Path=Value, StringFormat={}{0:0}%}"/></Grid>
+<Slider x:Name="RSensitivity" AutomationProperties.Name="高频灵敏度" Minimum="15" Maximum="200" IsSnapToTickEnabled="True" TickFrequency="1" ValueChanged="ReflectionEdited" Style="{StaticResource LumeSlider}"/>
+<Grid Margin="0,6,0,0"><TextBlock Style="{StaticResource RowLabel}" Text="触发阈值"/><TextBlock Style="{StaticResource RowValue}" Text="{Binding ElementName=RGate, Path=Value, StringFormat={}{0:0}%}"/></Grid>
+<Slider x:Name="RGate" AutomationProperties.Name="触发阈值" Minimum="0" Maximum="80" IsSnapToTickEnabled="True" TickFrequency="1" ValueChanged="ReflectionEdited" Style="{StaticResource LumeSlider}"/>
+<Grid Margin="0,6,0,0"><TextBlock Style="{StaticResource RowLabel}" Text="光带宽度"/><TextBlock Style="{StaticResource RowValue}" Text="{Binding ElementName=RWidth, Path=Value, StringFormat={}{0:0}%}"/></Grid>
+<Slider x:Name="RWidth" AutomationProperties.Name="光带宽度" Minimum="55" Maximum="165" IsSnapToTickEnabled="True" TickFrequency="1" ValueChanged="ReflectionEdited" Style="{StaticResource LumeSlider}"/>
+<Grid Margin="0,6,0,0"><TextBlock Style="{StaticResource RowLabel}" Text="运动惯性"/><TextBlock Style="{StaticResource RowValue}" Text="{Binding ElementName=RInertia, Path=Value, StringFormat={}{0:0} ms}"/></Grid>
+<Slider x:Name="RInertia" AutomationProperties.Name="运动惯性" Minimum="0" Maximum="400" IsSnapToTickEnabled="True" TickFrequency="1" ValueChanged="ReflectionEdited" Style="{StaticResource LumeSlider}"/>
+<Grid Margin="0,6,0,0"><TextBlock Style="{StaticResource RowLabel}" Text="反光消散"/><TextBlock Style="{StaticResource RowValue}" Text="{Binding ElementName=RDecay, Path=Value, StringFormat={}{0:0} ms}"/></Grid>
+<Slider x:Name="RDecay" AutomationProperties.Name="反光消散" Minimum="60" Maximum="650" IsSnapToTickEnabled="True" TickFrequency="1" ValueChanged="ReflectionEdited" Style="{StaticResource LumeSlider}"/>
+<Grid Margin="0,6,0,0"><TextBlock Style="{StaticResource RowLabel}" Text="专辑颜色融合"/><TextBlock Style="{StaticResource RowValue}" Text="{Binding ElementName=RTint, Path=Value, StringFormat={}{0:0}%}"/></Grid>
+<Slider x:Name="RTint" AutomationProperties.Name="专辑颜色融合" Minimum="0" Maximum="100" IsSnapToTickEnabled="True" TickFrequency="1" ValueChanged="ReflectionEdited" Style="{StaticResource LumeSlider}"/>
+<Grid Height="38"><TextBlock Style="{StaticResource RowLabel}" Text="细密唱片纹理"/><CheckBox x:Name="RGrooves" Style="{StaticResource SheetSwitch}" HorizontalAlignment="Right" AutomationProperties.Name="细密唱片纹理" Checked="ReflectionEdited" Unchecked="ReflectionEdited"/></Grid>
+<Grid Height="38"><TextBlock Style="{StaticResource RowLabel}" Text="对向副光"/><CheckBox x:Name="RTwin" Style="{StaticResource SheetSwitch}" HorizontalAlignment="Right" AutomationProperties.Name="对向副光" Checked="ReflectionEdited" Unchecked="ReflectionEdited"/></Grid>
+<Grid Height="38"><TextBlock Style="{StaticResource RowLabel}" Text="突出高频瞬态"/><CheckBox x:Name="RAttacks" Style="{StaticResource SheetSwitch}" HorizontalAlignment="Right" AutomationProperties.Name="突出高频瞬态" Checked="ReflectionEdited" Unchecked="ReflectionEdited"/></Grid>
+<Grid Height="38"><TextBlock Style="{StaticResource RowLabel}" Text="随强度拓宽光带"/><CheckBox x:Name="RSpread" Style="{StaticResource SheetSwitch}" HorizontalAlignment="Right" AutomationProperties.Name="随强度拓宽光带" Checked="ReflectionEdited" Unchecked="ReflectionEdited"/></Grid>
+<Grid Height="38"><TextBlock Style="{StaticResource RowLabel}" Text="光源跟随指针"/><CheckBox x:Name="RPointer" Style="{StaticResource SheetSwitch}" HorizontalAlignment="Right" AutomationProperties.Name="光源跟随指针" Checked="ReflectionEdited" Unchecked="ReflectionEdited"/></Grid>
+<Grid Height="38"><TextBlock Style="{StaticResource RowLabel}" Text="根据封面明暗调节曝光"/><CheckBox x:Name="RExposure" Style="{StaticResource SheetSwitch}" HorizontalAlignment="Right" AutomationProperties.Name="根据封面明暗调节曝光" Checked="ReflectionEdited" Unchecked="ReflectionEdited"/></Grid>
+</StackPanel>
+                <TextBlock Text="轻低音让唱片微微起伏，重拍才接近放大上限。高频带动反光。展开和收起时都生效，进度环保持固定。" TextWrapping="Wrap" FontSize="11.5" Foreground="{DynamicResource Muted}" Margin="0,2,0,6"/>
+              </StackPanel></Border>
+              <TextBlock Text="随音乐变化" Margin="4,8,0,8" Style="{StaticResource SectionLabel}"/>
+              <Border Style="{StaticResource Card}" Margin="0,0,0,12"><StackPanel>
+                <Grid Margin="0,6">
+                  <TextBlock Text="歌手名旁律动" Style="{StaticResource RowLabel}"/>
+                  <CheckBox x:Name="BeatRingSwitch" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="歌手名旁律动" Checked="EffectChanged" Unchecked="EffectChanged"/>
+                </Grid>
+                <ComboBox x:Name="BeatBox" Height="34" Margin="0,5,0,8" SelectionChanged="ChoiceChanged" AutomationProperties.Name="律动样式">
+                  <ComboBoxItem Content="节拍脉冲"/>
+                  <ComboBoxItem Content="流动波形"/>
+                  <ComboBoxItem Content="七段频谱"/>
+                </ComboBox>
+                <Grid><TextBlock Text="律动强度" Style="{StaticResource RowLabel}"/><TextBlock x:Name="GainValue" HorizontalAlignment="Right" Style="{StaticResource RowValue}"/></Grid>
+                <Slider x:Name="GainSlider" Minimum="0" Maximum="250" ValueChanged="ListeningChanged" Style="{StaticResource LumeSlider}" AutomationProperties.Name="律动强度"/>
+                <TextBlock Text="仅在展开时显示。与唱片动效共用当前播放器的音频。" TextWrapping="Wrap" FontSize="11.5" Foreground="{DynamicResource Muted}" Margin="0,2,0,6"/>
+              </StackPanel></Border>
+              <TextBlock Text="贴边收纳" Margin="4,8,0,8" Style="{StaticResource SectionLabel}"/>
+              <Border Style="{StaticResource Card}" Margin="0,0,0,12"><StackPanel>
+                <Grid Margin="0,6">
+                  <TextBlock Text="贴边自动隐藏" Style="{StaticResource RowLabel}"/>
+                  <CheckBox x:Name="TuckDiscSwitch" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="贴边自动隐藏" Checked="EffectChanged" Unchecked="EffectChanged"/>
+                </Grid>
+                <TextBlock Text="展开或缩小时都可贴边。移开鼠标后收成半张唱片，悬停唤回，拖离边缘取消。" TextWrapping="Wrap" FontSize="11.5" Foreground="{DynamicResource Muted}" Margin="0,2,0,6"/>
+              </StackPanel></Border>
+
+              <TextBlock Text="播放来源" Margin="4,8,0,8" Style="{StaticResource SectionLabel}"/>
+              <Border Style="{StaticResource Card}" Margin="0,0,0,12"><StackPanel>
+                <Grid Margin="0,6">
+                  <TextBlock Text="锁定播放来源" Style="{StaticResource RowLabel}"/>
+                  <CheckBox x:Name="SourceLockSwitch" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="锁定播放来源" Checked="EffectChanged" Unchecked="EffectChanged"/>
+                </Grid>
+                <ComboBox x:Name="PlayerBox" Height="34" Margin="0,5,0,8" SelectionChanged="ChoiceChanged" AutomationProperties.Name="锁定播放来源">
+                  <ComboBoxItem Content="仅音乐应用 · 网易云与 QQ 音乐自动切换"/>
+                  <ComboBoxItem Content="只用网易云音乐"/>
+                  <ComboBoxItem Content="只用 QQ 音乐"/>
+                </ComboBox>
+                <TextBlock Text="关闭锁定时跟随系统中正在播放的应用。锁定后会忽略浏览器和其他播放器。" TextWrapping="Wrap" FontSize="11.5" Foreground="{DynamicResource Muted}" Margin="0,2,0,6"/>
+              </StackPanel></Border>
+              <TextBlock Text="唱片与控件" Margin="4,8,0,8" Style="{StaticResource SectionLabel}"/>
+              <Border Style="{StaticResource Card}" Margin="0,0,0,12"><StackPanel>
+                <Grid Margin="0,6">
+                  <TextBlock Text="分阶段展开" Style="{StaticResource RowLabel}"/>
+                  <CheckBox x:Name="StagedRevealSwitch" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="分阶段展开" Checked="EffectChanged" Unchecked="EffectChanged"/>
+                </Grid>
+                <Grid Margin="0,6">
+                  <TextBlock Text="悬停先显示歌名" Style="{StaticResource RowLabel}"/>
+                  <CheckBox x:Name="DiscHintSwitch" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="悬停先显示歌名" Checked="EffectChanged" Unchecked="EffectChanged"/>
+                </Grid>
+                <TextBlock Text="短暂停留显示歌名，继续悬停展开播放器。" TextWrapping="Wrap" FontSize="11.5" Foreground="{DynamicResource Muted}" Margin="0,2,0,6"/>
+                <Grid Margin="0,6">
+                  <TextBlock Text="闲置时隐藏播放按钮" Style="{StaticResource RowLabel}"/>
+                  <CheckBox x:Name="IdleFocusSwitch" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="闲置时隐藏播放按钮" Checked="EffectChanged" Unchecked="EffectChanged"/>
+                </Grid>
+                <TextBlock Text="鼠标离开 5 秒后让歌名占用按钮区域，移回即可恢复。自动收起仍按原定时间执行。" TextWrapping="Wrap" FontSize="11.5" Foreground="{DynamicResource Muted}" Margin="0,2,0,6"/>
+              </StackPanel></Border>
+              </StackPanel>
+              <StackPanel x:Name="Page9" Visibility="Collapsed">
+                <Border Style="{StaticResource Card}">
+                  <StackPanel Margin="8,24,8,20">
+                    <Image Source="/Assets/foxdrop.png" Width="108" Height="108" RenderOptions.BitmapScalingMode="HighQuality"/>
+                    <TextBlock Text="Foxdrop" HorizontalAlignment="Center" Foreground="{DynamicResource Ink}" FontSize="26" FontWeight="SemiBold" Margin="0,16,0,5"/>
+                    <TextBlock Text="桌面音乐组件与同步歌词" HorizontalAlignment="Center" Foreground="{DynamicResource Muted}" FontSize="13"/>
+                  </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}" Margin="0,12,0,0"><StackPanel>
+                  <Grid Margin="0,8"><TextBlock Text="软件版本" Style="{StaticResource RowLabel}"/><TextBlock x:Name="AboutVersion" HorizontalAlignment="Right" Style="{StaticResource RowValue}"/></Grid>
+                  <Border Height="1" Margin="0,6" Background="{DynamicResource TrackInk}"/>
+                  <Grid Margin="0,8"><TextBlock Text="作者" Style="{StaticResource RowLabel}"/><TextBlock Text="Yewfox" HorizontalAlignment="Right" Style="{StaticResource RowValue}"/></Grid>
+                </StackPanel></Border>
+                
+                <Border Style="{StaticResource Card}" Margin="0,12,0,0"><StackPanel>
+                  <TextBlock Text="配置迁移" Style="{StaticResource RowLabel}"/>
+                  <WrapPanel Margin="0,8"><Button Content="导出配置" Style="{StaticResource GhostButton}" Click="ExportConfig"/><Button Content="导入配置" Style="{StaticResource GhostButton}" Click="ImportConfig" Margin="8,0"/></WrapPanel>
+                  <TextBlock Text="保留本机启动方式和隐私选择，导入前自动备份原配置。" Foreground="{DynamicResource Muted}" TextWrapping="Wrap"/>
+                </StackPanel></Border>
+              </StackPanel>
+<StackPanel x:Name="Page10" Visibility="Collapsed"><TextBlock Text="主题预设" Style="{StaticResource SectionLabel}" Margin="4,8,0,8"/><Border Style="{StaticResource Card}" Margin="0,0,0,12"><StackPanel><WrapPanel><Button Style="{StaticResource GhostButton}" Margin="0,6,8,3" Content="黑白极简" Tag="mono" Click="ThemeAction"/><Button Style="{StaticResource GhostButton}" Margin="0,6,8,3" Content="透明玻璃" Tag="clear" Click="ThemeAction"/><Button Style="{StaticResource GhostButton}" Margin="0,6,8,3" Content="黑胶唱片" Tag="vinyl" Click="ThemeAction"/></WrapPanel><WrapPanel><Button Style="{StaticResource GhostButton}" Margin="0,6,8,3" Content="撤销主题" Tag="undo" Click="ThemeAction"/><Button Style="{StaticResource GhostButton}" Margin="0,6,8,3" Content="导出主题" Tag="save" Click="ThemeAction"/><Button Style="{StaticResource GhostButton}" Margin="0,6,8,3" Content="导入主题" Tag="open" Click="ThemeAction"/></WrapPanel><TextBlock Text="主题仅包含外观与动效，不含快捷键、账户、听歌记录或歌词偏移。" Margin="0,5" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" FontSize="12"/>
+<TextBlock x:Name="ThemeState" TextWrapping="Wrap" Margin="0,8" Foreground="{DynamicResource Ink}"/></StackPanel></Border>
+</StackPanel>
+<StackPanel x:Name="Page11" Visibility="Collapsed"><TextBlock Text="本机实时数据" Style="{StaticResource SectionLabel}" Margin="4,8,0,8"/>
+<Border Style="{StaticResource Card}"><StackPanel>
+<TextBlock Text="Foxdrop · 渲染状态" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource Ink}"/>
+<TextBlock x:Name="Metrics" Margin="0,16" TextWrapping="Wrap" Foreground="{DynamicResource Ink}" FontSize="14" LineHeight="29"/>
+<TextBlock Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Text="CPU 按整机核数折算。GPU 显示最忙的 3D 引擎，桌面合成器包含其他窗口，无法单独归因于 Foxdrop。帧率为此页打开时的 WPF 渲染回调频率。"/>
+</StackPanel></Border></StackPanel>
+<StackPanel x:Name="Page12" Visibility="Collapsed"><TextBlock Text="快照与场景" Style="{StaticResource SectionLabel}" Margin="4,8,0,8"/><Border Style="{StaticResource Card}" Margin="0,0,0,12"><StackPanel><Border CornerRadius="10" Margin="0,3,0,7" Background="{DynamicResource TrackInk}">
+ <TextBox x:Name="SlotName" MaxLength="36" Padding="10,7" BorderThickness="0" Foreground="{DynamicResource Ink}" CaretBrush="{DynamicResource Ink}" Background="Transparent"/></Border><WrapPanel><Button Style="{StaticResource GhostButton}" Tag="save" Content="保存快照" Click="ToolAction" Margin="0,2,5,4"/><Button Style="{StaticResource GhostButton}" Tag="load" Content="恢复" Click="ToolAction" Margin="0,2,5,4"/><Button Style="{StaticResource GhostButton}" Tag="delete" Content="移除" Click="ToolAction" Margin="0,2,5,4"/></WrapPanel><WrapPanel x:Name="SlotList"/><TextBlock  Text="点击下方场景保存当前主题。自动切换优先匹配全屏，其次是夜间（22–7 点）、播放和办公。" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" FontSize="12" Margin="0,3,0,8"/><WrapPanel><Button Style="{StaticResource GhostButton}" Tag="scene办公" Content="办公" Click="ToolAction" Margin="0,2,5,4"/><Button Style="{StaticResource GhostButton}" Tag="scene游戏" Content="游戏" Click="ToolAction" Margin="0,2,5,4"/><Button Style="{StaticResource GhostButton}" Tag="scene听歌" Content="听歌" Click="ToolAction" Margin="0,2,5,4"/><Button Style="{StaticResource GhostButton}" Tag="scene夜间" Content="夜间" Click="ToolAction" Margin="0,2,5,4"/></WrapPanel><TextBlock x:Name="SlotNote" Text="" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" FontSize="12" Margin="0,3,0,8"/></StackPanel></Border><TextBlock Text="播放器与更新" Style="{StaticResource SectionLabel}" Margin="4,8,0,8"/><Border Style="{StaticResource Card}" Margin="0,0,0,12"><StackPanel><WrapPanel><Button Style="{StaticResource GhostButton}" Tag="guide" Content="检测本机环境" Click="ToolAction" Margin="0,2,5,4"/></WrapPanel><TextBlock x:Name="GuideNote" Text="" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" FontSize="12" Margin="0,3,0,8"/></StackPanel></Border><TextBlock Text="轮廓与模糊" Style="{StaticResource SectionLabel}" Margin="4,8,0,8"/><Border Style="{StaticResource Card}" Margin="0,0,0,12"><StackPanel><Grid Margin="0,5"><TextBlock Text="环境反光" Style="{StaticResource RowLabel}"/><CheckBox x:Name="RoomLightOpt" Tag="RoomLight" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="环境反光" Checked="NewOption" Unchecked="NewOption"/></Grid><TextBlock  Text="根据背景亮度平滑调整边缘反光。" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" FontSize="12" Margin="0,3,0,8"/><Grid Margin="0,5"><TextBlock Text="连续曲率" Style="{StaticResource RowLabel}"/><CheckBox x:Name="ContinuousCornersOpt" Tag="ContinuousCorners" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="连续曲率" Checked="NewOption" Unchecked="NewOption"/></Grid><TextBlock  Text="用连续曲率塑造玻璃边角的圆角与高光。" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" FontSize="12" Margin="0,3,0,8"/><Grid Margin="0,5"><TextBlock Text="智能材质" Style="{StaticResource RowLabel}"/><CheckBox x:Name="AutoFrostOpt" Tag="AutoFrost" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="智能材质" Checked="NewOption" Unchecked="NewOption"/></Grid><TextBlock  Text="在纹理复杂的背景上增加模糊，纯色背景更通透。" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" FontSize="12" Margin="0,3,0,8"/></StackPanel></Border><TextBlock Text="唱片与交互" Style="{StaticResource SectionLabel}" Margin="4,8,0,8"/><Border Style="{StaticResource Card}" Margin="0,0,0,12"><StackPanel><Grid Margin="0,5"><TextBlock Text="手动拨动唱片" Style="{StaticResource RowLabel}"/><CheckBox x:Name="HandSpinOpt" Tag="HandSpin" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="手动拨动唱片" Checked="NewOption" Unchecked="NewOption"/></Grid><TextBlock  Text="按住唱片沿圆周拖动，松手后恢复。直线拖动仍可移动播放器。" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" FontSize="12" Margin="0,3,0,8"/><Grid Margin="0,5"><TextBlock Text="岛内通知" Style="{StaticResource RowLabel}"/><CheckBox x:Name="NowToastOpt" Tag="NowToast" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="岛内通知" Checked="NewOption" Unchecked="NewOption"/></Grid><TextBlock  Text="滚轮音量和快捷操作反馈在组件内短暂显示。" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" FontSize="12" Margin="0,3,0,8"/><Grid Margin="0,5"><TextBlock Text="四向展开" Style="{StaticResource RowLabel}"/><CheckBox x:Name="FourWaysOpt" Tag="FourWays" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="四向展开" Checked="NewOption" Unchecked="NewOption"/></Grid><TextBlock  Text="横向空间不足时，向上或向下展开控制面板。" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" FontSize="12" Margin="0,3,0,8"/><Grid Margin="0,5"><TextBlock Text="极简播放" Style="{StaticResource RowLabel}"/><CheckBox x:Name="MinimalOpt" Tag="Minimal" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="极简播放" Checked="NewOption" Unchecked="NewOption"/></Grid><TextBlock  Text="只保留唱片、歌名与进度。悬停时显示完整控件。" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" FontSize="12" Margin="0,3,0,8"/><Grid Margin="0,5"><TextBlock Text="唱片长按菜单" Style="{StaticResource RowLabel}"/><CheckBox x:Name="DiscMenuOpt" Tag="DiscMenu" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="唱片长按菜单" Checked="NewOption" Unchecked="NewOption"/></Grid><TextBlock  Text="按住唱片约半秒打开环形快捷菜单。" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" FontSize="12" Margin="0,3,0,8"/></StackPanel></Border><TextBlock Text="歌词" Style="{StaticResource SectionLabel}" Margin="4,8,0,8"/><Border Style="{StaticResource Card}" Margin="0,0,0,12"><StackPanel><Grid Margin="0,5"><TextBlock Text="单句时间轴" Style="{StaticResource RowLabel}"/><CheckBox x:Name="EditLinesOpt" Tag="EditLines" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="单句时间轴" Checked="NewOption" Unchecked="NewOption"/></Grid><TextBlock  Text="为当前歌曲逐句校准时间，保存在本机。" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" FontSize="12" Margin="0,3,0,8"/><Grid Margin="0,5"><TextBlock Text="任务栏动态避让" Style="{StaticResource RowLabel}"/><CheckBox x:Name="TaskAvoidOpt" Tag="TaskAvoid" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="任务栏动态避让" Checked="NewOption" Unchecked="NewOption"/></Grid><TextBlock  Text="图标和托盘变化后重新计算可用区域。关闭后仍遵守安全边界。" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" FontSize="12" Margin="0,3,0,8"/><Grid Margin="0,5"><TextBlock Text="连续光照染色" Style="{StaticResource RowLabel}"/><CheckBox x:Name="LightFlowOpt" Tag="LightFlow" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="连续光照染色" Checked="NewOption" Unchecked="NewOption"/></Grid><TextBlock  Text="让逐字渐进染色在相邻字之间平滑衔接。" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" FontSize="12" Margin="0,3,0,8"/><Grid Margin="0,5"><TextBlock Text="歌词焦点景深" Style="{StaticResource RowLabel}"/><CheckBox x:Name="FocusDepthOpt" Tag="FocusDepth" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="歌词焦点景深" Checked="NewOption" Unchecked="NewOption"/></Grid><TextBlock  Text="轻柔虚化非当前行，保持正在唱的文字清晰。" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" FontSize="12" Margin="0,3,0,8"/><Grid Margin="0,5"><TextBlock Text="歌词质量优选" Style="{StaticResource RowLabel}"/><CheckBox x:Name="RankLyricsOpt" Tag="RankLyrics" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="歌词质量优选" Checked="NewOption" Unchecked="NewOption"/></Grid><TextBlock  Text="比较候选歌词的时间覆盖、逐字完整度与时长。" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" FontSize="12" Margin="0,3,0,8"/></StackPanel></Border><TextBlock Text="性能与分屏" Style="{StaticResource SectionLabel}" Margin="4,8,0,8"/><Border Style="{StaticResource Card}" Margin="0,0,0,12"><StackPanel><Grid Margin="0,5"><TextBlock Text="暂停静帧" Style="{StaticResource RowLabel}"/><CheckBox x:Name="StillFrameOpt" Tag="StillFrame" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="暂停静帧" Checked="NewOption" Unchecked="NewOption"/></Grid><TextBlock  Text="暂停且无人交互时停止装饰动画，减少重复刷新。" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" FontSize="12" Margin="0,3,0,8"/><Grid Margin="0,5"><TextBlock Text="分屏记忆" Style="{StaticResource RowLabel}"/><CheckBox x:Name="ScreenProfilesOpt" Tag="ScreenProfiles" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="分屏记忆" Checked="NewOption" Unchecked="NewOption"/></Grid><TextBlock  Text="拖动跨屏时恢复该屏的位置、缩放和帧率。" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" FontSize="12" Margin="0,3,0,8"/></StackPanel></Border><TextBlock Text="偏好与工具" Style="{StaticResource SectionLabel}" Margin="4,8,0,8"/><Border Style="{StaticResource Card}" Margin="0,0,0,12"><StackPanel><Grid Margin="0,5"><TextBlock Text="自动切换场景" Style="{StaticResource RowLabel}"/><CheckBox x:Name="AutoScenesOpt" Tag="AutoScenes" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="自动切换场景" Checked="NewOption" Unchecked="NewOption"/></Grid><TextBlock  Text="根据全屏、播放和本地时间切换已保存的场景。" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" FontSize="12" Margin="0,3,0,8"/><Grid Margin="0,5"><TextBlock Text="设置搜索" Style="{StaticResource RowLabel}"/><CheckBox x:Name="SearchToolsOpt" Tag="SearchTools" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="设置搜索" Checked="NewOption" Unchecked="NewOption"/></Grid><TextBlock  Text="通过页面顶部的搜索框快速定位选项。" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" FontSize="12" Margin="0,3,0,8"/><Grid Margin="0,5"><TextBlock Text="本地配置快照" Style="{StaticResource RowLabel}"/><CheckBox x:Name="SnapshotsOpt" Tag="Snapshots" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="本地配置快照" Checked="NewOption" Unchecked="NewOption"/></Grid><TextBlock  Text="保留多套外观、歌词和交互配置。" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" FontSize="12" Margin="0,3,0,8"/><Grid Margin="0,5"></Grid><Grid Margin="0,5"><TextBlock Text="托盘快捷面板" Style="{StaticResource RowLabel}"/><CheckBox x:Name="TrayPanelOpt" Tag="TrayPanel" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="托盘快捷面板" Checked="NewOption" Unchecked="NewOption"/></Grid><TextBlock  Text="左击托盘图标打开快捷控制，右键菜单保留。" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" FontSize="12" Margin="0,3,0,8"/><Grid Margin="0,5"><TextBlock Text="首次启动引导" Style="{StaticResource RowLabel}"/><CheckBox x:Name="WelcomeOpt" Tag="Welcome" HorizontalAlignment="Right" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="首次启动引导" Checked="NewOption" Unchecked="NewOption"/></Grid><TextBlock  Text="首次运行检查播放器与歌词能力，不修改播放器。" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" FontSize="12" Margin="0,3,0,8"/></StackPanel></Border></StackPanel>
+<StackPanel x:Name="Page13" Visibility="Collapsed" Margin="0,0,12,0">
+</StackPanel>
+<StackPanel x:Name="Page14" Visibility="Collapsed" Margin="0,0,8,10"/>
+<StackPanel x:Name="Page15" Visibility="Collapsed">
+
+<Border Height="142" CornerRadius="20" Background="{DynamicResource Hero}" Margin="0,0,0,16" ClipToBounds="True">
+<Grid Margin="24,0">
+ <Grid Width="230" HorizontalAlignment="Right" IsHitTestVisible="False">
+  <Ellipse Width="210" Height="128" Stroke="{DynamicResource Accent}" Opacity=".11" StrokeThickness="1.2"/>
+  <Ellipse Width="172" Height="106" Stroke="{DynamicResource Accent}" Opacity=".19"/>
+  <Ellipse Width="120" Height="120" Fill="#161922" Stroke="#403F4C" StrokeThickness="1.5"/>
+  <Ellipse Width="111" Height="111" Stroke="#636571" Opacity=".55"/>
+  <Ellipse Width="100" Height="100" Stroke="#555763" Opacity=".42"/>
+  <Ellipse Width="91" Height="91" Stroke="#61616B" Opacity=".34"/>
+  <Ellipse Width="78" Height="78" Fill="{DynamicResource Accent}"/>
+  <Ellipse Width="78" Height="78" x:Name="OverviewCover"/>
+  <Ellipse Width="12" Height="12" Fill="#131624" Stroke="#BAFFFFFF" StrokeThickness="2"/>
+ </Grid>
+ <StackPanel VerticalAlignment="Center" Margin="0,0,225,0">
+  <TextBlock Text="FOXDROP    /    PLAYER" FontSize="12" Foreground="{DynamicResource Accent}" FontWeight="SemiBold"/>
+  <TextBlock Text="{Binding Text,ElementName=NowTitle}" FontSize="23" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Ink}" FontWeight="SemiBold" Margin="0,6,0,4"/>
+  <TextBlock Text="{Binding Text,ElementName=NowArtist}" TextTrimming="CharacterEllipsis" FontSize="14" Foreground="{DynamicResource Muted}"/>
+ </StackPanel>
+</Grid></Border>
+<UniformGrid Columns="4" Margin="-3,0,-3,12"><Button Margin="3,0" Height="44" Background="{DynamicResource Plate}" Tag="PointerGlowSwitch" Click="JumpHome" Style="{StaticResource GhostButton}"><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Text="&#xE706;" FontSize="15" VerticalAlignment="Center" Foreground="{DynamicResource Accent}"/><TextBlock Margin="9,0,0,0" Text="指针泛光" FontSize="13" Foreground="{DynamicResource Ink}"/></StackPanel></Button><Button Margin="3,0" Height="44" Background="{DynamicResource Plate}" Tag="SmartCloudSwitch" Click="JumpHome" Style="{StaticResource GhostButton}"><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Text="&#xE895;" FontSize="15" VerticalAlignment="Center" Foreground="{DynamicResource Accent}"/><TextBlock Margin="9,0,0,0" Text="网易云同步" FontSize="13" Foreground="{DynamicResource Ink}"/></StackPanel></Button><Button Margin="3,0" Height="44" Background="{DynamicResource Plate}" Tag="DesktopFamilyBox" Click="JumpHome" Style="{StaticResource GhostButton}"><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Text="&#xE8D2;" FontSize="15" VerticalAlignment="Center" Foreground="{DynamicResource Accent}"/><TextBlock Margin="9,0,0,0" Text="歌词字体" FontSize="13" Foreground="{DynamicResource Ink}"/></StackPanel></Button><Button Margin="3,0" Height="44" Background="{DynamicResource Plate}" Tag="ConfigInput" Click="JumpHome" Style="{StaticResource GhostButton}"><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Text="&#xE943;" FontSize="15" VerticalAlignment="Center" Foreground="{DynamicResource Accent}"/><TextBlock Margin="9,0,0,0" Text="配置码" FontSize="13" Foreground="{DynamicResource Ink}"/></StackPanel></Button></UniformGrid><Grid Height="32"><TextBlock Margin="5,0" VerticalAlignment="Center" Text="播放器样式" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource Ink}"/><Button HorizontalAlignment="Right" Click="QuickLink" Tag="0" Style="{StaticResource GhostButton}" Content="尺寸与外观  ›" Height="30"/></Grid>
+<Border Style="{StaticResource SegmentHost}" Margin="0,2,0,6"><UniformGrid Columns="3"><RadioButton GroupName="QuickLayout" Style="{StaticResource SegmentRadio}" Tag="GlassLayoutRadio" IsChecked="{Binding IsChecked,ElementName=GlassLayoutRadio,Mode=OneWay}" Checked="QuickLayout"><ContentControl Template="{StaticResource GlassGlyph}"/></RadioButton><RadioButton GroupName="QuickLayout" Style="{StaticResource SegmentRadio}" Tag="BareLayoutRadio" IsChecked="{Binding IsChecked,ElementName=BareLayoutRadio,Mode=OneWay}" Checked="QuickLayout"><ContentControl Template="{StaticResource BareGlyph}"/></RadioButton><RadioButton x:Name="QuickCapsule" GroupName="QuickLayout" Style="{StaticResource SegmentRadio}" Tag="PillLayoutRadio" IsChecked="{Binding IsChecked,ElementName=PillLayoutRadio,Mode=OneWay}" Checked="QuickLayout"><ContentControl Template="{StaticResource PillGlyph}"/></RadioButton></UniformGrid></Border><Grid Margin="0,8,0,0"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="16"/><ColumnDefinition/></Grid.ColumnDefinitions>
+<StackPanel><Grid Height="32"><TextBlock Margin="5,0" VerticalAlignment="Center" Text="窗口与启动" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource Ink}"/><Button HorizontalAlignment="Right" Click="QuickLink" Tag="7" Style="{StaticResource GhostButton}" Content="交互与快捷键  ›" Height="30"/></Grid>
+<Border Style="{StaticResource Card}" Padding="18,4" Margin="0,2,0,6"><StackPanel>
+<Grid Height="38"><TextBlock Text="始终置顶" VerticalAlignment="Center" Foreground="{DynamicResource Ink}" FontSize="14"/><CheckBox x:Name="QuickTop" HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="始终置顶" Click="QuickToggle"/></Grid>
+<Border Height="1" Background="{DynamicResource LineInk}"/><Grid Height="38"><TextBlock Text="锁定位置" VerticalAlignment="Center" Foreground="{DynamicResource Ink}" FontSize="14"/><CheckBox x:Name="QuickLock" HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="锁定位置" Click="QuickToggle"/></Grid>
+<Border Height="1" Background="{DynamicResource LineInk}"/><Grid Height="38"><TextBlock Text="开机自启" VerticalAlignment="Center" Foreground="{DynamicResource Ink}" FontSize="14"/><CheckBox x:Name="QuickStart" HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="开机自启" Click="QuickToggle"/></Grid>
+<Border Height="1" Background="{DynamicResource LineInk}"/><Grid Height="38"><TextBlock Text="没有歌曲时隐藏" VerticalAlignment="Center" Foreground="{DynamicResource Ink}" FontSize="14"/><CheckBox x:Name="QuickHideUntitledSwitch" HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="没有歌曲时隐藏" IsChecked="{Binding IsChecked, ElementName=HideUntitledSwitch, Mode=TwoWay}"/></Grid>
+</StackPanel></Border></StackPanel><StackPanel Grid.Column="2"><Grid Height="32"><TextBlock Margin="5,0" VerticalAlignment="Center" Text="歌词显示" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource Ink}"/><Button HorizontalAlignment="Right" Click="QuickLink" Tag="2" Style="{StaticResource GhostButton}" Content="歌词设置  ›" Height="30"/></Grid>
+<Border Style="{StaticResource Card}" Padding="18,4" Margin="0,2,0,6"><StackPanel>
+<Grid Height="38"><TextBlock Text="桌面歌词" VerticalAlignment="Center" Foreground="{DynamicResource Ink}" FontSize="14"/><CheckBox x:Name="QuickDesktopLyricsSwitch" HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="桌面歌词" IsChecked="{Binding IsChecked, ElementName=DesktopLyricsSwitch, Mode=TwoWay}"/></Grid>
+<Border Height="1" Background="{DynamicResource LineInk}"/><Grid Height="38"><TextBlock Text="任务栏歌词" VerticalAlignment="Center" Foreground="{DynamicResource Ink}" FontSize="14"/><CheckBox x:Name="QuickDockLyricsEnabledSwitch" HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource SheetSwitch}" AutomationProperties.Name="任务栏歌词" IsChecked="{Binding IsChecked, ElementName=DockLyricsEnabledSwitch, Mode=TwoWay}"/></Grid>
+</StackPanel></Border><Button Margin="0,6,0,0" HorizontalContentAlignment="Left" Background="{DynamicResource Plate}" Height="48" Style="{StaticResource GhostButton}" Content="调整歌词动效      ›" Click="QuickLink" Tag="3"/></StackPanel></Grid></StackPanel><StackPanel x:Name="Page16" Visibility="Collapsed"></StackPanel>
+<StackPanel x:Name="Page17" Visibility="Collapsed">
+<TextBlock Text="分享播放器配置" Style="{StaticResource SectionLabel}"/>
+<Border Style="{StaticResource Card}"><StackPanel>
+<TextBlock Text="分享外观、布局、歌词、快捷键、性能。账号、路径、个人记录、屏幕位置、联网授权、开机启动留在本机。" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" LineHeight="21"/>
+<WrapPanel Margin="0,12,0,0"><Button x:Name="CopyCodeButton" Content="复制我的配置码" Style="{StaticResource BluePillButton}" Padding="14,0" Height="36" Click="CopyConfig"/>
+</WrapPanel>
+<TextBox x:Name="ExportedCode" Visibility="Collapsed" AutomationProperties.Name="我的配置码" IsReadOnly="True" Foreground="{DynamicResource Ink}" Background="{DynamicResource TrackInk}" TextWrapping="Wrap" MaxHeight="90" VerticalScrollBarVisibility="Auto" Padding="8" BorderThickness="0" FontFamily="Consolas" Margin="0,10,0,0"/>
+<TextBlock x:Name="CopyHint" Foreground="{DynamicResource Accent}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+<TextBlock Text="预览在浏览器本地生成。提交后由 Yewfox 审核，通过后才会公开。" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Margin="0,12,0,0" FontSize="12"/>
+</StackPanel></Border>
+<TextBlock Text="使用别人的配置" Style="{StaticResource SectionLabel}" Margin="4,16,0,9"/>
+<Border Style="{StaticResource Card}"><StackPanel>
+<TextBox x:Name="ConfigInput" AutomationProperties.Name="粘贴 FD1 至 FD4 配置码" Foreground="{DynamicResource Ink}" CaretBrush="{DynamicResource Ink}" Background="{DynamicResource TrackInk}" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Height="114" Padding="10" BorderThickness="0" MaxLength="2048" FontFamily="Consolas" TextChanged="ReadConfig"/>
+<TextBlock x:Name="ConfigSummary" Text="在上方粘贴 FD1 至 FD4 配置码。" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Margin="0,10"/>
+<WrapPanel><Button Content="应用配置" x:Name="ApplyCode" IsEnabled="False" Style="{StaticResource BluePillButton}" Height="36" Click="ApplyConfig"/><Button Content="撤销上次导入" x:Name="UndoCode" IsEnabled="False" Style="{StaticResource GhostButton}" Margin="8,0" Click="UndoConfig"/></WrapPanel>
+</StackPanel></Border><TextBlock x:Name="ConfigStatus" TextWrapping="Wrap" Foreground="{DynamicResource Accent}" Margin="4,12"/>
+</StackPanel>
+            </Grid>
+          </ScrollViewer></DockPanel>
+          <Grid x:Name="SearchLayer" Grid.Row="1" Margin="0,0,8,0" Visibility="{Binding Visibility,ElementName=Matches}">
+           <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
+           <DockPanel Margin="4,0,0,14">
+            <Button DockPanel.Dock="Right" Content="返回   Esc" Style="{StaticResource GhostButton}" Click="ClearResults"/>
+            <TextBlock x:Name="FoundCount" Foreground="{DynamicResource Muted}" FontSize="14" VerticalAlignment="Center"/>
+           </DockPanel>
+           <ScrollViewer Grid.Row="1" x:Name="Matches" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <ScrollViewer.Resources><Style TargetType="ScrollBar" BasedOn="{StaticResource SlimScrollBar}"/></ScrollViewer.Resources>
+            <StackPanel x:Name="Found" Margin="0,0,6,0"/>
+           </ScrollViewer>
+          </Grid>
+          <Grid Grid.Row="2" Margin="0,0,10,4">
+            <Border VerticalAlignment="Top" Height="1" Background="{DynamicResource LineInk}"/>
+            <TextBlock x:Name="AutoNote" VerticalAlignment="Center" Margin="5,0" Foreground="{DynamicResource Muted}" Text="更改自动保存" FontSize="12"/><Button x:Name="ResetButton" VerticalAlignment="Center" Height="36" Content="恢复全部默认" Style="{StaticResource GhostButton}" HorizontalAlignment="Left" Click="ResetButton_Click"/>
+            <Button x:Name="DoneButton" VerticalAlignment="Center" Height="34" Content="完成" Style="{StaticResource BluePillButton}" HorizontalAlignment="Right" Click="DoneButton_Click"/>
+          </Grid>
+        </Grid>
+      </Grid>
+    </Border>
+  </Grid>
+</Window>

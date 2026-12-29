@@ -1,0 +1,44 @@
+<Window xmlns:controls="clr-namespace:Lume.Controls" x:Class="Lume.DockLyricsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Foxdrop 任务栏歌词"
+        Width="680" Height="48"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        ShowActivated="False"
+        Topmost="True"
+        Focusable="False"
+        IsHitTestVisible="False"
+        WindowStartupLocation="Manual"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Ideal"
+        TextOptions.TextRenderingMode="Grayscale">
+  <!-- Transparent text layer hosted inside the real taskbar rectangle. No panel, capsule,
+       shadow bitmap, backdrop sampler, or floating-gap is drawn by Lume here. -->
+  <Grid IsHitTestVisible="False">
+  <Grid x:Name="PresenceLayer" IsHitTestVisible="False">
+  <Canvas x:Name="DockRoot" Width="680" Height="48" Background="{x:Null}" ClipToBounds="True" IsHitTestVisible="False">
+    <TextBlock x:Name="DockOutgoingText"
+               Canvas.Left="8" Canvas.Top="3" Width="664" Height="23"
+               FontFamily="{StaticResource Font.Display}" FontSize="15.5" FontWeight="SemiBold"
+               Opacity="0" Foreground="#FFFFFF" TextAlignment="Center" TextWrapping="NoWrap"
+               TextTrimming="CharacterEllipsis" IsHitTestVisible="False" />
+    <TextBlock x:Name="DockCurrentText"
+               Canvas.Left="8" Canvas.Top="3" Width="664" Height="23"
+               FontFamily="{StaticResource Font.Display}" FontSize="15.5" FontWeight="SemiBold"
+               Foreground="#FFFFFF" TextAlignment="Center" TextWrapping="NoWrap"
+               TextTrimming="CharacterEllipsis" IsHitTestVisible="False" />
+    <TextBlock x:Name="DockNextText"
+               Canvas.Left="8" Canvas.Top="26" Width="664" Height="19"
+               FontFamily="{StaticResource Font.Display}" FontSize="12.7" FontWeight="SemiBold"
+               Foreground="#D6DDE6" Opacity="0.82" TextAlignment="Center" TextWrapping="NoWrap"
+               TextTrimming="CharacterEllipsis" IsHitTestVisible="False" />
+  </Canvas>
+  <controls:BeatVisual x:Name="NoLyricBars" Width="84" Height="30" Visibility="Collapsed"/>
+  </Grid>
+  </Grid>
+</Window>

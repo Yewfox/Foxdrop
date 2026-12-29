@@ -1,0 +1,23 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- Typography: Windows 11's optical variable family, with an explicit CJK companion. -->
+  <FontFamily x:Key="Font.Display">Segoe UI Variable Display, Segoe UI, Microsoft YaHei UI, Microsoft YaHei</FontFamily>
+  <FontFamily x:Key="Font.Text">Segoe UI Variable Text, Segoe UI, Microsoft YaHei UI, Microsoft YaHei</FontFamily>
+  <FontFamily x:Key="Font.Cjk">Microsoft YaHei UI, Microsoft YaHei, Segoe UI</FontFamily>
+  <FontFamily x:Key="Font.Numeric">Segoe UI Variable Display, Segoe UI</FontFamily>
+
+  <!-- Core ink + light palette. Accent colours are replaced by the current cover at runtime. -->
+  <Color x:Key="Color.Ink">#0A141D</Color>
+  <Color x:Key="Color.Aqua">#7FE8FF</Color>
+  <Color x:Key="Color.Peach">#FFC08F</Color>
+  <Color x:Key="Color.Text">#F6FBFF</Color>
+  <Color x:Key="Color.TextSoft">#C7D9E8</Color>
+  <Color x:Key="Color.TextQuiet">#92A8BA</Color>
+
+  <SolidColorBrush x:Key="Brush.Text" Color="{StaticResource Color.Text}" />
+  <SolidColorBrush x:Key="Brush.TextSoft" Color="{StaticResource Color.TextSoft}" />
+  <SolidColorBrush x:Key="Brush.TextQuiet" Color="{StaticResource Color.TextQuiet}" />
+  <SolidColorBrush x:Key="Brush.Aqua" Color="{StaticResource Color.Aqua}" />
+  <SolidColorBrush x:Key="Brush.Peach" Color="{StaticResource Color.Peach}" />
+  <SolidColorBrush x:Key="Brush.Hairline" Color="#24FFFFFF" />
+</ResourceDictionary>
