@@ -63,6 +63,7 @@ public partial class MainWindow
         _accent = targetAccent;
         _accentPrimaryTarget = targetAccent.Accent;
         _accentSecondaryTarget = targetAccent.Secondary;
+        RefreshTone();
         _settingsWindow?.ApplyAlbumTheme(true);
         _lastAppliedLuma = _backdropLuma;
         _lastAppliedDetail = _backdropDetail;

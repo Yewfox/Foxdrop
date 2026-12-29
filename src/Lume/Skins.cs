@@ -78,6 +78,7 @@ internal sealed record Skin(int Format,int Layout,int Appearance,double Blur,dou
         ["DesktopAlpha"]=(30,100),
         ["DockLyricsOpacity"]=(0.5,1),
         ["TintColor"]=(0,16777215),
+        ["FollowDiscTint"]=null,
         ["TintAmount"]=(0,30),
         ["TitleScale"]=(85,115),
         ["RingWidth"]=(1,4),

@@ -1081,5 +1081,15 @@
   "已设置场景  ": "Saved scenes  ",
   "当前版本  ": "Current version  ",
   "NetEase": "NetEase",
-  "此版本没有附带更新说明。": "No release notes were supplied."
+  "此版本没有附带更新说明。": "No release notes were supplied.",
+  "选择颜色": "Choose color",
+  "确定": "OK",
+  "自定义颜色": "Custom color",
+  "跟随唱片色调": "Follow album tint",
+  "暂无可回退版本": "No previous build",
+  "回退至 ": "Restore ",
+  "回退正式版": "Restore previous version",
+  "即将校验并打开上一次升级前的安装包。请先保存配置。": "Save your settings before verifying and opening the previous installer.",
+  "上一个安装包不可用或校验失败。": "Previous installer unavailable or invalid.",
+  "仅可回退到上次升级前的本机版本。": "Only the local version used before the last upgrade can be restored."
 }

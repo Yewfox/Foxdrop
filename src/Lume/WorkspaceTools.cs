@@ -10,7 +10,7 @@ namespace Lume;
 public partial class SettingsWindow
 {
     bool syncingTools;
-    static readonly string[] Switches="RoomLight ContinuousCorners AutoFrost HandSpin NowToast FourWays Minimal DiscMenu EditLines TaskAvoid LightFlow FocusDepth RankLyrics StillFrame ScreenProfiles AutoScenes SearchTools Snapshots TrayPanel Welcome".Split();
+    static readonly string[] Switches="FollowDiscTint RoomLight ContinuousCorners AutoFrost HandSpin NowToast FourWays Minimal DiscMenu EditLines TaskAvoid LightFlow FocusDepth RankLyrics StillFrame ScreenProfiles AutoScenes SearchTools Snapshots TrayPanel Welcome".Split();
     private void SyncTools(){
         if(FindHost==null||syncingTools)return;
         syncingTools=true;
@@ -20,7 +20,7 @@ public partial class SettingsWindow
             FindHost.Visibility=_settings.SearchTools?Visibility.Visible:Visibility.Collapsed;
             if(!_settings.SearchTools)FindText.Clear();
             CueHost.Visibility=_settings.EditLines?Visibility.Visible:Visibility.Collapsed;
-            if(!TintHex.IsKeyboardFocused)TintHex.Text=$"#{_settings.TintColor:X6}";
+            UpdateToneField();ShowPreviousBuild();
             foreach(var bar in new[]{TitleScaleBar,TintAmountBar,RingWidthBar,MotionSpeedBar}){
                 string key=(string)bar.Tag;
                 bar.Value=Convert.ToDouble(typeof(WidgetSettings).GetProperty(key)!.GetValue(_settings));
@@ -31,6 +31,8 @@ public partial class SettingsWindow
     void NewOption(object sender,RoutedEventArgs args){
         if(_loading||syncingTools||sender is not CheckBox {Tag:string name} box)return;
         typeof(WidgetSettings).GetProperty(name)!.SetValue(_settings,box.IsChecked==true);
+        if(name=="FollowDiscTint")UpdateToneField();
+        if(name=="PreviousRelease")ShowPreviousBuild();
         Notify();
         if(Owner is MainWindow player){
             if(name=="EditLines"){player.ApplyEdits();if(_settings.EditLines)Nav2.IsChecked=true;}
@@ -179,16 +181,22 @@ public partial class SettingsWindow
         $"{Ui.T("\n联网歌词")}{(_settings.LyricsOnline?Ui.T("已开启"):Ui.T("已关闭"))}{Ui.T("。在播放器中打开 SMTC，播放一首歌后可在「歌词与同步」查看时间精度。")}";
     }
     internal void ReloadScene(){LoadFromSettings();SyncTools();RefreshStudio();}
-    void ToolAction(object sender,RoutedEventArgs args){
+    async void ToolAction(object sender,RoutedEventArgs args){
         if(sender is not Button {Tag:string tag} button)return;
         try{
             switch(tag){
                 case "guide":ShowGuide();return;
+                case "rollback":await RevertOnce();return;
+                case "pickTint":
+                    if(ChooseTone(_settings.FollowDiscTint?(Owner as MainWindow)?.DiscTone??_settings.TintColor:_settings.TintColor) is int chosen){
+                        _settings.TintColor=chosen;FollowDiscTintOpt.IsChecked=false;UpdateToneField();Notify();
+                    }
+                    return;
                 case "clearTint":_settings.TintAmount=0;Notify();return;
                 case "tint":
                     string val=TintHex.Text.Trim().TrimStart('#');
                     if(val.Length!=6||!int.TryParse(val,System.Globalization.NumberStyles.HexNumber,null,out int tint)){TintHex.Text=$"#{_settings.TintColor:X6}";return;}
-                    _settings.TintColor=tint;if(_settings.TintAmount==0)_settings.TintAmount=10;Notify();return;
+                    if(!_settings.FollowDiscTint){_settings.TintColor=tint;UpdateToneField();Notify();}return;
                 case "cue":case "focus":LoadCues();return;
                 case "early":CueBar.Value-=50;return;
                 case "late":CueBar.Value+=50;return;

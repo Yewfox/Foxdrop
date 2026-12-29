@@ -258,9 +258,53 @@ public partial class MainWindow{
     }
     bool taskCapsule;
     double capsuleScale=1;
+    double? transitionZoom;
+    System.Threading.CancellationTokenSource? dockMotion;
+    void StopDockMotion(){
+        if(dockMotion!=null){Root.Tag=null;dockMotion.Cancel();dockMotion=null;}
+    }
+    void GlideCapsule(bool dock,double x,double y,double scale){
+        StopDockMotion();
+        double from=WidgetZoom.ScaleX, ox=Left, oy=Top;
+        bool animate=IsVisible&&_motionEnabled&&!_settings.PowerLimited&&double.IsFinite(ox+oy);
+        taskCapsule=dock;
+        transitionZoom=from;
+        MorphLayout(animate);
+        void Present(double t){
+            double p=t*t*t*(10+t*(-15+6*t));
+            double swell=Math.Sin(Math.PI*t)*Math.Sin(Math.PI*t)*Math.Sin(2*Math.PI*t);
+            double z=Lerp(from,scale,p)+.05*(from-scale)*swell;
+            transitionZoom=t<1?z:null;
+            WidgetZoom.ScaleX=WidgetZoom.ScaleY=z;
+            Width=Root.Width*z;Height=Root.Height*z;
+            double correction=Lerp(from,scale,p)-z;
+            Left=Lerp(ox,x,p)+Root.Width*.5*correction;
+            Top=Lerp(oy,y,p)+Root.Height*.5*correction;
+            UpdateAcrylicHost();
+            if(t>=1){
+                dockMotion=null;_backgroundInk.Invalidate();
+                if(!dock){SaveScreen();ScheduleSave();}
+            }
+        }
+        if(!animate){Present(1);return;}
+        var token=dockMotion=new System.Threading.CancellationTokenSource();
+        int duration=(dock?490:440)*100/_settings.MotionSpeed;
+        Root.Tag=token;
+        _=FrameClock.RunAsync(Root,token,duration,Math.Min(120,_settings.MotionRate),ms=>{
+            if(dockMotion==token)Present(Math.Clamp(ms/(double)duration,0,1));
+        });
+    }
     void RestoreCapsule(){
-        if(!taskCapsule)return;
-        taskCapsule=false;ApplyWidgetLayout(true);UpdateAcrylicHost();
+        if(!taskCapsule&&transitionZoom==null)return;
+        double z=_settings.WidgetScale/100d;
+        var work=Screen.FromHandle(_hwnd).WorkingArea;
+        var dpi=VisualTreeHelper.GetDpi(this);
+        double x=Left+Root.Width*(Zoom-z)/2, y=Top+Root.Height*(Zoom-z)/2;
+        var left=work.Left/dpi.DpiScaleX-GlassPadding*z;
+        var top=work.Top/dpi.DpiScaleY-GlassPadding*z;
+        x=Math.Clamp(x,left,Math.Max(left,work.Right/dpi.DpiScaleX-(Root.Width-GlassPadding)*z));
+        y=Math.Clamp(y,top,Math.Max(top,work.Bottom/dpi.DpiScaleY-(Root.Height-GlassPadding)*z));
+        GlideCapsule(false,x,y,z);
     }
     void FinishMagnet(){
         guide?.Hide();homeAt=null;
@@ -283,13 +327,9 @@ public partial class MainWindow{
             }
         }
         capsuleScale=fits?z:Math.Min(1,_settings.WidgetScale/100d);
-        taskCapsule=true;ApplyWidgetLayout(true);
-        double y=fits?(bar.Top+bar.Bottom)/2d/dpi.DpiScaleY-78*Zoom:bottom-115*Zoom;
-        if(fits){
-            var old=Left;Left=targetX;
-            if(_motionEnabled&&!_settings.PowerLimited)BeginAnimation(LeftProperty,new DoubleAnimation(old,targetX,TimeSpan.FromMilliseconds(350)){EasingFunction=new CubicEase{EasingMode=EasingMode.EaseOut},FillBehavior=FillBehavior.Stop});
-        }
-        MoveOver(y);
+        double y=fits?(bar.Top+bar.Bottom)/2d/dpi.DpiScaleY-78*capsuleScale:bottom-115*capsuleScale;
+        if(!fits)targetX=Left+Root.Width*(Zoom-capsuleScale)/2;
+        GlideCapsule(true,targetX,y,capsuleScale);
     }
     // Independently composite the pointer mask outside each lyric reveal layer.
     sealed class DodgeLayer {

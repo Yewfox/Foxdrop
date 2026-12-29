@@ -77,8 +77,7 @@ public partial class MainWindow
         }
     }
     void ConfigureWorkspace(){
-        int c=_settings.TintColor;
-        ColorWash.Background=new SolidColorBrush(Color.FromArgb((byte)(_settings.TintAmount*2.55),(byte)(c>>16),(byte)(c>>8),(byte)c));
+        RefreshTone();
         LightRoom();ArmQuiet();UpdateRing();
         if(!_settings.ScreenProfiles)lastScreen=null;
         if(!_settings.AutoScenes)scene=null;

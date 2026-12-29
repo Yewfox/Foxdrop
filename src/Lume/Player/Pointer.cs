@@ -87,7 +87,7 @@ public partial class MainWindow
         {
             if (Math.Sqrt(dx * dx + dy * dy) < 3.0) return;
             if (_settings.Locked) { EndPointerSession(); return; }
-            _dragging = true;
+            _dragging = true;StopDockMotion();
             SetCovered(false);
             _backgroundInk.Invalidate();_lastInkProbe=_lastTravelProbe=0;
             _stretch.BeginAnimation(ScaleTransform.ScaleXProperty,null);
@@ -199,10 +199,10 @@ public partial class MainWindow
             _backgroundInk.Invalidate();
             Left = _liveLeftDip;
             Top = _liveTopDip;
-            SaveScreen();FinishMagnet();ProbeTravel(true);
+            FinishMagnet();if(!taskCapsule&&dockMotion==null)SaveScreen();ProbeTravel(true);
             if(!_settings.StudioSnap&&!_settings.StudioMorph&&StartGlide()) { _hasPointerGlass=false;_pointerInside=false;ConcealSettingsAffordance();return; }
             _settings.DisplayHz=LumeMonitorRate(_hwnd);
-            OrientForMonitor();
+            if(dockMotion==null)OrientForMonitor();
             ArmTuck();
             UpdateAcrylicHost();
             ScheduleSave();

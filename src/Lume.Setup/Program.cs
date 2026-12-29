@@ -132,7 +132,13 @@ internal static class Program
         foreach(string name in files){
             var dest=Path.Combine(target,name);
             File.Copy(Path.Combine(source,name),dest+".restore",true);
-            File.Move(dest+".restore",dest,true);
+            // Windows can briefly hold a fresh executable while inspecting it.
+            for(int attempt=0;;attempt++){
+                try{File.Move(dest+".restore",dest,true);break;}
+                catch(Exception e) when(attempt<6 && (e is IOException or UnauthorizedAccessException)){
+                    System.Threading.Thread.Sleep(40<<attempt);
+                }
+            }
         }
     }
     internal static void StopFoxdrop()
@@ -196,6 +202,9 @@ internal static class Program
                     throw new IOException(Ui.T("新版未能正常启动。"));
                 }
                 Healthy:;
+#if UNIFIED_SETUP
+                Lume.PreviousBuild.Record(InstallDir,Version,previous,backup);
+#endif
             }
             catch(Exception error) when(backup!=null)
             {
@@ -311,6 +320,9 @@ internal static class Program
             run?.DeleteValue("Foxdrop.Open", false);
         }
         catch { }
+        #if UNIFIED_SETUP
+        Lume.PreviousBuild.Record(InstallDir,Version,null,null);
+#endif
         foreach (string shortcut in new[] { DesktopShortcut(), StartMenuShortcut() })
             try { if (File.Exists(shortcut)) File.Delete(shortcut); } catch { }
         foreach (string name in PayloadNames)

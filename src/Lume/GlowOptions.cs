@@ -163,8 +163,6 @@ public partial class SettingsWindow
     void PickGlowTint(object sender,RoutedEventArgs e)
     {
         int rgb=sender==DiscGlowPicker?_settings.DiscGlowColor:_settings.KeyGlowColor;
-        using var picker=new System.Windows.Forms.ColorDialog{FullOpen=true,Color=System.Drawing.Color.FromArgb(unchecked((int)0xff000000)|rgb)};
-        if(picker.ShowDialog(new PickerOwner(new WindowInteropHelper(this).Handle))==System.Windows.Forms.DialogResult.OK)
-            SetGlowTint(sender,picker.Color.ToArgb()&0xffffff);
+        if(ChooseTone(rgb<0?(Owner as MainWindow)?.DiscTone??0x79BDDB:rgb) is int chosen)SetGlowTint(sender,chosen);
     }
 }

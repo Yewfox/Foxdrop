@@ -37,7 +37,7 @@ public partial class MainWindow : Window
     private double GlassRadius => Math.Min(GlassHeight / 2, Blend(_settings.CornerRadius, 30, 34));
     private WidgetLayout _appliedLayout;
     private int _appliedWidth;
-    private double Zoom=>taskCapsule?capsuleScale:_settings.WidgetScale/100d;
+    private double Zoom=>transitionZoom??(taskCapsule?capsuleScale:_settings.WidgetScale/100d);
     private DpiScale PlayerDpi()
     {
         var dpi=VisualTreeHelper.GetDpi(this);
@@ -526,7 +526,7 @@ public partial class MainWindow : Window
     {
         if (!_initialized) return;
         _settings.DiscOnRight = _opensLeft;
-        if(!taskCapsule){_settings.Left = Left;_settings.Top = homeAt?.Y??Top;}
+        if(!taskCapsule&&dockMotion==null){_settings.Left = Left;_settings.Top = homeAt?.Y??Top;}
         _settings.Topmost = Topmost;
         var persistent=_settings;
         if(_settings.AutoScenes && manual!=null){

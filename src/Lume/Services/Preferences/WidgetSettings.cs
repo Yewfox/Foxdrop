@@ -63,6 +63,7 @@ public sealed partial class WidgetSettings
     public bool Welcome {get;set;}=true;
     public bool GuideSeen {get;set;}
     public int TintColor {get;set;}=0x79bddb;
+    public bool FollowDiscTint {get;set;}
     public int TintAmount {get;set;}
     public int TitleScale {get;set;}=100;
     public int MotionSpeed {get;set;}=100;

@@ -120,11 +120,7 @@ public partial class SettingsWindow
     private void PickColor(object sender,RoutedEventArgs e)
     {
         bool start=sender==StartColor;
-        using var picker=new System.Windows.Forms.ColorDialog {FullOpen=true,
-            Color=System.Drawing.Color.FromArgb(unchecked((int)0xff000000)|(start?_settings.SweepStart:_settings.SweepEnd))};
-        var owner=new PickerOwner(new System.Windows.Interop.WindowInteropHelper(this).Handle);
-        if(picker.ShowDialog(owner)!=System.Windows.Forms.DialogResult.OK) return;
-        int rgb=picker.Color.ToArgb()&0xffffff;
+        if(ChooseTone(start?_settings.SweepStart:_settings.SweepEnd) is not int rgb)return;
         if(start) _settings.SweepStart=rgb; else _settings.SweepEnd=rgb;
         UpdateColors();
         Notify();
