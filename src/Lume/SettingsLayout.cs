@@ -100,9 +100,9 @@ public partial class SettingsWindow
             Page3.Children.Add(new TextBlock{Text=title,Style=(Style)FindResource("SectionLabel")});
             Page3.Children.Add(new Border{Style=(Style)FindResource("Card"),Child=panel});
         }
-        Split(WordSweepSwitch,"逐字染色与光晕");
+        Split(WordSweepSwitch,Ui.T("逐字染色与光晕"));
         motion=(StackPanel)((Border)Page3.Children[^1]).Child;
-        Split(TimingConfidenceSwitch,"节奏提示与景深");
+        Split(TimingConfidenceSwitch,Ui.T("节奏提示与景深"));
 
         foreach(var page in new[]{Page0,Page1,Page2,Page3,Page4,Page5,Page6,Page7,Page8,Page10,Page12})
         {
@@ -126,7 +126,7 @@ public partial class SettingsWindow
                 page.Children.Insert(at,detail);
             }
         }
-        var editor=new Button{Content="可视化布局   ›",Style=(Style)FindResource("GhostButton"),Margin=new Thickness(0,0,0,10)};
+        var editor=new Button{Content=Ui.T("可视化布局   ›"),Style=(Style)FindResource("GhostButton"),Margin=new Thickness(0,0,0,10)};
         editor.Click+=(_,_)=>{
             Nav14.IsChecked=true;
             var target=HubSwitches["Designer"];

@@ -15,10 +15,10 @@ public partial class SettingsWindow
 {
     private readonly LyricFlow _sampleFlow=new();
     private static readonly LyricsDocument SampleSong=new(new[]{
-        new LyricLine(TimeSpan.Zero,"微风吹过安静的夜晚",new LyricWord[]{
+        new LyricLine(TimeSpan.Zero,Ui.T("微风吹过安静的夜晚"),new LyricWord[]{
             new(0,360,0,1),new(360,620,1,1),new(980,260,2,1),new(1240,270,3,1),
             new(1510,180,4,1),new(1690,170,5,1),new(1860,155,6,1),new(2015,410,7,1),new(2425,1180,8,1)})},
-        true,false,"预览","");
+        true,false,Ui.T("预览"),"");
 
     private void StopSample()
     {
@@ -59,11 +59,11 @@ public partial class SettingsWindow
         RhythmRow.Visibility=style is LyricMotion.Dock or LyricMotion.Smart?Visibility.Collapsed:Visibility.Visible;
         MotionHint.Text=style switch
         {
-            LyricMotion.Wave=>"相邻文字依次浮起，波峰沿着整句滑动。",
-            LyricMotion.Light=>"保持字形和位置不变，光线跟随演唱移动。",
-            LyricMotion.Smart=>"慢歌轻轻浮起，快歌逐渐收小，密集段落以染色为主。",
-            LyricMotion.Dock=>"保留原来的放大和左右让位，独立记住放大幅度。",
-            _=>"当前字轻轻浮起。开启自适应后，快歌和估算歌词会减弱放大。"
+            LyricMotion.Wave=>Ui.T("相邻文字依次浮起，波峰沿着整句滑动。"),
+            LyricMotion.Light=>Ui.T("保持字形和位置不变，光线跟随演唱移动。"),
+            LyricMotion.Smart=>Ui.T("慢歌轻轻浮起，快歌逐渐收小，密集段落以染色为主。"),
+            LyricMotion.Dock=>Ui.T("保留原来的放大和左右让位，独立记住放大幅度。"),
+            _=>Ui.T("当前字轻轻浮起。开启自适应后，快歌和估算歌词会减弱放大。")
         };
     }
 
@@ -86,13 +86,13 @@ public partial class SettingsWindow
     internal void ShowTiming(LyricsDocument? doc,bool loading)
     {
         int timed=doc?.Lines.Count(line=>line.Words is { Length:>0 })??0;
-        TimingSource.Text=loading?"正在读取歌词时间信息…":
-            doc==null || !doc.HasContent?"当前没有歌词":
-            doc.Instrumental?"纯音乐":
-            !doc.IsSynced?$"{doc.Provider} · 无同步时间":
-            timed==0?$"{doc.Provider} · 只有逐行时间，逐字位置由程序估算":
-            timed==doc.Lines.Count?$"{doc.Provider} · 全部 {timed} 行带有字词时间":
-            $"{doc.Provider} · {timed} / {doc.Lines.Count} 行带有字词时间，其余按行估算";
+        TimingSource.Text=loading?Ui.T("正在读取歌词时间信息…"):
+            doc==null || !doc.HasContent?Ui.T("当前没有歌词"):
+            doc.Instrumental?Ui.T("纯音乐"):
+            !doc.IsSynced?(Ui.IsEnglish?$"{doc.Provider} · Unsynced":$"{doc.Provider} · 无同步时间"):
+            timed==0?(Ui.IsEnglish?$"{doc.Provider} · Line timing, estimated words":$"{doc.Provider} · 只有逐行时间，逐字位置由程序估算"):
+            timed==doc.Lines.Count?(Ui.IsEnglish?$"{doc.Provider} · All {timed} lines timed by word":$"{doc.Provider} · 全部 {timed} 行带有字词时间"):
+            (Ui.IsEnglish?$"{doc.Provider} · {timed} of {doc.Lines.Count} lines timed by word":$"{doc.Provider} · {timed} / {doc.Lines.Count} 行带有字词时间，其余按行估算");
     }
 
     internal void UpdateColors()
@@ -101,8 +101,8 @@ public partial class SettingsWindow
         SweepPanel.Visibility=_settings.CustomLyricColor ? Visibility.Visible : Visibility.Collapsed;
         ColorChoices.Visibility=_settings.SweepMode is LyricColorMode.Solid or LyricColorMode.Gradient ? Visibility.Visible : Visibility.Collapsed;
         EndColor.Visibility=_settings.SweepMode==LyricColorMode.Gradient ? Visibility.Visible : Visibility.Collapsed;
-        StartColor.Content=$"起始色  #{_settings.SweepStart:X6}";
-        EndColor.Content=$"结束色  #{_settings.SweepEnd:X6}";
+        StartColor.Content=(Ui.IsEnglish?$"Start #{_settings.SweepStart:X6}":$"起始色  #{_settings.SweepStart:X6}");
+        EndColor.Content=(Ui.IsEnglish?$"End #{_settings.SweepEnd:X6}":$"结束色  #{_settings.SweepEnd:X6}");
         SweepSample.Background=new LinearGradientBrush(LyricFlow.SweepColor(_settings,Colors.White,0),
             LyricFlow.SweepColor(_settings,Colors.White,1),0d);
     }

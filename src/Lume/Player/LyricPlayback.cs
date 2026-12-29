@@ -233,7 +233,7 @@ public partial class MainWindow
         if (previous is null)
         {
             _floating?.Hide();
-            dock.ShowMessage("正在寻找歌词…", secondary);
+            dock.ShowMessage(Ui.T("正在寻找歌词…"), secondary);
         }
 
         // QQ publishes the title and cover before replacing the previous timeline.
@@ -340,7 +340,7 @@ public partial class MainWindow
         }
         else
         {
-            string message = online ? "暂无歌词" : "未找到本地歌词";
+            string message = online ? Ui.T("暂无歌词") : Ui.T("未找到本地歌词");
             if(_settings.InstrumentBars)
             {
                 _lyricsDocument=new LyricsDocument(Array.Empty<LyricLine>(),false,true,"visual-fallback","");

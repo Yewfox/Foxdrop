@@ -14,11 +14,17 @@ class Checks
         var app=new Application { ShutdownMode=ShutdownMode.OnExplicitShutdown };
         foreach(var name in new[]{"Tokens","Controls"})
             app.Resources.MergedDictionaries.Add(new ResourceDictionary { Source=new Uri($"/Foxdrop;component/Themes/{name}.xaml",UriKind.Relative) });
+        var parent=Environment.GetEnvironmentVariable("LUME_STATE_DIR");
+        var custom=Lume.Setup.Program.Destination(System.IO.Path.Combine(parent,"My Music 音乐"));
+        if(!custom.EndsWith("Foxdrop Open") || custom!=Lume.Setup.Program.Destination(custom))
+            throw new Exception("Custom install directory");
         var model=new WidgetSettings();
         if(model.OnlineArtwork || model.LyricsOnline)throw new Exception("Online defaults");
         var shared=ConfigCode.Encode(new WidgetSettings { OnlineArtwork=true, LyricsOnline=true, WidgetWidth=483 });
         ConfigCode.Apply(model,ConfigCode.Decode(shared));
         if(model.OnlineArtwork || model.LyricsOnline || model.WidgetWidth!=483)throw new Exception("Config isolation");
+        foreach(bool english in new[]{true,false}){
+        Ui.Change(english);
         var sheet=new SettingsWindow(model,_=>{}){ShowActivated=false,WindowStartupLocation=WindowStartupLocation.Manual,Left=-8000};
         sheet.Show();
         foreach(int i in new[]{0,1,2,3,4,5,6,7,8,9,10,11,12,14,15,17}){
@@ -26,7 +32,11 @@ class Checks
             sheet.UpdateLayout();
             if(!sheet.Pages.Children[i].IsVisible)throw new Exception("Navigation "+i);
         }
+        if(sheet.Nav3.Content.ToString()!=(english?"Animation":"歌词动效"))throw new Exception("Translation");
+        sheet.FindText.Text=english?"glow":"泛光";
+        if(sheet.Found.Children.Count==0)throw new Exception("Search");
         sheet.Close();
+        }
         Console.WriteLine("PASS local config, permissions, settings pages");
     }
 }

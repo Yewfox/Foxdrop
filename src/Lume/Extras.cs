@@ -19,14 +19,14 @@ public partial class SettingsWindow
     }
     private void ExportConfig(object sender,RoutedEventArgs e)
     {
-        var dialog=new SaveFileDialog{Filter="Foxdrop 配置|*.json",FileName="Foxdrop.json"};
+        var dialog=new SaveFileDialog{Filter=Ui.T("Foxdrop 配置|*.json"),FileName="Foxdrop.json"};
         if(dialog.ShowDialog(this)!=true)return;
         try{File.WriteAllText(dialog.FileName,SettingsStore.Export(_settings));}
         catch(Exception ex){MessageBox.Show(this,ex.Message);}
     }
     private void ImportConfig(object sender,RoutedEventArgs e)
     {
-        var dialog=new OpenFileDialog{Filter="Foxdrop 配置|*.json"};
+        var dialog=new OpenFileDialog{Filter=Ui.T("Foxdrop 配置|*.json")};
         if(dialog.ShowDialog(this)!=true)return;
         try
         {
@@ -48,7 +48,7 @@ public partial class SettingsWindow
             for(int i=0;i<3;i++)_setKey?.Invoke(i,0);
             for(int i=0;i<3;i++)_setKey?.Invoke(i,keys[i]);
             LoadFromSettings();Notify();ExtrasEdited?.Invoke();
-            MessageBox.Show(this,"已导入。原配置备份在 "+backup+"。部分位置设置重启后生效。");
+            MessageBox.Show(this,Ui.T("已导入。原配置备份在 ")+backup+Ui.T("。部分位置设置重启后生效。"));
     }
     private const string RunKey=@"Software\Microsoft\Windows\CurrentVersion\Run";
     private const string Flags=CloudRestart.Flags;
@@ -63,7 +63,7 @@ public partial class SettingsWindow
             var plan=ScanLinks(File.Exists(detectedCloud)?detectedCloud:_settings.CloudMusicPath);
             if(plan.Exe=="")
             {
-                var pick=new OpenFileDialog{Title="选择网易云音乐",Filter="网易云音乐|cloudmusic.exe"};
+                var pick=new OpenFileDialog{Title=Ui.T("选择网易云音乐"),Filter="网易云音乐|cloudmusic.exe"};
                 if(pick.ShowDialog(this)!=true)return;
                 plan=ScanLinks(pick.FileName);
             }
@@ -73,7 +73,7 @@ public partial class SettingsWindow
             card.ShowDialog();
             ShowEntries();
         }
-        catch(Exception ex){CloudStatus.Text="无法读取启动入口。"+ex.Message;}
+        catch(Exception ex){CloudStatus.Text=Ui.T("无法读取启动入口。")+ex.Message;}
     }
     private void OnLinked(string path)
     {
@@ -88,10 +88,10 @@ public partial class SettingsWindow
             if(Owner is MainWindow player && player.SmartMedia.SmartPath!="")
             {
                 player.SmartMedia.SetSmart("");
-                CloudStatus.Text="已关闭智能同步，停止自动修复。";
+                CloudStatus.Text=Ui.T("已关闭智能同步，停止自动修复。");
                 if(!File.Exists(Snapshot))return;
             }
-            if(!File.Exists(Snapshot)){CloudStatus.Text="没有由此功能修改的入口。";return;}
+            if(!File.Exists(Snapshot)){CloudStatus.Text=Ui.T("没有由此功能修改的入口。");return;}
             dynamic shell=Shell();
             foreach(var item in JsonSerializer.Deserialize<LinkEdit[]>(File.ReadAllText(Snapshot))!)
             {
@@ -108,7 +108,7 @@ public partial class SettingsWindow
                     else {link.Arguments=item.Before;link.Save();}
                 }
             }
-            File.Delete(Snapshot);ShowEntries();CloudStatus.Text="已还原。之后被其他程序改过的入口保持不变。";
+            File.Delete(Snapshot);ShowEntries();CloudStatus.Text=Ui.T("已还原。之后被其他程序改过的入口保持不变。");
         }
         catch(Exception ex){CloudStatus.Text=ex.Message;}
     }

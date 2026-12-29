@@ -12,6 +12,12 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        if(e.Args.Any(a=>a is "--verify-package" or "--install" or "--uninstall" or "/uninstall" or "/S" or "--silent")
+            || (Path.GetFileNameWithoutExtension(Environment.ProcessPath)??"").StartsWith("Foxdrop-Setup",StringComparison.OrdinalIgnoreCase))
+        {
+            Shutdown(Setup.Program.Run(e.Args));
+            return;
+        }
         Services.AppLog.Initialize();
 
         bool createdNew;

@@ -226,7 +226,7 @@ public partial class MainWindow
                 if(_exiting || !(_settings.VolumeWheel||_settings.StudioWheel) || source!=_playback.SourceApp)break;
                 if(level>=0){gainSource=source;lastGain=level;CancelFade(false);}
                 VolumeNumber.Text=level<0?"—":$"{level*100:0}%";
-                VolumeArc.Data=Arc(level);if(level>=0)Toast("音量  "+VolumeNumber.Text);
+                VolumeArc.Data=Arc(level);if(level>=0)Toast(Ui.T("音量  ")+VolumeNumber.Text);
                 VolumeBadge.Visibility=Visibility.Visible;
                 VolumeBadge.BeginAnimation(OpacityProperty,Tween(1,115));
                 _volumeTimeout.Stop();_volumeTimeout.Start();

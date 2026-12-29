@@ -25,7 +25,7 @@ internal static class ConfigCode
     static byte[] Font(string name)
     {
         if(string.IsNullOrWhiteSpace(name)||name.Any(c=>char.IsControl(c)||"\\/:#<>|".Contains(c))||Utf8.GetByteCount(name)>160)
-            throw new InvalidDataException("字体名称无效");
+            throw new InvalidDataException(Ui.T("字体名称无效"));
         return Utf8.GetBytes(name);
     }
     static byte[] Hex(string color){
@@ -34,7 +34,7 @@ internal static class ConfigCode
     }
     static byte[] Clock(string time){
         if(!TimeOnly.TryParseExact(time,["HH:mm","H:mm"],System.Globalization.CultureInfo.InvariantCulture,System.Globalization.DateTimeStyles.None,out var t))
-            throw new InvalidDataException("请检查昼夜切换时间");
+            throw new InvalidDataException(Ui.T("请检查昼夜切换时间"));
         return [(byte)t.Hour,(byte)t.Minute];
     }
     static byte[] Keys(int[] keys){
@@ -148,7 +148,7 @@ public partial class SettingsWindow
                 try
                 {
                     WriteCode(code);
-                    CopyHint.Text="配置码已复制，可直接发给朋友。";
+                    CopyHint.Text=Ui.T("配置码已复制，可直接发给朋友。");
                     return;
                 }
                 catch(System.Runtime.InteropServices.ExternalException)
@@ -159,12 +159,12 @@ public partial class SettingsWindow
                 }
             }
             ExportedCode.Focus();ExportedCode.SelectAll();
-            CopyHint.Text="剪贴板忙，已选中配置码，请按 Ctrl+C 复制。";
+            CopyHint.Text=Ui.T("剪贴板忙，已选中配置码，请按 Ctrl+C 复制。");
         }
         catch(Exception ex)
         {
             AppLog.Info($"Config export {ex.GetType().Name} {ex.HResult:X8}");
-            CopyHint.Text=ExportedCode.IsVisible?"自动复制失败，请选中上方配置码并按 Ctrl+C。":"配置码生成失败，请检查设置。"+ex.Message;
+            CopyHint.Text=ExportedCode.IsVisible?Ui.T("自动复制失败，请选中上方配置码并按 Ctrl+C。"):Ui.T("配置码生成失败，请检查设置。")+ex.Message;
         }
         finally{CopyCodeButton.IsEnabled=true;}
     }
@@ -176,9 +176,9 @@ public partial class SettingsWindow
         {
             var cfg=ConfigCode.Decode(text);
             codePreview=cfg;lightingPreview=text.StartsWith("FD4.",StringComparison.Ordinal);fullPreview=lightingPreview||text.StartsWith("FD3.",StringComparison.Ordinal);legacyPreview=text.StartsWith("FD1.",StringComparison.Ordinal);
-            ConfigSummary.Text=$"{new[]{"玻璃卡片","无边界","轻量胶囊"}[(int)cfg.Layout]}   ·   {cfg.WidgetWidth} px   ·   缩放 {cfg.WidgetScale}%   ·   桌面歌词{(cfg.DesktopLyrics?"开启":"关闭")}";
+            ConfigSummary.Text=$"{new[]{Ui.T("玻璃卡片"),Ui.T("无边界"),Ui.T("轻量胶囊")}[(int)cfg.Layout]}   ·   {cfg.WidgetWidth} px   ·   缩放 {cfg.WidgetScale}%   ·   桌面歌词{(cfg.DesktopLyrics?Ui.T("开启"):Ui.T("关闭"))}";
         }
-        catch{codePreview=null;ConfigSummary.Text=text.Length==0?"在上方粘贴 FD1 至 FD4 配置码。":"配置码不完整或版本不支持，请重新复制。";}
+        catch{codePreview=null;ConfigSummary.Text=text.Length==0?Ui.T("在上方粘贴 FD1 至 FD4 配置码。"):Ui.T("配置码不完整或版本不支持，请重新复制。");}
         if(codePreview!=null)ConfigSummary.Text+=fullPreview?"\n将覆盖外观、歌词样式、快捷键及性能偏好。可撤销，保留隐私与授权。":legacyPreview?"\n旧版配置码，仅更新原有 133 项。":"\n包含字体、播放交互和性能设置。缺少的字体会使用系统默认。";
         ApplyCode.IsEnabled=codePreview!=null;
         ConfigStatus.Text="";
@@ -188,12 +188,12 @@ public partial class SettingsWindow
         if(codePreview==null)return;
         previousCode=_settings.Clone();
         lightingUndo=lightingPreview;fullUndo=fullPreview;legacyUndo=legacyPreview;UseCode(codePreview,legacyUndo);
-        UndoCode.IsEnabled=true;ConfigStatus.Text="已应用，在关闭设置前可撤销。";
+        UndoCode.IsEnabled=true;ConfigStatus.Text=Ui.T("已应用，在关闭设置前可撤销。");
     }
     void UndoConfig(object sender,RoutedEventArgs e)
     {
         if(previousCode==null)return;
-        UseCode(previousCode,legacyUndo);previousCode=null;UndoCode.IsEnabled=false;ConfigStatus.Text="已恢复上次导入前的设置。";
+        UseCode(previousCode,legacyUndo);previousCode=null;UndoCode.IsEnabled=false;ConfigStatus.Text=Ui.T("已恢复上次导入前的设置。");
     }
     void UseCode(WidgetSettings value,bool legacy)
     {

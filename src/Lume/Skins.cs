@@ -88,17 +88,17 @@ internal sealed record Skin(int Format,int Layout,int Appearance,double Blur,dou
     internal void Apply(WidgetSettings s)
     {
         if(Format is not (1 or 2) || (Format==1 && Style!=null) || (Format==2 && Style==null) ||Layout is <0 or >2||Appearance is <0 or >3||Color is <0 or >5||Width is <320 or >800||
-           Strength is <0 or >150||Blur is <0 or >120||Radius is <0 or >52||Clarity is <.35 or >.95)throw new InvalidDataException("主题格式或参数不受支持");
+           Strength is <0 or >150||Blur is <0 or >120||Radius is <0 or >52||Clarity is <.35 or >.95)throw new InvalidDataException(Ui.T("主题格式或参数不受支持"));
         var edits=new List<(System.Reflection.PropertyInfo Field,object Value)>();
         if(Style!=null)foreach(var (key,value) in Style){
             // Version 2 themes from the store can include retired optics.
             if(key is "SceneLens" or "SceneFine" or "SceneDesktop" or "LiquidLens" or "SoftRim" or "FlexLens" or "SpectrumRim" or "AdaptiveLens" or "LensLag" or "GlassLens")continue;
-            if(!Rules.TryGetValue(key,out var bounds))throw new InvalidDataException("不支持的主题字段");
+            if(!Rules.TryGetValue(key,out var bounds))throw new InvalidDataException(Ui.T("不支持的主题字段"));
             var field=typeof(WidgetSettings).GetProperty(key)!;
             object item;
             if(bounds is {} range){
                 double number=value.GetDouble();
-                if(!(number>=range.Min && number<=range.Max))throw new InvalidDataException("主题数值超出范围");
+                if(!(number>=range.Min && number<=range.Max))throw new InvalidDataException(Ui.T("主题数值超出范围"));
                 if(field.PropertyType==typeof(double))item=number;
                 else if(field.PropertyType.IsEnum)item=Enum.ToObject(field.PropertyType,value.GetInt32());
                 else item=value.GetInt32();
@@ -124,17 +124,17 @@ public partial class SettingsWindow
             Skin? skin;
             if(action=="save")
             {
-                var save=new SaveFileDialog{Filter="Foxdrop 主题|*.foxdrop",FileName="MyTheme.foxdrop"};
-                if(save.ShowDialog(this)==true){File.WriteAllText(save.FileName,JsonSerializer.Serialize(old));ThemeState.Text="主题已导出，可分享给其他用户。";}
+                var save=new SaveFileDialog{Filter=Ui.T("Foxdrop 主题|*.foxdrop"),FileName="MyTheme.foxdrop"};
+                if(save.ShowDialog(this)==true){File.WriteAllText(save.FileName,JsonSerializer.Serialize(old));ThemeState.Text=Ui.T("主题已导出，可分享给其他用户。");}
                 return;
             }
             if(action=="open")
             {
-                var pick=new OpenFileDialog{Filter="Foxdrop 主题|*.foxdrop"};
+                var pick=new OpenFileDialog{Filter=Ui.T("Foxdrop 主题|*.foxdrop")};
                 if(pick.ShowDialog(this)!=true)return;
                 if(new FileInfo(pick.FileName).Length>16384)throw new InvalidDataException();
                 skin=JsonSerializer.Deserialize<Skin>(File.ReadAllText(pick.FileName),new JsonSerializerOptions{UnmappedMemberHandling=System.Text.Json.Serialization.JsonUnmappedMemberHandling.Disallow});
-                if(skin==null)throw new InvalidDataException("空主题");
+                if(skin==null)throw new InvalidDataException(Ui.T("空主题"));
                 skin.Apply(new WidgetSettings());
                 if(MessageBox.Show(this,$"宽度 {skin.Width} px　圆角 {skin.Radius} px　模糊 {skin.Blur} px\n扩展外观参数 {skin.Style?.Count??0} 项。应用后可撤销。","导入主题",MessageBoxButton.OKCancel)!=MessageBoxResult.OK)return;
             }
@@ -144,10 +144,10 @@ public partial class SettingsWindow
                 "vinyl"=>new(1,2,2,24,45,.59,434,false,70,true,true,true,5),
                 _=>_undo
             };
-            if(skin==null){ThemeState.Text="没有可恢复的主题。";return;}
+            if(skin==null){ThemeState.Text=Ui.T("没有可恢复的主题。");return;}
             skin.Apply(_settings);_undo=old;LoadFromSettings();SyncHub();Notify();
-            ThemeState.Text="已应用 · 可点击撤销主题恢复上一次外观。";
+            ThemeState.Text=Ui.T("已应用 · 可点击撤销主题恢复上一次外观。");
         }
-        catch(Exception ex){ThemeState.Text="主题操作未完成。"+ex.Message;}
+        catch(Exception ex){ThemeState.Text=Ui.T("主题操作未完成。")+ex.Message;}
     }
 }

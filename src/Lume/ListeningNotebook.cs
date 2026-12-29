@@ -57,7 +57,7 @@ public partial class MainWindow{
     bool restorePending;
     string CurrentSong=>_track?.Identity??"";
     internal void HubSave()=>ScheduleSave();
-    static string DurationLabel(int seconds)=>seconds>=3600?$"{seconds/3600} 小时 {seconds%3600/60} 分":seconds>=60?$"{seconds/60} 分 {seconds%60} 秒":$"{seconds} 秒";
+    static string DurationLabel(int seconds)=>seconds>=3600?(Ui.IsEnglish?$"{seconds/3600} h {seconds%3600/60} min":$"{seconds/3600} 小时 {seconds%3600/60} 分"):seconds>=60?$"{seconds/60} 分 {seconds%60} 秒":$"{seconds} 秒";
     internal void HubAction(string action,Action<string> line,Action<string,Action> button,Action? reset=null){
         void Paged<T>(T[] items,Action<T> render,int page=0){
             reset?.Invoke();
@@ -65,30 +65,30 @@ public partial class MainWindow{
             page=Math.Clamp(page,0,pages-1);
             if(pages>1)line($"第 {page+1} / {pages} 页   ·   共 {items.Length} 条");
             foreach(var item in items.Skip(page*10).Take(10))render(item);
-            if(page>0)button("上一页",()=>Paged(items,render,page-1));
-            if(page+1<pages)button("下一页",()=>Paged(items,render,page+1));
+            if(page>0)button(Ui.T("上一页"),()=>Paged(items,render,page-1));
+            if(page+1<pages)button(Ui.T("下一页"),()=>Paged(items,render,page+1));
         }
         double pos=ProgressBar.PositionSeconds;
         string id=CurrentSong;
         var s=_settings;
         void Jump(CuePoint p){
             if(CurrentSong==p.Song&&_playback.CanSeek&&ProgressBar.DurationSeconds>0)SeekAt(p.At);
-            else MessageBox.Show("请先播放对应的歌曲，并确认播放器支持跳转。","Foxdrop");
+            else MessageBox.Show(Ui.T("请先播放对应的歌曲，并确认播放器支持跳转。"),"Foxdrop");
         }
         switch(action){
             case "diary":
-                if(LogBook.Days.Count==0)line("暂无记录。播放音乐后会从今天开始统计。");
+                if(LogBook.Days.Count==0)line(Ui.T("暂无记录。播放音乐后会从今天开始统计。"));
                 if(LogBook.Days.Count>0)Paged(LogBook.Days.OrderByDescending(x=>x.Key)
                     .SelectMany(day=>{var total=DurationLabel(day.Value.Values.Sum(x=>x.Seconds));return day.Value.Values.OrderByDescending(x=>x.Seconds)
                     .Select(entry=>$"{day.Key}  ·  {total}\n{entry.Song} / {entry.Artist}    {DurationLabel(entry.Seconds)}");}).ToArray(),line);
                 return;
             case "year":case "lastYear":
                 var year=(DateTime.Now.Year-(action=="year"?0:1)).ToString();
-                if(!LogBook.Years.TryGetValue(year,out var rows)||rows.Count==0){line(year+" 年暂无已记录的播放。");return;}
+                if(!LogBook.Years.TryGetValue(year,out var rows)||rows.Count==0){line(year+Ui.T(" 年暂无已记录的播放。"));return;}
                 var data=rows.Values;
-                line($"{year} 年  ·  {rows.Count} 首歌  ·  {DurationLabel(data.Sum(x=>x.Seconds))}");
-                line("深夜 23:00 – 05:00    "+DurationLabel(data.Sum(x=>x.Night)));
-                line("最常听的歌手   "+string.Join(" / ",data.GroupBy(x=>x.Artist).OrderByDescending(x=>x.Sum(y=>y.Seconds)).Take(3).Select(x=>x.Key)));
+                line((Ui.IsEnglish?$"{year} · {rows.Count} tracks · {DurationLabel(data.Sum(x=>x.Seconds))}":$"{year} 年  ·  {rows.Count} 首歌  ·  {DurationLabel(data.Sum(x=>x.Seconds))}"));
+                line(Ui.T("深夜 23:00 – 05:00    ")+DurationLabel(data.Sum(x=>x.Night)));
+                line(Ui.T("最常听的歌手   ")+string.Join(" / ",data.GroupBy(x=>x.Artist).OrderByDescending(x=>x.Sum(y=>y.Seconds)).Take(3).Select(x=>x.Key)));
                 foreach(var entry in data.OrderByDescending(x=>x.Seconds).Take(10))line($"{entry.Song} · {entry.Artist}    {DurationLabel(entry.Seconds)}");
                 return;
             case "clearDiary":case "clearYear":
@@ -100,22 +100,22 @@ public partial class MainWindow{
                 s.PresetSlots["clock/"+action]=JsonSerializer.Serialize(Skin.Read(s));clockMode=null;ScheduleSave();line("已保存当前外观。");return;
             case "stars":case "marks":
                 var points=LogBook.Points.Where(x=>action=="stars"?x.Line!=null:x.Line==null&&x.Song==id).Reverse().ToArray();
-                if(points.Length==0)line("还没有记录。");
+                if(points.Length==0)line(Ui.T("还没有记录。"));
                 if(points.Length>0)Paged(points,p=>{
                     if(p.Line!=null)line(p.Line);
                     button(PlaybackTime.FormatTime(p.At)+"   "+p.Title,()=>Jump(p));
-                    button("移除",()=>{LogBook.Points.Remove(p);LogBook.Dirty=true;LogBook.Flush();reset?.Invoke();HubAction(action,line,button,reset);});
+                    button(Ui.T("移除"),()=>{LogBook.Points.Remove(p);LogBook.Dirty=true;LogBook.Flush();reset?.Invoke();HubAction(action,line,button,reset);});
                 });return;
             case "timer":case "cancel":case "remaining":SleepCommand(action,line);return;
             case "end":loopA=loopB=-1;RunHubTimer();line("已结束循环。");return;
         }
-        if(_track==null||!_playback.HasSession){line("请先播放一首歌。");return;}
+        if(_track==null||!_playback.HasSession){line(Ui.T("请先播放一首歌。"));return;}
         switch(action){
             case "a":case "b":
-                if(!_playback.CanSeek||ProgressBar.DurationSeconds<=0){line("当前播放器不支持跳转。");return;}
+                if(!_playback.CanSeek||ProgressBar.DurationSeconds<=0){line(Ui.T("当前播放器不支持跳转。"));return;}
                 if(action=="a"){loopA=pos;loopB=-1;RunHubTimer();line("A   "+PlaybackTime.FormatTime(pos));}
-                else if(loopA<0||pos-loopA<1)line("请先设置起点，间隔至少 1 秒。");
-                else {loopB=pos;RunHubTimer();line($"正在循环  {PlaybackTime.FormatTime(loopA)} – {PlaybackTime.FormatTime(pos)}");SeekAt(loopA);}
+                else if(loopA<0||pos-loopA<1)line(Ui.T("请先设置起点，间隔至少 1 秒。"));
+                else {loopB=pos;RunHubTimer();line((Ui.IsEnglish?$"Looping {PlaybackTime.FormatTime(loopA)} – {PlaybackTime.FormatTime(pos)}":$"正在循环  {PlaybackTime.FormatTime(loopA)} – {PlaybackTime.FormatTime(pos)}"));SeekAt(loopA);}
                 return;
             case "forget":forgotten=id;LogBook.Songs.Remove(id);LogBook.Dirty=true;LogBook.Flush();line("已忘记本曲，重新切入后继续记录。");return;
             case "remember":forgotten=null;SaveMemo(true);LogBook.Flush();line("已保存本曲进度、可用音量和歌词偏好。");return;
@@ -125,13 +125,13 @@ public partial class MainWindow{
         string? text=null;
         if(action!="mark"){
             var snap=_lyricsDocument?.SnapshotAt(PositionForLyrics());
-            if(snap==null||snap.Value.Index<0||string.IsNullOrEmpty(snap.Value.Current)){line("暂无可收藏的歌词。");return;}
+            if(snap==null||snap.Value.Index<0||string.IsNullOrEmpty(snap.Value.Current)){line(Ui.T("暂无可收藏的歌词。"));return;}
             text=snap.Value.Current;pos=_lyricsDocument!.Lines[snap.Value.Index].Time.TotalSeconds;
             if(action=="card"){ShareVerse(text);return;}
         }
         var point=new CuePoint(id,_track.Title+" · "+_track.Artist,Math.Round(pos,2),text);
         if(!LogBook.Points.Contains(point)){LogBook.Points.Add(point);LogBook.Dirty=true;LogBook.Flush();}
-        line("已保存  "+PlaybackTime.FormatTime(pos)+"  "+(text??point.Title));
+        line(Ui.T("已保存  ")+PlaybackTime.FormatTime(pos)+"  "+(text??point.Title));
     }
     void SeekAt(double sec){
         if(_playback.CanSeek&&ProgressBar.DurationSeconds>0)ProgressBar_SeekRequested(null,Math.Clamp(sec/ProgressBar.DurationSeconds,0,1));
@@ -149,7 +149,7 @@ public partial class MainWindow{
     }
     void ShareVerse(string text){
         if(_track==null)return;
-        var dialog=new Microsoft.Win32.SaveFileDialog{Filter="PNG 图片|*.png",FileName="Foxdrop-歌词.png"};
+        var dialog=new Microsoft.Win32.SaveFileDialog{Filter=Ui.T("PNG 图片|*.png"),FileName=Ui.T("Foxdrop-歌词.png")};
         if(dialog.ShowDialog(_settingsWindow)!=true)return;
         var image=VerseCard(_track,text);
         using var file=File.Create(dialog.FileName);
@@ -219,7 +219,7 @@ public partial class MainWindow{
     }
     LyricsDocument? PreferredLyrics(){
         if(Preference?.Lyrics is not string text)return null;
-        var doc=WordLyrics.Parse(text,"本机记忆")??LrcParser.Parse(text);
+        var doc=WordLyrics.Parse(text,Ui.T("本机记忆"))??LrcParser.Parse(text);
         return doc.IsSynced&&doc.HasContent?doc:null;
     }
     (bool original,bool translation,bool roman) Languages(){

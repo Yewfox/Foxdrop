@@ -22,6 +22,9 @@ public partial class SettingsWindow : Window
         _settings = settings;
         _onChanged = onChanged;
         InitializeComponent();
+        Resources["LayoutGlass"]=Ui.T("玻璃卡片");
+        Resources["LayoutBorderless"]=Ui.T("无边界");
+        Resources["LayoutCapsule"]=Ui.T("轻量胶囊");
         OverviewCover.Fill=AlbumImage;
         RefreshCloud();
         Nav8.Checked+=(_,_)=>RefreshCloud();
@@ -43,6 +46,19 @@ public partial class SettingsWindow : Window
         LoadFromSettings();
         _loading = false;
         SyncTools();RefreshSlots();
+        LanguageButton.Content=Ui.IsEnglish?"简体中文":"English";
+        Ui.Apply(this);
+    }
+
+    private void ChangeLanguage(object sender,RoutedEventArgs e)
+    {
+        try{ Ui.Change(!Ui.IsEnglish); }
+        catch(Exception error){MessageBox.Show(this,error.Message,"Foxdrop");return;}
+        if(Owner is MainWindow player){
+            var page=_page;
+            Close();
+            player.Dispatcher.InvokeAsync(()=>player.ReopenLanguage(page));
+        }
     }
 
     private static readonly Lazy<string[]> Families=new(()=>Fonts.SystemFontFamilies

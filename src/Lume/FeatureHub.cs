@@ -44,7 +44,7 @@ public partial class SettingsWindow
     bool hubSync;
     Button HubButton(string name,Action click){
         var b=new Button{Content=name,Style=(Style)FindResource("GhostButton"),Margin=new Thickness(0,2,3,2)};
-        b.Click+=(_,_)=>{try{click();}catch(Exception ex){HubMessage("未完成操作 · "+ex.Message);}};return b;
+        b.Click+=(_,_)=>{try{click();}catch(Exception ex){HubMessage(Ui.T("未完成操作 · ")+ex.Message);}};return b;
     }
     TextBlock HubText(string text,bool title=false){
         var t=new TextBlock{Text=text,TextWrapping=TextWrapping.Wrap,FontSize=title?14:12,LineHeight=20,FontWeight=title?FontWeights.SemiBold:FontWeights.Normal};
@@ -69,7 +69,7 @@ public partial class SettingsWindow
         Page14.Children.Add(hubList);
         int i=0;
         foreach(var (key,name,note) in HubItems){
-            string section=(++i) switch{1=>"播放",7=>"歌词",13=>"桌面",19=>"记录",21=>"主题",25=>"联动",_=>""};
+            string section=(++i) switch{1=>Ui.T("播放"),7=>Ui.T("歌词"),13=>Ui.T("桌面"),19=>Ui.T("记录"),21=>Ui.T("主题"),25=>Ui.T("联动"),_=>""};
             if(section.Length!=0){
                 current=new RadioButton{Content=section,GroupName="HubFilter",Style=(Style)FindResource("SegmentRadio"),FontSize=13};
                 current.Checked+=(_,_)=>SheetScroll.ScrollToTop();
@@ -131,23 +131,23 @@ public partial class SettingsWindow
             case "Favorite":Act("收藏当前句","star");Act("我的收藏","stars");break;
             case "Card":Act("保存当前句为图片","card");break;
             case "Language":
-                var combo=new ComboBox{Width=245,ItemsSource=new[]{"原文 + 翻译","原文 + 罗马音","翻译优先","罗马音优先","原文 + 翻译 + 罗马音"}};
+                var combo=new ComboBox{Width=245,ItemsSource=new[]{Ui.T("原文 + 翻译"),Ui.T("原文 + 罗马音"),Ui.T("翻译优先"),Ui.T("罗马音优先"),Ui.T("原文 + 翻译 + 罗马音")}};
                 combo.SelectionChanged+=(_,_)=>{if(!hubSync&&combo.SelectedIndex>=0){_settings.Priority=combo.SelectedIndex;Notify();(Owner as MainWindow)?.HubChanged("Language");}};
                 buttons.Children.Add(combo);syncHubInputs.Add(()=>combo.SelectedIndex=_settings.Priority);break;
             case "Review":Act("上一句","back");Act("下一句","forward");Act("回到当前","live");break;
             case "Meeting":Input("进程名，用逗号分隔",360,()=>_settings.MeetingApps,v=>_settings.MeetingApps=v);break;
             case "Phones":
-                var resume=new CheckBox{Content="重新连接后自动继续",Margin=new Thickness(2,8,0,2)};
+                var resume=new CheckBox{Content=Ui.T("重新连接后自动继续"),Margin=new Thickness(2,8,0,2)};
                 resume.SetResourceReference(ForegroundProperty,"Ink");
                 resume.Click+=(_,_)=>{_settings.ResumePhones=resume.IsChecked==true;Notify();};
                 buttons.Children.Add(resume);syncHubInputs.Add(()=>resume.IsChecked=_settings.ResumePhones);break;
             case "Timer":Input("分钟（1–720）",70,()=>_settings.SleepMinutes.ToString(),v=>_settings.SleepMinutes=int.TryParse(v,out int n)?Math.Clamp(n,1,720):30);
-                Act("分钟后暂停","timer");Act("查看剩余","remaining");Act("取消","cancel");break;
+                Act(Ui.T("分钟后暂停"),"timer");Act(Ui.T("查看剩余"),"remaining");Act(Ui.T("取消"),"cancel");break;
             case "Diary":Act("查看听歌日历","diary");Act("清空日历","clearDiary");break;
             case "Year":Act("生成今年报告","year");Act("上一年","lastYear");Act("清空报告","clearYear");break;
             case "Schedule":
-                Input("白天 HH:mm",62,()=>_settings.LightAt,v=>_settings.LightAt=v);Act("保存日间外观","day");
-                Input("夜晚 HH:mm",62,()=>_settings.DarkAt,v=>_settings.DarkAt=v);Act("保存夜间外观","night");break;
+                Input(Ui.T("白天 HH:mm"),62,()=>_settings.LightAt,v=>_settings.LightAt=v);Act(Ui.T("保存日间外观"),"day");
+                Input(Ui.T("夜晚 HH:mm"),62,()=>_settings.DarkAt,v=>_settings.DarkAt=v);Act(Ui.T("保存夜间外观"),"night");break;
             case "Designer":BuildEditor(row);break;
             case "Extensions":Act("打开扩展示例目录","sdk");Act("重新读取","reload");break;
             case "Remember":Act("保存当前歌曲","remember");Act("恢复本曲","restore");Act("忘记本曲","forget");break;
@@ -158,7 +158,7 @@ public partial class SettingsWindow
         var report=new StackPanel{Tag="report"};row.Children.Add(report);
         void Line(string text)=>report.Children.Add(HubText(text));
         try{player.HubAction(code,Line,(name,act)=>report.Children.Add(HubButton(name,act)),()=>{report.Children.Clear();report.BringIntoView();});}
-        catch(Exception ex){Line("未完成 · "+ex.Message);}
+        catch(Exception ex){Line(Ui.T("未完成 · ")+ex.Message);}
     }
 }
 

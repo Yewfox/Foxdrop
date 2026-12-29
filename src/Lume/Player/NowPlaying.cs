@@ -28,8 +28,8 @@ public partial class MainWindow
     {
         if(_settings.HideUntitled)return;
         StopTitle();
-        TitleText.Text = "正在读取…";
-        ArtistText.Text = "系统媒体会话";
+        TitleText.Text = Ui.T("正在读取…");
+        ArtistText.Text = Ui.T("系统媒体会话");
         CoverImage.Source = null;
         RefreshAmbient();
         CoverImage.Visibility = Visibility.Collapsed;
@@ -61,8 +61,8 @@ public partial class MainWindow
     {
         _coverPalette = AccentPair.Default;
         StopTitle();
-        TitleText.Text = "未在播放";
-        ArtistText.Text = "播放音乐后自动出现";
+        TitleText.Text = Ui.T("未在播放");
+        ArtistText.Text = Ui.T("播放音乐后自动出现");
         TitleText.ToolTip = null;
         ArtistText.ToolTip = null;
         CoverImage.Source = null;
@@ -99,8 +99,8 @@ public partial class MainWindow
             ClearDiscSwap();
             ClearTrackMotion();
             StopTitle();
-            TitleText.Text = "正在播放系统音频";
-            ArtistText.Text = "等待播放器提供曲目信息";
+            TitleText.Text = Ui.T("正在播放系统音频");
+            ArtistText.Text = Ui.T("等待播放器提供曲目信息");
             TitleText.ToolTip = null;
             ArtistText.ToolTip = null;
             CoverImage.Source = null;
@@ -184,7 +184,7 @@ public partial class MainWindow
         UpdateSpin(playing && IsVisible);
         MorphPlay(playing);
         PlayButton.IsIconFilled = true;
-        string name = playing ? "暂停" : "播放";
+        string name = playing ? Ui.T("暂停") : Ui.T("播放");
         PlayButton.ToolTip = name;
         AutomationProperties.SetName(PlayButton, name);
     }

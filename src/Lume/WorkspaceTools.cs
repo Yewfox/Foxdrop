@@ -96,7 +96,7 @@ public partial class SettingsWindow
         FindHint.Visibility=q.Length==0?Visibility.Visible:Visibility.Collapsed;
         Matches.Visibility=q.Length==0?Visibility.Collapsed:Visibility.Visible;
         SectionContent.Visibility=q.Length==0?Visibility.Visible:Visibility.Collapsed;
-        PageTitle.Text=q.Length==0?SideMenu.Children.OfType<RadioButton>().FirstOrDefault(x=>x.IsChecked==true)?.Content?.ToString()??"概览":"搜索结果";
+        PageTitle.Text=q.Length==0?SideMenu.Children.OfType<RadioButton>().FirstOrDefault(x=>x.IsChecked==true)?.Content?.ToString()??Ui.T("概览"):Ui.T("搜索结果");
         if(q.Length==0)return;
         Matches.ScrollToTop();
         var hits=new List<(int rank,int page,string label,string path,FrameworkElement target)>();
@@ -109,7 +109,7 @@ public partial class SettingsWindow
                 if(item is Button {Tag:string key} && Terms.ContainsKey(key))continue;
                 if(item is TextBlock && item.Parent is Grid row && row.Children.OfType<CheckBox>().Any(c=>Terms.ContainsKey(c.Name)))continue;
                 string alias=Terms.GetValueOrDefault(item.Name,"");
-                string label=alias.Length>0?alias.Split(' ')[0]:item switch{
+                string label=!Ui.IsEnglish && alias.Length>0?alias.Split(' ')[0]:item switch{
                     TextBlock txt=>txt.Text,ContentControl {Content:string text}=>text,
                     _=>System.Windows.Automation.AutomationProperties.GetName(item)};
                 if(string.IsNullOrWhiteSpace(label)||label.Length>65||label.Contains("FD3."))continue;
@@ -120,7 +120,8 @@ public partial class SettingsWindow
                         if(option=="PlayGlowSwitch"){label="播放键"+label;break;}
                     }
                 }
-                string name=Compact(label),tags=Compact(alias);
+                label=Ui.T(label);
+                string name=Compact(label),tags=Compact(alias+" "+Ui.T(alias));
                 int rank=name==q?0:name.StartsWith(q)?1:name.Contains(q)?2:tags.Contains(q)?3:
                     q.Length>=3 && Compact(path+label).Contains(q)?4:9;
                 if(rank==9)continue;
@@ -129,7 +130,7 @@ public partial class SettingsWindow
             }
         }
         var sorted=hits.OrderBy(h=>h.rank).ThenBy(h=>h.label.Length).DistinctBy(h=>(h.page,Compact(h.label))).ToArray();
-        FoundCount.Text=$"“{FindText.Text.Trim()}”    ·    找到 {sorted.Length} 项";
+        FoundCount.Text=(Ui.IsEnglish?$"“{FindText.Text.Trim()}” · {sorted.Length} results":$"“{FindText.Text.Trim()}”    ·    找到 {sorted.Length} 项");
         FoundCount.TextTrimming=TextTrimming.CharacterEllipsis;
         foreach(var group in sorted.GroupBy(h=>h.page)){
             var side=SideMenu.Children.OfType<RadioButton>().ElementAt(Array.FindIndex(groups,g=>g.Contains(group.Key)));
@@ -157,7 +158,7 @@ public partial class SettingsWindow
                 Found.Children.Add(hit);
             }
         }
-        if(Found.Children.Count==0)Found.Children.Add(new TextBlock{Text="没有匹配的功能，试试「泛光」「快捷键」或「网易云」。",Foreground=(Brush)FindResource("Muted"),Margin=new Thickness(12)});
+        if(Found.Children.Count==0)Found.Children.Add(new TextBlock{Text=Ui.T("没有匹配的功能，试试「泛光」「快捷键」或「网易云」。"),Foreground=(Brush)FindResource("Muted"),Margin=new Thickness(12)});
     }
     void RefreshSlots(){
         SlotList.Children.Clear();
@@ -173,9 +174,9 @@ public partial class SettingsWindow
             var list=Process.GetProcessesByName(name);
             foreach(var p in list)p.Dispose();return list.Length!=0;
         }
-        GuideNote.Text=$"网易云 {(Alive("cloudmusic")?"运行中":"未运行")}　QQ 音乐 {(Alive("QQMusic")?"运行中":"未运行")}\n"+
-        (Owner is MainWindow player?player.LyricInfo():"未连接播放器")+
-        $"\n联网歌词{(_settings.LyricsOnline?"已开启":"已关闭")}。在播放器中打开 SMTC，播放一首歌后可在「歌词与同步」查看时间精度。";
+        GuideNote.Text=$"网易云 {(Alive("cloudmusic")?Ui.T("运行中"):Ui.T("未运行"))}　QQ 音乐 {(Alive("QQMusic")?Ui.T("运行中"):Ui.T("未运行"))}\n"+
+        (Owner is MainWindow player?player.LyricInfo():Ui.T("未连接播放器"))+
+        $"\n联网歌词{(_settings.LyricsOnline?"已开启":Ui.T("已关闭"))}。在播放器中打开 SMTC，播放一首歌后可在「歌词与同步」查看时间精度。";
     }
     internal void ReloadScene(){LoadFromSettings();SyncTools();RefreshStudio();}
     void ToolAction(object sender,RoutedEventArgs args){
@@ -195,7 +196,7 @@ public partial class SettingsWindow
                     if(Owner is MainWindow p && CueList.SelectedIndex>=0){
                         int i=CueList.SelectedIndex;
                         if(!p.SetCue(_cueDoc,i,tag=="resetCue"?0:(int)CueBar.Value)){CueNote.Text="曲目有变化或时间与相邻行冲突，请重新选择。";return;}
-                        LoadCues(i);CueNote.Text="已保存到本机。";
+                        LoadCues(i);CueNote.Text=Ui.T("已保存到本机。");
                     }
                     return;
             }
@@ -205,12 +206,12 @@ public partial class SettingsWindow
                 if(Owner is MainWindow owner)owner.ResetScene();
                 RefreshSlots();Notify();return;
             }
-            if(!_settings.Snapshots){SlotNote.Text="本地快照已关闭。";return;}
+            if(!_settings.Snapshots){SlotNote.Text=Ui.T("本地快照已关闭。");return;}
             string key="user/"+SlotName.Text.Trim();
-            if(key.Length<=5){SlotNote.Text="请先输入快照名称。";return;}
+            if(key.Length<=5){SlotNote.Text=Ui.T("请先输入快照名称。");return;}
             var slots=_settings.PresetSlots;
             if(tag=="save"){
-                if(!slots.ContainsKey(key)&&slots.Count>=24){SlotNote.Text="最多保存 20 个快照。";return;}
+                if(!slots.ContainsKey(key)&&slots.Count>=24){SlotNote.Text=Ui.T("最多保存 20 个快照。");return;}
                 if(slots.ContainsKey(key)&&MessageBox.Show(this,"覆盖已有快照？","Foxdrop",MessageBoxButton.OKCancel)!=MessageBoxResult.OK)return;
                 slots[key]=SettingsStore.Export(_settings);
             }else if(tag=="load"&&slots.TryGetValue(key,out var json)){
@@ -223,17 +224,17 @@ public partial class SettingsWindow
             }else if(tag=="delete"&&slots.ContainsKey(key)){
                 if(MessageBox.Show(this,"移除所选快照？","Foxdrop",MessageBoxButton.OKCancel)!=MessageBoxResult.OK)return;
                 slots.Remove(key);
-            }else{SlotNote.Text="找不到此快照。";return;}
+            }else{SlotNote.Text=Ui.T("找不到此快照。");return;}
             RefreshSlots();Notify();
             SlotNote.Text=(tag=="save"?"已保存":tag=="load"?"已恢复":"已移除")+"「"+key[5..]+"」";
-        }catch(Exception ex){MessageBox.Show(this,ex.Message,"操作未完成");}
+        }catch(Exception ex){MessageBox.Show(this,ex.Message,Ui.T("操作未完成"));}
     }
     LyricsDocument? _cueDoc;
     void LoadCues(int selected=-1){
         if(Owner is not MainWindow p || !_settings.EditLines)return;
         _cueDoc=p.CueSource;
         CueList.ItemsSource=_cueDoc?.Lines.Select((l,i)=>new{Label=$"{l.Time:mm\\:ss\\.fff}    {l.Text}"}).ToArray();
-        if(_cueDoc==null||!_cueDoc.IsSynced||CueList.Items.Count==0){CueNote.Text="等待带时间的歌词";return;}
+        if(_cueDoc==null||!_cueDoc.IsSynced||CueList.Items.Count==0){CueNote.Text=Ui.T("等待带时间的歌词");return;}
         CueList.SelectedIndex=Math.Clamp(selected>=0?selected:_cueDoc.SnapshotAt(p.LyricsPositionForTest).Index,0,CueList.Items.Count-1);
         CueList.ScrollIntoView(CueList.SelectedItem);
     }

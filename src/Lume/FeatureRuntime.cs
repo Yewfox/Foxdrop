@@ -117,10 +117,10 @@ public partial class MainWindow{
     void SleepCommand(string op,Action<string> line){
         if(op=="cancel"){CancelFade(true);line("已取消。");return;}
         if(op=="timer"){
-            if(!_playback.HasSession){line("请先播放音乐。");return;}
+            if(!_playback.HasSession){line(Ui.T("请先播放音乐。"));return;}
             CancelFade(true);sleepSource=_playback.SourceApp;sleepEnd=Environment.TickCount64+60000L*_settings.SleepMinutes;RunHubTimer();
         }
-        line(sleepEnd==0?"未计时。":"剩余 "+DurationLabel((int)Math.Max(0,(sleepEnd-Environment.TickCount64)/1000))+"，切换播放器会自动取消。");
+        line(sleepEnd==0?Ui.T("未计时。"):Ui.T("剩余 ")+DurationLabel((int)Math.Max(0,(sleepEnd-Environment.TickCount64)/1000))+Ui.T("，切换播放器会自动取消。"));
     }
     void CancelFade(bool restore){
         if(sleepEnd==0)return;

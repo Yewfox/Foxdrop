@@ -243,7 +243,7 @@ public partial class MainWindow
             if((_settings.SeekPreview || _settings.SeekLyrics) && ProgressBar.IsMouseOver && _playback.SourceApp.Contains("QQMusic",StringComparison.OrdinalIgnoreCase))
             {
                 ShowTimePreview(fraction);
-                PreviewTime.Text="QQ 音乐未接受跳转";
+                PreviewTime.Text=Ui.T("QQ 音乐未接受跳转");
                 SeekHint.Width=Math.Min(148,GlassWidth-26);
                 Canvas.SetLeft(SeekHint,Math.Clamp(Canvas.GetLeft(SeekHint),12,Math.Max(12,GlassWidth-SeekHint.Width-12)));
             }

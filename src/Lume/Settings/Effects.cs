@@ -22,7 +22,7 @@ public partial class SettingsWindow
         _bindingSong=true;
         SongPanel.IsEnabled=key!=null;
         SongSlider.Value=key==null?0:_settings.SongOffsets.GetValueOrDefault(key);
-        SongValue.Text=key==null?"等待播放":$"{SongSlider.Value:+0;-0;0} ms";
+        SongValue.Text=key==null?Ui.T("等待播放"):$"{SongSlider.Value:+0;-0;0} ms";
         _bindingSong=false;
     }
     internal event Action? ListeningPreview;
@@ -203,7 +203,7 @@ public partial class SettingsWindow
     }
     internal event Action? EdgePreview;
     private void UpdateEdgeLabel() => LyricEdgeValue.Text =
-        _settings.LyricEdgeStrength == 0 ? "关闭" : $"{_settings.LyricEdgeStrength}%";
+        _settings.LyricEdgeStrength == 0 ? Ui.T("关闭") : $"{_settings.LyricEdgeStrength}%";
 
     private void LyricEdgeChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
     {

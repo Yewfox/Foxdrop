@@ -26,6 +26,13 @@ public partial class MainWindow
 {
     // ──────────────────────────────────────────────────────────────── settings & appearance commands
 
+    internal void ReopenLanguage(int page)
+    {
+        _tray?.Localize();
+        OpenSettings();
+        if(_settingsWindow?.FindName("Nav"+page) is RadioButton tab)tab.IsChecked=true;
+    }
+
     private void OpenAbout(){OpenSettings();_settingsWindow?.ShowAbout();}
 
     private void OpenSettings()

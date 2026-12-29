@@ -239,6 +239,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        Ui.Apply(this);
         _hostTransforms.Children.Add(_spring);
         _hostTransforms.Children.Add(_stretch);
         GlassHost.RenderTransform = _hostTransforms;

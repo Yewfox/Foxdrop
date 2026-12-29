@@ -91,9 +91,9 @@ public sealed class TrayService : IDisposable
 
     private Forms.ToolStripMenuItem MakeItem(string text, Action action, bool bold = false,string glyph="")
     {
-        var item = new Forms.ToolStripMenuItem(text)
+        var item = new Forms.ToolStripMenuItem(Ui.T(text))
         {
-            Tag=glyph,
+            AccessibleDescription=text, Tag=glyph,
             Font = bold ? _boldFont : _regularFont,
             Padding = new Forms.Padding(4, 4, 8, 4),
             CheckOnClick = false
@@ -102,10 +102,17 @@ public sealed class TrayService : IDisposable
         return item;
     }
 
+    internal void Localize()
+    {
+        foreach(Forms.ToolStripMenuItem item in _menu.Items.OfType<Forms.ToolStripMenuItem>())
+            if(item.AccessibleDescription is string source)item.Text=Ui.T(source);
+    }
+
     public void UpdateState(bool visible, bool topmost, bool locked, bool startup)
     {
         if (_disposed) return;
-        _showItem.Text = visible ? "隐藏挂件" : "显示挂件";
+        _showItem.AccessibleDescription = visible ? "隐藏挂件" : "显示挂件";
+        _showItem.Text=Ui.T(_showItem.AccessibleDescription);
         _showItem.Tag=visible?"\uED1A":"\uE7B3";
         _topmostItem.Checked = topmost;
         _lockedItem.Checked = locked;

@@ -15,6 +15,7 @@ public partial class UpdateCard : Window
     public UpdateCard()
     {
         InitializeComponent();
+        Ui.Apply(this);
         Palette(false);
         Closing+=(_,e)=>e.Cancel=Working;
         PreviewKeyDown+=(_,e)=>{if(e.Key==Key.Escape&&!Working){e.Handled=true;Close();}};

@@ -26,7 +26,7 @@ public partial class MainWindow
     private Point _glideOrigin;
     internal double SystemGpu=-1,AppGpu=-1,DesktopGpu=-1;
     internal bool ShowMetrics;
-    internal string PassInfo=>!_settings.PassKey?"开启后按快捷键穿透 8 秒，再按一次立即恢复。":!_passBound?"快捷键已被占用，未启用。":_passing?"穿透中 · 再按一次恢复":"已就绪 · 8 秒后自动恢复";
+    internal string PassInfo=>!_settings.PassKey?Ui.T("开启后按快捷键穿透 8 秒，再按一次立即恢复。"):!_passBound?Ui.T("快捷键已被占用，未启用。"):_passing?Ui.T("穿透中 · 再按一次恢复"):Ui.T("已就绪 · 8 秒后自动恢复");
     private void StartStudio()
     {
         _passTimer.Tick+=(_,_)=>EndPass();
@@ -179,12 +179,12 @@ public partial class MainWindow
     }
     private int SongOffset()=>_settings.SongSync&&_track!=null?_settings.SongOffsets.GetValueOrDefault(OffsetKey(_track,_settings.PlayerOffsets)):0;
     internal string LyricInfo(){
-        if(_track==null)return "等待播放";
+        if(_track==null)return Ui.T("等待播放");
         var doc=_lyricsDocument;
-        if(doc==null)return "暂无歌词";
+        if(doc==null)return Ui.T("暂无歌词");
         int i=doc.SnapshotAt(PositionForLyrics()).Index;
-        string accuracy=doc.Instrumental?"纯音乐":doc.TimingPending?"正在匹配逐字时间":!doc.IsSynced?"无时间轴":
-             i>=0&&i<doc.Lines.Count&&doc.Lines[i].Words is {Length:>0}?"当前行有逐字时间":"行级时间 · 逐字估算";
-        return $"{doc.Provider}  ·  {accuracy}  ·  校准 {SongOffset():+0;-0;0} ms";
+        string accuracy=doc.Instrumental?Ui.T("纯音乐"):doc.TimingPending?Ui.T("正在匹配逐字时间"):!doc.IsSynced?Ui.T("无时间轴"):
+             i>=0&&i<doc.Lines.Count&&doc.Lines[i].Words is {Length:>0}?Ui.T("当前行有逐字时间"):Ui.T("行级时间 · 逐字估算");
+        return (Ui.IsEnglish?$"{doc.Provider} · {accuracy} · Offset {SongOffset():+0;-0;0} ms":$"{doc.Provider}  ·  {accuracy}  ·  校准 {SongOffset():+0;-0;0} ms");
     }
 }

@@ -19,7 +19,7 @@ internal static class SmartCloud
     {
         if(path==""){File.Delete(Consent);return;}
         if(!Path.IsPathFullyQualified(path)||path.StartsWith(@"\\")||!MediaService.IsCloudMusic(path)||!File.Exists(path))
-            throw new IOException("请选择本机的 cloudmusic.exe。");
+            throw new IOException(Ui.T("请选择本机的 cloudmusic.exe。"));
         File.WriteAllText(Consent,path);
     }
     internal static bool Reserve(DateTime now)
@@ -65,12 +65,12 @@ public sealed partial class MediaService
         {
             var plan=await Task.Run(()=>File.Exists(path)?SettingsWindow.ScanLinks(path):null,token);
             if(token.IsCancellationRequested || _stopped || SmartPath!=path || !AllowCloud)return;
-            if(plan==null){RepairNote="授权的程序已移动，请重新选择网易云。";SmartChanged?.Invoke();return;}
+            if(plan==null){RepairNote=Ui.T("授权的程序已移动，请重新选择网易云。");SmartChanged?.Invoke();return;}
             if(plan.Edits.Count==0)return;
             int count=SettingsWindow.RepairLinks(plan,path);
             if(count>0)
             {
-                RepairNote=$"已自动修复 {count} 个启动入口，下次启动生效。";
+                RepairNote=(Ui.IsEnglish?$"Repaired {count} shortcuts for next launch.":$"已自动修复 {count} 个启动入口，下次启动生效。");
                 SmartChanged?.Invoke();
             }
         }
@@ -78,7 +78,7 @@ public sealed partial class MediaService
         catch(Exception ex)
         {
             if(token.IsCancellationRequested)return;
-            RepairNote="启动入口检查未完成，请检查快捷方式权限。";
+            RepairNote=Ui.T("启动入口检查未完成，请检查快捷方式权限。");
             AppLog.Info("Smart links "+ex.GetType().Name);
             SmartChanged?.Invoke();
         }
@@ -129,13 +129,13 @@ public sealed partial class MediaService
         if(_stopped || !AllowCloud || !NetEaseFallbackEnabled || SmartPath=="" || smartChecking ||
             Environment.GetEnvironmentVariable("LUME_USE_EXISTING_CDP")=="0")return;
         InspectLinks(pid);
-        if(pid==0){smartSeen=0;Note("等待网易云启动。");return;}
+        if(pid==0){smartSeen=0;Note(Ui.T("等待网易云启动。"));return;}
         if(!string.Equals(SmartPath,path,StringComparison.OrdinalIgnoreCase))
-        {Note("运行路径与授权不符。请关闭后重新授权。");return;}
-        if(NetEaseCdpBridge.Shared.Ready){Note("精确同步通道已连接。");return;}
-        if(playing){Note("正在播放，保留本次播放，下次启动再检查。");return;}
-        if(clock){Note("系统已提供进度，无需重启。");return;}
-        if(!available){Note("等待系统确认播放状态，不自动重启。");return;}
+        {Note(Ui.T("运行路径与授权不符。请关闭后重新授权。"));return;}
+        if(NetEaseCdpBridge.Shared.Ready){Note(Ui.T("精确同步通道已连接。"));return;}
+        if(playing){Note(Ui.T("正在播放，保留本次播放，下次启动再检查。"));return;}
+        if(clock){Note(Ui.T("系统已提供进度，无需重启。"));return;}
+        if(!available){Note(Ui.T("等待系统确认播放状态，不自动重启。"));return;}
         if(smartSeen==pid)return;
         smartChecking=true;
         var token=smartStop.Token;
@@ -148,10 +148,10 @@ public sealed partial class MediaService
             long stamp=proc.StartTime.ToUniversalTime().Ticks;
             if(stamp==smartAttempt || Interlocked.Read(ref smartPlaying)>=stamp ||
                 (DateTime.UtcNow.Ticks-stamp)>TimeSpan.TicksPerSecond*30)
-            {Note("保留现有会话，下次启动再检查。");return;}
-            Note("正在确认网易云是否空闲…");
+            {Note(Ui.T("保留现有会话，下次启动再检查。"));return;}
+            Note(Ui.T("正在确认网易云是否空闲…"));
             if(!await SmartCloud.ConfirmIdle(()=>SilentStart(proc,stamp,token),token))
-            {if(!token.IsCancellationRequested)Note("未满足安全重启条件，保留本次会话。");return;}
+            {if(!token.IsCancellationRequested)Note(Ui.T("未满足安全重启条件，保留本次会话。"));return;}
             if(_stopped || !AllowCloud || token.IsCancellationRequested)return;
             smartAttempt=stamp;
             var result=await CloudRestart.Run(exe,text=>{if(!token.IsCancellationRequested)Note(text);},
@@ -160,7 +160,7 @@ public sealed partial class MediaService
             if(!token.IsCancellationRequested)Note(result.Message);
         }
         catch(OperationCanceledException){}
-        catch(Exception ex){AppLog.Info("Smart sync "+ex.GetType().Name);if(!token.IsCancellationRequested)Note("无法安全确认网易云状态，已跳过。");}
+        catch(Exception ex){AppLog.Info("Smart sync "+ex.GetType().Name);if(!token.IsCancellationRequested)Note(Ui.T("无法安全确认网易云状态，已跳过。"));}
         finally{smartChecking=false;}
     }
 }

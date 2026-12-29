@@ -74,8 +74,10 @@
      <CheckBox x:Name="Launch" Content="完成后启动 Foxdrop" IsChecked="True"/>
     </UniformGrid>
     <Separator Background="{DynamicResource Line}" Margin="0,4,0,14"/>
-    <TextBlock Text="安装位置" Foreground="{DynamicResource Muted}" FontSize="12"/>
-    <TextBlock x:Name="Folder" FontSize="13" Margin="0,5,0,0" TextTrimming="CharacterEllipsis"/>
+    <DockPanel>
+    <Button x:Name="ChooseFolder" Content="选择位置…" DockPanel.Dock="Right" Padding="12,0" Height="32" Visibility="Collapsed"/>
+    <StackPanel><TextBlock Text="安装位置" Foreground="{DynamicResource Muted}" FontSize="12"/>
+    <TextBlock x:Name="Folder" FontSize="13" Margin="0,5,0,0" TextTrimming="CharacterEllipsis"/></StackPanel></DockPanel>
    </StackPanel>
    <ProgressBar x:Name="Busy" Height="4" Margin="0,20,0,0" IsIndeterminate="True" Background="{DynamicResource HoverInk}" BorderThickness="0" Visibility="Collapsed" Foreground="{DynamicResource Accent}"/>
    <TextBlock x:Name="Status" TextWrapping="Wrap" Visibility="Collapsed" Margin="0,14,0,0" Foreground="{DynamicResource Muted}"/>

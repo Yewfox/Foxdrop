@@ -11,8 +11,8 @@
     <RootNamespace>Lume</RootNamespace>
     <ApplicationIcon>Assets\foxdrop.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Version>2.0.2</Version>
-    <FileVersion>2.0.2.0</FileVersion>
+    <Version>2.0.3</Version>
+    <FileVersion>2.0.3.0</FileVersion>
     <Product>Foxdrop</Product>
     <Company>Yewfox</Company>
     <Authors>Yewfox</Authors>
@@ -24,6 +24,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="English.json" LogicalName="Foxdrop.English"/>
     <PackageReference Include="NAudio.Core" Version="2.2.1" />
     <EmbeddedResource Include="../../schemas/config-v4.json" LogicalName="Foxdrop.ConfigV4"/>
     <EmbeddedResource Include="../../schemas/config-v3.json" LogicalName="Foxdrop.ConfigV3"/>
@@ -45,5 +46,14 @@
   </ItemGroup>
   <ItemGroup><Compile Remove="Interop/NativeScreenCapture.cs" /></ItemGroup>
   <ItemGroup>
+    <Compile Include="../Lume.Setup/Program.cs" Link="Installer.cs"/>
+    <EmbeddedResource Include="Native/LumeAcrylic.dll" LogicalName="Payload.LumeAcrylic.dll"/>
+    <EmbeddedResource Include="Native/client_runtime.js" LogicalName="Payload.client_runtime.js"/>
+    <EmbeddedResource Include="$(BaseIntermediateOutputPath)FoxdropCleanup.exe" LogicalName="Payload.Cleanup.exe"/>
   </ItemGroup>
+  <PropertyGroup><DefineConstants>$(DefineConstants);UNIFIED_SETUP</DefineConstants></PropertyGroup>
+  <Target Name="BuildCleanup" BeforeTargets="PrepareForBuild" Inputs="../Cleanup.cs" Outputs="$(BaseIntermediateOutputPath)FoxdropCleanup.exe">
+    <MakeDir Directories="$(BaseIntermediateOutputPath)"/>
+    <Exec Command="&quot;$(WINDIR)\Microsoft.NET\Framework64\v4.0.30319\csc.exe&quot; /nologo /target:winexe /platform:x64 /optimize+ /out:&quot;$(BaseIntermediateOutputPath)FoxdropCleanup.exe&quot; ..\Cleanup.cs" />
+  </Target>
 </Project>

@@ -43,11 +43,11 @@ public partial class MainWindow
         HwndSource.FromHwnd(_hwnd)?.RemoveHook(TransportHook);
     }
     private string KeyStatus()=>Enumerable.Range(0,3).Any(i=>_registered[i]!=_settings.TransportKeys[i])
-        ?"有快捷键已被占用，请重新设置。":"";
+        ?Ui.T("有快捷键已被占用，请重新设置。"):"";
     private string ChangeTransportKey(int slot,int code)
     {
         if(code!=0 && Enumerable.Range(0,3).Any(i=>slot!=i && _settings.TransportKeys[i]==code))
-            return "这个组合已分配给其他播放操作。";
+            return Ui.T("这个组合已分配给其他播放操作。");
         int old=_registered[slot];
         if(old!=code)
         {
@@ -56,7 +56,7 @@ public partial class MainWindow
             if(!RegisterTransport(slot,code))
             {
                 RegisterTransport(slot,old);
-                return "该组合已被占用或系统不支持，请换一个。";
+                return Ui.T("该组合已被占用或系统不支持，请换一个。");
             }
         }
         _settings.TransportKeys[slot]=code;
@@ -119,15 +119,15 @@ public partial class SettingsWindow
             int code=_settings.TransportKeys[i];
             var mods=(ModifierKeys)(code>>8);
             string prefix=new ModifierKeysConverter().ConvertToString(mods)??"";
-            buttons[i].Content=code==0?"未设置":(prefix.Length>0?prefix+" + ":"")+KeyInterop.KeyFromVirtualKey(code&255);
+            buttons[i].Content=code==0?Ui.T("未设置"):(prefix.Length>0?prefix+" + ":"")+KeyInterop.KeyFromVirtualKey(code&255);
         }
     }
     private void BeginRecording(object sender,RoutedEventArgs e)
     {
         EndRecording();
         _recording=sender==KeyPlay?0:sender==KeyPrevious?1:2;
-        ((Button)sender).Content="按下组合键…";
-        KeyNotice.Text="Esc 取消，退格键清除。";
+        ((Button)sender).Content=Ui.T("按下组合键…");
+        KeyNotice.Text=Ui.T("Esc 取消，退格键清除。");
     }
     internal void RecordCode(int code)
     {
@@ -146,7 +146,7 @@ public partial class SettingsWindow
         if(vk==0 || ((Keyboard.Modifiers&(ModifierKeys.Control|ModifierKeys.Alt|ModifierKeys.Windows))==0 &&
             key is not (>=Key.F1 and <=Key.F24) && key is not (Key.MediaPlayPause or Key.MediaPreviousTrack or Key.MediaNextTrack)))
         {
-            KeyNotice.Text="请加上 Ctrl、Alt 或 Win，也可以使用功能键。";
+            KeyNotice.Text=Ui.T("请加上 Ctrl、Alt 或 Win，也可以使用功能键。");
             return true;
         }
         RecordCode(((int)Keyboard.Modifiers<<8)|vk);

@@ -13,7 +13,7 @@ public partial class SettingsWindow{
     void BuildEditor(StackPanel row){
         var styles=new WrapPanel();
         foreach(var kind in Enum.GetValues<WidgetLayout>()){
-            var label=kind==WidgetLayout.Glass?"玻璃卡片":kind==WidgetLayout.Capsule?"轻量胶囊":"无边界";
+            var label=kind==WidgetLayout.Glass?Ui.T("玻璃卡片"):kind==WidgetLayout.Capsule?Ui.T("轻量胶囊"):Ui.T("无边界");
             styles.Children.Add(HubButton(label,()=>{SaveLayout();_settings.Layout=kind;LoadFromSettings();PaintEditor();Notify();}));
         }
         row.Children.Add(styles);
@@ -23,10 +23,10 @@ public partial class SettingsWindow{
         var bar=new WrapPanel();row.Children.Add(bar);
         void Do(string label,Action action)=>bar.Children.Add(HubButton(label,action));
         void FileAction(string tag)=>ThemeAction(new Button{Tag=tag},new RoutedEventArgs());
-        Do("撤销",()=>{if(designUndo.TryPop(out var json)){JsonSerializer.Deserialize<Skin>(json)!.Apply(_settings);LoadFromSettings();PaintEditor();Notify();}});
-        Do("复位",()=>{SaveLayout();foreach(var p in WidgetSettings.Parts)_settings.SetShift(p,0,0);PaintEditor();Notify();});
-        Do("导入",()=>{SaveLayout();FileAction("open");SyncHub();designStatus.Text=ThemeState.Text;});
-        Do("导出",()=>FileAction("save"));
+        Do(Ui.T("撤销"),()=>{if(designUndo.TryPop(out var json)){JsonSerializer.Deserialize<Skin>(json)!.Apply(_settings);LoadFromSettings();PaintEditor();Notify();}});
+        Do(Ui.T("复位"),()=>{SaveLayout();foreach(var p in WidgetSettings.Parts)_settings.SetShift(p,0,0);PaintEditor();Notify();});
+        Do(Ui.T("导入"),()=>{SaveLayout();FileAction("open");SyncHub();designStatus.Text=ThemeState.Text;});
+        Do(Ui.T("导出"),()=>FileAction("save"));
         designStatus.SetResourceReference(ForegroundProperty,"Muted");row.Children.Add(designStatus);
     }
     void SaveLayout(){if(designUndo.Count>39)designUndo.Clear();designUndo.Push(JsonSerializer.Serialize(Skin.Read(_settings)));}
@@ -62,10 +62,10 @@ public partial class SettingsWindow{
             b.LostMouseCapture+=(_,_)=>Notify();
         }
         double tile=card?66:pill?48:54;
-        Piece("Disc","唱片",reverse?w-tile-(card?14:10):card?14:10,card?19:pill?10:7,tile,tile);
-        Piece("Title","歌名",start,card?11:8,tw,19);
-        Piece("Artist","歌手",start,card?34:28,tw,16);
-        Piece("Seek","进度",h==90?10:start,(card?58:pill?51:74)-6,h==90?w-20:tw,13);
+        Piece("Disc",Ui.T("唱片"),reverse?w-tile-(card?14:10):card?14:10,card?19:pill?10:7,tile,tile);
+        Piece("Title",Ui.T("歌名"),start,card?11:8,tw,19);
+        Piece("Artist",Ui.T("歌手"),start,card?34:28,tw,16);
+        Piece("Seek",Ui.T("进度"),h==90?10:start,(card?58:pill?51:74)-6,h==90?w-20:tw,13);
         Piece("Keys","◀    Ⅱ    ▶",card?start+tw/2-47:reverse?w-177:w-111,card?69:20,94,26);
     }
 }

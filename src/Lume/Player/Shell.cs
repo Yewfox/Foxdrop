@@ -32,21 +32,21 @@ public partial class MainWindow
 
         MenuItem Item(string header, Action action, bool checkedState = false)
         {
-            var item = new MenuItem { Header = header, Style = itemStyle, IsCheckable = false, IsChecked = checkedState };
+            var item = new MenuItem { Header = Ui.T(header), Style = itemStyle, IsCheckable = false, IsChecked = checkedState };
             item.Click += (_, _) => action();
             return item;
         }
 
-        var customize = Item("自定义挂件…", OpenSettings);
+        var customize = Item(Ui.T("自定义挂件…"), OpenSettings);
         customize.FontWeight = FontWeights.SemiBold;
-        _menuDockLyrics = Item("显示任务栏歌词", ToggleDockLyrics, _settings.DockLyricsEnabled && _settings.LyricsEnabled);
-        _menuRefreshLyrics = Item("重新获取歌词", () => { if (_track is not null) _ = LoadLyricsForTrackAsync(_track, true); });
-        _menuHide = Item("收起到托盘", HideToTray);
-        _menuTopmost = Item("始终置顶", ToggleTopmost, _settings.Topmost);
-        _menuDesktopLayer = Item("显示在桌面层", () => ApplyWindowLayer(false), !_settings.Topmost);
-        _menuLocked = Item("锁定位置", ToggleLocked, _settings.Locked);
-        _menuStartup = Item("开机自启", ToggleStartup, _settings.RunAtStartup);
-        var exit = Item("退出 Foxdrop", ExitApplication);
+        _menuDockLyrics = Item(Ui.T("显示任务栏歌词"), ToggleDockLyrics, _settings.DockLyricsEnabled && _settings.LyricsEnabled);
+        _menuRefreshLyrics = Item(Ui.T("重新获取歌词"), () => { if (_track is not null) _ = LoadLyricsForTrackAsync(_track, true); });
+        _menuHide = Item(Ui.T("收起到托盘"), HideToTray);
+        _menuTopmost = Item(Ui.T("始终置顶"), ToggleTopmost, _settings.Topmost);
+        _menuDesktopLayer = Item(Ui.T("显示在桌面层"), () => ApplyWindowLayer(false), !_settings.Topmost);
+        _menuLocked = Item(Ui.T("锁定位置"), ToggleLocked, _settings.Locked);
+        _menuStartup = Item(Ui.T("开机自启"), ToggleStartup, _settings.RunAtStartup);
+        var exit = Item(Ui.T("退出 Foxdrop"), ExitApplication);
         menu.Items.Add(customize);
         menu.Items.Add(Item("功能中心",()=>{OpenSettings();if(_settingsWindow!=null)_settingsWindow.Nav14.IsChecked=true;}));
         void QuickAction(string caption,string code,Func<bool> enabled){
@@ -54,16 +54,16 @@ public partial class MainWindow
             item.Visibility=enabled()?Visibility.Visible:Visibility.Collapsed;
             menu.Items.Add(item);menu.Opened+=(_,_)=>item.Visibility=enabled()?Visibility.Visible:Visibility.Collapsed;
         }
-        QuickAction("添加时间书签","mark",()=>_settings.StudioMark);
-        QuickAction("收藏当前歌词","star",()=>_settings.StudioFavorite);
-        QuickAction("保存歌词分享卡","card",()=>_settings.StudioCard);
-        QuickAction("循环 · 设为起点 A","a",()=>_settings.StudioLoop);
-        QuickAction("循环 · 设为终点 B","b",()=>_settings.StudioLoop&&loopA>=0);
-        QuickAction("结束循环","end",()=>loopB>0);
-        QuickAction("启动渐弱计时","timer",()=>_settings.StudioTimer&&sleepEnd==0);
+        QuickAction(Ui.T("添加时间书签"),"mark",()=>_settings.StudioMark);
+        QuickAction(Ui.T("收藏当前歌词"),"star",()=>_settings.StudioFavorite);
+        QuickAction(Ui.T("保存歌词分享卡"),"card",()=>_settings.StudioCard);
+        QuickAction(Ui.T("循环 · 设为起点 A"),"a",()=>_settings.StudioLoop);
+        QuickAction(Ui.T("循环 · 设为终点 B"),"b",()=>_settings.StudioLoop&&loopA>=0);
+        QuickAction(Ui.T("结束循环"),"end",()=>loopB>0);
+        QuickAction(Ui.T("启动渐弱计时"),"timer",()=>_settings.StudioTimer&&sleepEnd==0);
         QuickAction("取消计时","cancel",()=>sleepEnd!=0);
-        menu.Items.Add(Item("关于 Foxdrop",OpenAbout));
-        _discMenu=Item("收起为唱片",()=>SetDiscMode(!_discMode));
+        menu.Items.Add(Item(Ui.T("关于 Foxdrop"),OpenAbout));
+        _discMenu=Item(Ui.T("收起为唱片"),()=>SetDiscMode(!_discMode));
         menu.Items.Add(_discMenu);
         menu.Items.Add(_menuDockLyrics);
         menu.Items.Add(_menuRefreshLyrics);
