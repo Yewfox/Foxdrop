@@ -8,7 +8,7 @@
 
 <img src="docs/images/player.png" width="720" alt="Foxdrop · Midnight Signal">
 
-[**下载安装包**](https://github.com/Yewfox/Foxdrop/releases/latest/download/Foxdrop-Setup.exe)　·　[全部版本](https://github.com/Yewfox/Foxdrop/releases)
+[官方网站](https://foxdrop.yewfox.cloud/)　·　[**下载安装包**](https://github.com/Yewfox/Foxdrop/releases/latest/download/Foxdrop-Setup.exe)　·　[全部版本](https://github.com/Yewfox/Foxdrop/releases)
 
 Windows 11 x64　·　MIT　·　Yewfox
 

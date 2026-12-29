@@ -8,7 +8,7 @@ A small player for Windows 11 that lives alongside your music apps.
 
 <img src="docs/images/player.png" width="720" alt="Foxdrop · Midnight Signal">
 
-[**Download installer**](https://github.com/Yewfox/Foxdrop/releases/latest/download/Foxdrop-Setup.exe)　·　[All releases](https://github.com/Yewfox/Foxdrop/releases)
+[Official website](https://foxdrop.yewfox.cloud/)　·　[**Download installer**](https://github.com/Yewfox/Foxdrop/releases/latest/download/Foxdrop-Setup.exe)　·　[All releases](https://github.com/Yewfox/Foxdrop/releases)
 
 Windows 11 x64　·　MIT　·　Yewfox
 
