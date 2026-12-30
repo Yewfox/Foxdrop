@@ -50,8 +50,9 @@
   </Window.Resources>
 
   <!-- 452 × 156 window: 26 DIP transparent breathing room for the soft shadow, 400 × 104 glass. -->
+  <Canvas>
   <Grid x:Name="Root" HorizontalAlignment="Left" VerticalAlignment="Top" Width="452" Height="156" Background="{x:Null}" MouseMove="Root_MouseMove">
-    <Grid.LayoutTransform><ScaleTransform x:Name="WidgetZoom"/></Grid.LayoutTransform>
+    <Grid.RenderTransform><ScaleTransform x:Name="WidgetZoom"/></Grid.RenderTransform>
     <!-- Cached baked soft shadow. No WPF DropShadowEffect is evaluated per live frame. -->
     <Image x:Name="ShadowImage" Width="452" Height="156" Stretch="Fill" IsHitTestVisible="False" Visibility="Collapsed"
            RenderOptions.BitmapScalingMode="HighQuality" />
@@ -385,4 +386,5 @@
       </Grid>
     </Grid>
   </Grid>
+  </Canvas>
 </Window>

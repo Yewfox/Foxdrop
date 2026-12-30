@@ -273,8 +273,10 @@ public partial class MainWindow
         _appliedLayout=_settings.Layout;
         _appliedWidth=_settings.WidgetWidth;
         Root.Height=ShadowImage.Height=wh;
-        Height=wh*Zoom;
-        Width=ww*Zoom;
+        // Keep the transparent HWND large enough for both endpoints. Only the visual scales.
+        double envelope=Math.Max(Zoom,_settings.WidgetScale/100d);
+        Height=wh*envelope;
+        Width=ww*envelope;
         Root.Width = ww;
         ShadowImage.Width = ww;
         GlassHost.Width = gw;

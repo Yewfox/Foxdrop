@@ -97,7 +97,7 @@ public partial class MainWindow
         double previousRadius = _appliedRadius;
         double previousHighlight = _appliedHighlight;
         bool styleChanged = settings.Layout != _appliedLayout;
-        bool layoutChanged = styleChanged || settings.WidgetWidth != _appliedWidth || WidgetZoom.ScaleX!=Zoom;
+        bool layoutChanged = styleChanged || settings.WidgetWidth != _appliedWidth || WidgetZoom.ScaleX!=Zoom || Math.Abs(Width-Root.Width*Math.Max(Zoom,_settings.WidgetScale/100d))>1;
         if(layoutChanged && (_tucked || _edgeFold))RevealEdge(true);
         var languages=(settings.LyricOriginal,settings.LyricTranslation,settings.LyricRoman,settings.SimplifyLyrics);
         bool lyricsModeChanged = languages!=_appliedLanguages || settings.LyricsEnabled != _appliedLyricsEnabled

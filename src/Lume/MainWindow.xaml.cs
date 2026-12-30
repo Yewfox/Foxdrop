@@ -335,7 +335,7 @@ public partial class MainWindow : Window
         Loaded += OnLoaded;
         Closing += OnClosing;
         Closed += OnClosed;
-        LocationChanged += (_, _) => { if (_initialized && !_acrylicDrag) ScheduleSave(); };
+        LocationChanged += (_, _) => { if (_initialized && !_acrylicDrag && dockMotion==null && !taskCapsule) ScheduleSave(); };
         DpiChanged += (_, _) => { _dpiTimer.Stop(); _dpiTimer.Start(); };
         GlassHost.MouseLeftButtonUp += Glass_MouseLeftButtonUp;
         GlassHost.LostMouseCapture += GlassHost_LostMouseCapture;

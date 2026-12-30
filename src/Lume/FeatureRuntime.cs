@@ -198,7 +198,7 @@ public partial class MainWindow{
             try{using var proc=Process.GetProcessById((int)pid);name=proc.ProcessName;}catch{}
             SetQuiet(_settings.MeetingApps.Split([',','，',';',' '],StringSplitOptions.RemoveEmptyEntries).Any(x=>string.Equals(Path.GetFileNameWithoutExtension(x),name,StringComparison.OrdinalIgnoreCase)));
         }
-        if(taskCapsule||own||meetingHidden||_dragging||_coasting||_settings.DiscMoving||_tucked||_discMode||!IsVisible)return;
+        if(taskCapsule||dockMotion!=null||own||meetingHidden||_dragging||_coasting||_settings.DiscMoving||_tucked||_discMode||!IsVisible)return;
         if(_settings.StudioSpaces){
             try{
                 desktops??=(IDesktops)Activator.CreateInstance(Type.GetTypeFromCLSID(new Guid("AA509086-5CA9-4C25-8F95-589D3C07B48A"))!)!;
@@ -263,39 +263,50 @@ public partial class MainWindow{
     void StopDockMotion(){
         if(dockMotion!=null){Root.Tag=null;dockMotion.Cancel();dockMotion=null;}
     }
+    void MoveDockWindow(double x,double y,DpiScale dpi){
+        int px=(int)Math.Round(x*dpi.DpiScaleX),py=(int)Math.Round(y*dpi.DpiScaleY);
+        if(_hwnd==IntPtr.Zero||!NativeMethods.SetWindowPos(_hwnd,IntPtr.Zero,px,py,0,0,
+            NativeMethods.SwpNoSize|NativeMethods.SwpNoZOrder|NativeMethods.SwpNoActivate|NativeMethods.SwpNoOwnerZOrder)){
+            Left=x;Top=y;
+        }
+    }
     void GlideCapsule(bool dock,double x,double y,double scale){
         StopDockMotion();
+        _tuckTimer.Stop();
+        var dpi=VisualTreeHelper.GetDpi(this);
         double from=WidgetZoom.ScaleX, ox=Left, oy=Top;
+        if(NativeMethods.GetWindowRect(_hwnd,out var start)){
+            ox=start.Left/dpi.DpiScaleX;oy=start.Top/dpi.DpiScaleY;
+        }
         bool animate=IsVisible&&_motionEnabled&&!_settings.PowerLimited&&double.IsFinite(ox+oy);
         taskCapsule=dock;
         transitionZoom=from;
         MorphLayout(animate);
+        // Position and zoom share one monotonic curve. A resize here would queue
+        // a second HWND move and can overwrite the position from the next frame.
         void Present(double t){
-            double p=t*t*t*(10+t*(-15+6*t));
-            double swell=Math.Sin(Math.PI*t)*Math.Sin(Math.PI*t)*Math.Sin(2*Math.PI*t);
-            double z=Lerp(from,scale,p)+.05*(from-scale)*swell;
+            double p=t*t*(3-2*t);
+            double z=Lerp(from,scale,p);
             transitionZoom=t<1?z:null;
             WidgetZoom.ScaleX=WidgetZoom.ScaleY=z;
-            Width=Root.Width*z;Height=Root.Height*z;
-            double correction=Lerp(from,scale,p)-z;
-            Left=Lerp(ox,x,p)+Root.Width*.5*correction;
-            Top=Lerp(oy,y,p)+Root.Height*.5*correction;
+            MoveDockWindow(Lerp(ox,x,p),Lerp(oy,y,p),dpi);
             UpdateAcrylicHost();
             if(t>=1){
                 dockMotion=null;_backgroundInk.Invalidate();
-                if(!dock){SaveScreen();ScheduleSave();}
+                if(!dock){SaveScreen();ScheduleSave();ArmTuck();}
+                else if(Topmost)NativeMethods.KeepLyricsAboveForeground(_hwnd,checkTaskbars:true);
             }
         }
         if(!animate){Present(1);return;}
         var token=dockMotion=new System.Threading.CancellationTokenSource();
-        int duration=(dock?490:440)*100/_settings.MotionSpeed;
+        int duration=(dock?400:340)*100/_settings.MotionSpeed;
         Root.Tag=token;
         _=FrameClock.RunAsync(Root,token,duration,Math.Min(120,_settings.MotionRate),ms=>{
             if(dockMotion==token)Present(Math.Clamp(ms/(double)duration,0,1));
         });
     }
     void RestoreCapsule(){
-        if(!taskCapsule&&transitionZoom==null)return;
+        if(!taskCapsule&&(transitionZoom==null||dockMotion!=null))return;
         double z=_settings.WidgetScale/100d;
         var work=Screen.FromHandle(_hwnd).WorkingArea;
         var dpi=VisualTreeHelper.GetDpi(this);
@@ -308,28 +319,38 @@ public partial class MainWindow{
     }
     void FinishMagnet(){
         guide?.Hide();homeAt=null;
-        if(!_settings.StudioMorph||_discMode)return;
+        if(!_settings.StudioMorph||_discMode){RestoreCapsule();return;}
         var scr=Screen.FromHandle(_hwnd);
         var dpi=VisualTreeHelper.GetDpi(this);
         double bottom=scr.WorkingArea.Bottom/dpi.DpiScaleY;
-        if(Top+(GlassHost.Margin.Top+GlassHeight)*Zoom<bottom-18){RestoreCapsule();return;}
+        double edge=_liveTopDip+(GlassHost.Margin.Top+GlassHost.Height)*Zoom;
+        if(edge<bottom-(taskCapsule?6:18)&&_lastDragCursorPx.Y<scr.WorkingArea.Bottom-2*dpi.DpiScaleY){RestoreCapsule();return;}
         var bar=TaskbarLayout.Probe();
-        double z=Math.Min(.72,(bar.Bottom-bar.Top-4)/(68*dpi.DpiScaleY));
+        double z=Math.Min(_settings.WidgetScale/100d,Math.Min(.72,(bar.Bottom-bar.Top-4)/(68*dpi.DpiScaleY)));
         var taken=TaskbarPlacementSolver.Compute(bar,_settings.DockLyricsWidth);
         var gap=GlassWidth*z*dpi.DpiScaleX;
-        bool fits=false;
-        double targetX=Left;
-        if(scr.Primary&&Topmost&&bar.Usable&&z>=.52){
-            foreach(var (start,end) in new[]{(bar.ClusterRight+10,bar.TrayLeft-10),(bar.Left+20,bar.ClusterLeft-10)}){
-                var mid=(start+end)*.5;
-                if(end-start<gap||(_dockLyrics?.IsVisible==true&&taken.Visible&&mid+gap/2>taken.X&&mid-gap/2<taken.X+taken.Width))continue;
-                fits=true;targetX=(mid-gap/2)/dpi.DpiScaleX-GlassPadding*z;break;
-            }
+        if(!scr.Primary||!Topmost||!bar.Usable||z<.52){RestoreCapsule();return;}
+        // Use the nearest free span, subtracting the lyrics instead of rejecting
+        // an entire side if the middle happens to be occupied.
+        double desired=(_liveLeftDip+Root.Width*Zoom*.5)*dpi.DpiScaleX;
+        double targetX=0,best=double.PositiveInfinity;
+        void Consider(double left,double right){
+            if(right-left<gap)return;
+            var candidate=Math.Clamp(desired,left+gap/2,right-gap/2);
+            var distance=Math.Abs(candidate-desired);
+            if(distance>=best)return;
+            best=distance;
+            targetX=(candidate-gap/2)/dpi.DpiScaleX-GlassPadding*z;
         }
-        capsuleScale=fits?z:Math.Min(1,_settings.WidgetScale/100d);
-        double y=fits?(bar.Top+bar.Bottom)/2d/dpi.DpiScaleY-78*capsuleScale:bottom-115*capsuleScale;
-        if(!fits)targetX=Left+Root.Width*(Zoom-capsuleScale)/2;
-        GlideCapsule(true,targetX,y,capsuleScale);
+        foreach(var (start,end) in new[]{(bar.ClusterRight+10,bar.TrayLeft-10),(bar.Left+20,bar.ClusterLeft-10)}){
+            if(_dockLyrics?.IsVisible==true&&taken.Visible){
+                Consider(start,Math.Min(end,taken.X-10));
+                Consider(Math.Max(start,taken.X+taken.Width+10),end);
+            }else Consider(start,end);
+        }
+        if(!double.IsFinite(best)){RestoreCapsule();return;}
+        capsuleScale=z;
+        GlideCapsule(true,targetX,(bar.Top+bar.Bottom)/2d/dpi.DpiScaleY-78*z,z);
     }
     // Independently composite the pointer mask outside each lyric reveal layer.
     sealed class DodgeLayer {

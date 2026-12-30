@@ -150,7 +150,7 @@ public partial class MainWindow
         _tuckTimer.Stop();
         bool idle=_settings.Island && _settings.IslandPark && _discMode;
         _tuckTimer.Interval=TimeSpan.FromMilliseconds(idle?12000:850);
-        if(_songHidden || (!idle && !_settings.TuckDisc) || _edgeFold || _resting || _exiting || _dragging || !IsVisible || GlassHost.IsMouseOver || EdgeCatch.IsMouseOver)return;
+        if(taskCapsule || dockMotion!=null || _songHidden || (!idle && !_settings.TuckDisc) || _edgeFold || _resting || _exiting || _dragging || !IsVisible || GlassHost.IsMouseOver || EdgeCatch.IsMouseOver)return;
         _tuckTimer.Start();
     }
     private void RevealEdge(bool instant=false)
@@ -192,7 +192,7 @@ public partial class MainWindow
     }
     private void TuckIfNear()
     {
-        if(taskCapsule){_tuckTimer.Stop();return;}
+        if(taskCapsule||dockMotion!=null){_tuckTimer.Stop();return;}
         _tuckTimer.Stop();
         bool park=_settings.Island && _settings.IslandPark && _discMode;
         if(_songHidden || (!park && !_settings.TuckDisc) || _tucked || !IsVisible || _discPreview || _settings.DiscMoving || (_discMode?_fold<.999:_fold>.001) ||

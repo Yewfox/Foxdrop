@@ -30,7 +30,7 @@ public partial class MainWindow
         GlassHost.PreviewMouseWheel+=VolumeWheel;
         GlassHost.MouseEnter+=(_,_)=>SetCovered(false);
         _volumeTimeout.Tick+=(_,_)=>HideVolume();
-        _stretch.Changed+=(_,_)=>{ if(_initialized && !_exiting && !_dragging) UpdateAcrylicHost(); };
+        _stretch.Changed+=(_,_)=>{ if(_initialized && !_exiting && !_dragging && dockMotion==null) UpdateAcrylicHost(); };
     }
     private void StopDecorations()
     {

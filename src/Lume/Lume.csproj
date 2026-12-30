@@ -11,8 +11,8 @@
     <RootNamespace>Lume</RootNamespace>
     <ApplicationIcon>Assets\foxdrop.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Version>2.0.5</Version>
-    <FileVersion>2.0.5.0</FileVersion>
+    <Version>2.0.6</Version>
+    <FileVersion>2.0.6.0</FileVersion>
     <Product>Foxdrop</Product>
     <Company>Yewfox</Company>
     <Authors>Yewfox</Authors>

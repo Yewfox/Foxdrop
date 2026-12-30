@@ -87,7 +87,11 @@ public partial class MainWindow
         {
             if (Math.Sqrt(dx * dx + dy * dy) < 3.0) return;
             if (_settings.Locked) { EndPointerSession(); return; }
-            _dragging = true;StopDockMotion();
+            _dragging = true;
+            if(dockMotion!=null){
+                StopDockMotion();
+                _dragStartLeft=Left;_dragStartTop=Top;
+            }
             SetCovered(false);
             _backgroundInk.Invalidate();_lastInkProbe=_lastTravelProbe=0;
             _stretch.BeginAnimation(ScaleTransform.ScaleXProperty,null);
@@ -130,12 +134,16 @@ public partial class MainWindow
         leftDip/=Zoom;
         topDip/=Zoom;
         dpi=PlayerDpi();
-        if (_settings.EdgeSnap) SnapToScreen(ref leftDip,ref topDip,dpi);
+        // A docked drag starts below the work area. Snapping to the desktop here
+        // teleports the capsule above the taskbar on the very first mouse move.
+        bool leavingBar=taskCapsule&&!_discMode&&_dragging;
+        if (_settings.EdgeSnap&&!leavingBar) SnapToScreen(ref leftDip,ref topDip,dpi);
         if(_coasting || (_settings.TuckDisc && !_discMode && _fold<.001))
         {
-            var bounds=DragWorkArea(new System.Drawing.Point(
+            var center=new System.Drawing.Point(
                 (int)((leftDip+GlassHost.Margin.Left+GlassWidth*.5)*dpi.DpiScaleX),
-                (int)((topDip+GlassHost.Margin.Top+GlassHost.Height*.5)*dpi.DpiScaleY)));
+                (int)((topDip+GlassHost.Margin.Top+GlassHost.Height*.5)*dpi.DpiScaleY));
+            var bounds=leavingBar?System.Windows.Forms.Screen.FromPoint(center).Bounds:DragWorkArea(center);
             if(bounds.Width/dpi.DpiScaleX>=GlassWidth && bounds.Height/dpi.DpiScaleY>=GlassHost.Height)
             {
                 leftDip=Math.Clamp(leftDip+GlassHost.Margin.Left,bounds.Left/dpi.DpiScaleX,bounds.Right/dpi.DpiScaleX-GlassWidth)-GlassHost.Margin.Left;
@@ -164,7 +172,7 @@ public partial class MainWindow
         _liveTopDip = topDip;
         if (_acrylicDrag)
         {
-            if(_settings.StudioSnap&&!_coasting)SnapPlayer(ref leftDip,ref topDip,dpi);
+            if(_settings.StudioSnap&&!_coasting&&!leavingBar)SnapPlayer(ref leftDip,ref topDip,dpi);
             // Move both axes together, without changing activation or z-order.
             var scale=VisualTreeHelper.GetDpi(this);
             int x=(int)Math.Round(leftDip*scale.DpiScaleX);
@@ -197,8 +205,9 @@ public partial class MainWindow
             _acrylicDrag = false;
             SettleDrag();
             _backgroundInk.Invalidate();
-            Left = _liveLeftDip;
-            Top = _liveTopDip;
+            // The last native move can precede WPF's LocationChanged notification.
+            if(Math.Abs(Left-_liveLeftDip)>.5 || Math.Abs(Top-_liveTopDip)>.5)
+                MoveDockWindow(_liveLeftDip,_liveTopDip,VisualTreeHelper.GetDpi(this));
             FinishMagnet();if(!taskCapsule&&dockMotion==null)SaveScreen();ProbeTravel(true);
             if(!_settings.StudioSnap&&!_settings.StudioMorph&&StartGlide()) { _hasPointerGlass=false;_pointerInside=false;ConcealSettingsAffordance();return; }
             _settings.DisplayHz=LumeMonitorRate(_hwnd);
