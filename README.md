@@ -4,13 +4,13 @@
 
 **English** · [简体中文](README.zh-CN.md)
 
-A small player for Windows 11 that lives alongside your music apps.
+A small player for Windows 10 / 11 that lives alongside your music apps.
 
 <img src="docs/images/player.png" width="720" alt="Foxdrop · Midnight Signal">
 
-[Official website](https://foxdrop.yewfox.cloud/)　·　[**Download installer**](https://github.com/Yewfox/Foxdrop/releases/latest/download/Foxdrop-Setup.exe)　·　[All releases](https://github.com/Yewfox/Foxdrop/releases)
+[Official website](https://foxdrop.yewfox.cloud/)　·　[**Windows 11**](https://github.com/Yewfox/Foxdrop/releases/latest/download/Foxdrop-Setup.exe)　·　[**Windows 10**](https://github.com/Yewfox/Foxdrop/releases/latest/download/Foxdrop-Setup-Win10.exe)　·　[All releases](https://github.com/Yewfox/Foxdrop/releases)
 
-Windows 11 x64　·　MIT　·　Yewfox
+Windows 10 / 11 x64　·　MIT　·　Yewfox
 
 </div>
 
@@ -26,7 +26,7 @@ Windows 11 x64　·　MIT　·　Yewfox
 
 ## Get started
 
-1. Download and run **Foxdrop-Setup.exe**. The .NET runtime is included.
+1. Download and run **Foxdrop-Setup.exe** (Win11) / **Foxdrop-Setup-Win10.exe** (Win10). The .NET runtime is included.
 2. For an installation, choose a parent folder with **Browse**. Setup creates **Foxdrop Open** there. Run a newer installer to update in place.
 3. Play music in a supported app. Right-click the tray icon to open **Settings** and switch between English and 简体中文.
 
@@ -43,3 +43,7 @@ Optional precise sync for NetEase may modify launch shortcuts and open local deb
 Install the .NET 8 SDK, Visual Studio 2022 Build Tools with Desktop development with C++, and Windows SDK 10.0.22621 or later. Run `.\build.ps1` in PowerShell to build the native library, run checks and produce `dist\Foxdrop-Setup.exe`.
 
 [MIT](LICENSE) © Yewfox · [Third-party notices](THIRD-PARTY-NOTICES.md)
+
+### Windows 10 compatibility
+
+Windows 10 version 2004 or newer, x64. We recommend 22H2 and a horizontal bottom taskbar. Visual effects follow the player session level and transients. Windows 11 keeps per-process spectrum analysis. Run ./build-win10.ps1 for the Windows 10 installer. Both open-source editions update manually via GitHub.

@@ -28,6 +28,26 @@ internal sealed class BeatSpectrum : IDisposable
     [DllImport("LumeAcrylic.dll",CallingConvention=CallingConvention.Cdecl,CharSet=CharSet.Unicode,ExactSpelling=true)]
     private static extern int LumeProcessAudio(string app,SafeWaitHandle stop,Packet receive);
 
+    [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+    private delegate void Peak(float level);
+    [DllImport("LumeAcrylic.dll",CallingConvention=CallingConvention.Cdecl,CharSet=CharSet.Unicode,ExactSpelling=true)]
+    private static extern int LumePlayerMeter(string app,SafeWaitHandle stop,Peak receive);
+    // Win10 has session meters, but no per-tree PCM. Animate the actual envelope only.
+    private void Meter(float peak)
+    {
+        lock(levels)
+        {
+            var level=Math.Clamp(peak,0,1);
+            float attack=Math.Max(0,level-lowEnvelope);
+            lowEnvelope+=(level-lowEnvelope)*(level>lowEnvelope?.64f:.16f);
+            pulse=Math.Max(pulse*.78f,Math.Min(1,attack*1.55f));
+            highEnvelope=lowEnvelope;
+            glintEnvelope=pulse;
+            for(int i=0;i<Bands;i++)
+                levels[i]+=(lowEnvelope-levels[i])*(.85f-.09f*i);
+            stamp=Environment.TickCount64;
+        }
+    }
     private BeatSpectrum()
     {
         App="offline";
@@ -42,7 +62,7 @@ internal sealed class BeatSpectrum : IDisposable
     {
         try
         {
-            int hr=LumeProcessAudio(App,stop.SafeWaitHandle,Samples);
+            int hr=WindowsEdition.Is10?LumePlayerMeter(App,stop.SafeWaitHandle,Meter):LumeProcessAudio(App,stop.SafeWaitHandle,Samples);
             if(hr<0)AppLog.Info($"Player audio unavailable: {App} 0x{hr:X8}");
         }
         catch(Exception e){AppLog.Info($"Audio capture: {e.GetType().Name}");}

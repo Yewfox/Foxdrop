@@ -4,13 +4,13 @@
 
 [English](README.md) · **简体中文**
 
-一枚轻巧的 Windows 11 桌面播放器，跟着你正在听的歌一起动。
+一枚轻巧的 Windows 10 / 11 桌面播放器，跟着你正在听的歌一起动。
 
 <img src="docs/images/player.png" width="720" alt="Foxdrop · Midnight Signal">
 
-[官方网站](https://foxdrop.yewfox.cloud/)　·　[**下载安装包**](https://github.com/Yewfox/Foxdrop/releases/latest/download/Foxdrop-Setup.exe)　·　[全部版本](https://github.com/Yewfox/Foxdrop/releases)
+[官方网站](https://foxdrop.yewfox.cloud/)　·　[**Windows 11**](https://github.com/Yewfox/Foxdrop/releases/latest/download/Foxdrop-Setup.exe)　·　[**Windows 10**](https://github.com/Yewfox/Foxdrop/releases/latest/download/Foxdrop-Setup-Win10.exe)　·　[全部版本](https://github.com/Yewfox/Foxdrop/releases)
 
-Windows 11 x64　·　MIT　·　Yewfox
+Windows 10 / 11 x64　·　MIT　·　Yewfox
 
 </div>
 
@@ -26,7 +26,7 @@ Windows 11 x64　·　MIT　·　Yewfox
 
 ## 开始使用
 
-1. 下载并运行 **Foxdrop-Setup.exe**。安装包已包含运行时。
+1. 下载并运行 **Foxdrop-Setup.exe** (Win11) / **Foxdrop-Setup-Win10.exe** (Win10)。安装包已包含运行时。
 2. 首次安装点击「浏览」选择父目录，程序会放在其中的 **Foxdrop Open** 文件夹。以后运行新版安装包即可原位升级。
 3. 用音乐软件播放歌曲，右键托盘图标打开设置，可切换 English 和简体中文。
 
@@ -48,3 +48,7 @@ Windows 11 x64　·　MIT　·　Yewfox
 项目代码采用 [MIT](LICENSE)，作者 Yewfox。原生背景组件基于 ALTaleX 的 [Win32Acrylic](https://github.com/ALTaleX-CZ/Win32Acrylic)，保留[原始许可](native/Win32Acrylic/LICENCE.txt)。音频依赖 NAudio.Core 由 NuGet 还原，适用其自身许可证。
 
 [第三方声明](THIRD-PARTY-NOTICES.md)
+
+### Windows 10 兼容性
+
+支持 Windows 10 2004 及以上 x64，推荐 22H2。使用底部横向任务栏。律动使用当前播放器的会话音量和起音变化，不能独立区分高低频。Windows 11 保留逐进程频谱分析。用 ./build-win10.ps1 构建 Windows 10 安装包。两个开源版本均通过 GitHub 手动升级。

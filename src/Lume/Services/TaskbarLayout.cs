@@ -50,6 +50,7 @@ internal static class TaskbarLayout
             int h = rect.Bottom - rect.Top;
             int screenH = NativeMethods.GetSystemMetrics(1);
             // Auto-hidden taskbars slide off screen; do not float a replacement above the desktop.
+            if (WindowsEdition.Is10 && (h >= w || rect.Top <= 0)) return TaskbarMetrics.Unavailable;
             if (w < 200 || h < 20 || rect.Bottom <= 0 || rect.Top >= screenH - 2) return TaskbarMetrics.Unavailable;
 
             uint dpi = NativeMethods.GetDpiForWindow(taskbar);
@@ -122,6 +123,7 @@ internal static class TaskbarLayout
                 int l = (int)Math.Round(r.Left), rt = (int)Math.Round(r.Right);
                 int cy = (int)Math.Round(r.Top + r.Height / 2.0);
                 if (cy < rect.Top - 2 || cy > rect.Bottom + 2 || l < rect.Left - 2 || rt > rect.Right + 2) continue;
+                if (WindowsEdition.Is10 && (l >= trayLeft || rt > trayLeft + 2)) continue;
                 if (id == "SystemTrayIcon")
                 {
                     trayLeft = Math.Min(trayLeft, l);
@@ -150,6 +152,12 @@ internal static class TaskbarLayout
                 right = rect.Left + (int)Math.Round((rect.Right - rect.Left) * 0.64);
             }
         }
+        // Classic Explorer reserves search, Start and pinned apps at the left.
+        if (WindowsEdition.Is10)
+        {
+            left = rect.Left;
+            right = Math.Max(right,rect.Left + (int)(360 * scale));
+        }
         left = Math.Clamp(left, rect.Left, rect.Right);
         right = Math.Clamp(right, left, Math.Max(left, trayLeft));
         trayLeft = Math.Clamp(trayLeft, Math.Min(rect.Right, left + 80), rect.Right);
@@ -159,7 +167,7 @@ internal static class TaskbarLayout
         _trayLeft = trayLeft;
         _clusterKey = key;
         _hasCluster = true;
-        _centered = hasStartRect && startRectLeft > rect.Left + (rect.Right - rect.Left) * 0.20;
+        _centered = !WindowsEdition.Is10 && hasStartRect && startRectLeft > rect.Left + (rect.Right - rect.Left) * 0.20;
         _startLeftOffset = _centered ? left - startRectLeft : 0;
         _clusterRightOffset = _centered ? right - startRectRight : 0;
     }

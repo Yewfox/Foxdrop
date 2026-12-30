@@ -108,3 +108,60 @@ extern "C" __declspec(dllexport) HRESULT LumeProcessAudio(const wchar_t* exe,HAN
     CoUninitialize();
     return result;
 }
+
+#include <audiopolicy.h>
+#include <endpointvolume.h>
+using MeterCallback=void(__cdecl*)(float);
+static HRESULT MeterLoop(const wchar_t* exe,HANDLE stop,MeterCallback send){
+    DWORD root=Player(exe);
+    if(!root)return E_FAIL;
+    ComPtr<IMMDeviceEnumerator> devices;
+    CHECK_AUDIO(CoCreateInstance(__uuidof(MMDeviceEnumerator),nullptr,CLSCTX_ALL,IID_PPV_ARGS(&devices)));
+    std::vector<ComPtr<IAudioMeterInformation>> meters;
+    ULONGLONG refresh=0;
+    while(WaitForSingleObject(stop,20)==WAIT_TIMEOUT){
+        if(GetTickCount64()>=refresh){
+            if(Player(exe)!=root)return E_ABORT;
+            meters.clear();
+            Handle snap{CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS,0)};
+            PROCESSENTRY32W p{sizeof(p)};
+            std::vector<std::pair<DWORD,DWORD>> tree;
+            if(Process32FirstW(snap.h,&p))do{tree.emplace_back(p.th32ProcessID,p.th32ParentProcessID);}while(Process32NextW(snap.h,&p));
+            ComPtr<IMMDeviceCollection> outputs;
+            CHECK_AUDIO(devices->EnumAudioEndpoints(eRender,DEVICE_STATE_ACTIVE,&outputs));
+            UINT n=0; CHECK_AUDIO(outputs->GetCount(&n));
+            for(UINT i=0;i<n;i++){
+                ComPtr<IMMDevice> output;
+                ComPtr<IAudioSessionManager2> manager;
+                ComPtr<IAudioSessionEnumerator> sessions;
+                int count=0;
+                if(FAILED(outputs->Item(i,&output))||FAILED(output->Activate(__uuidof(IAudioSessionManager2),CLSCTX_ALL,nullptr,(void**)manager.GetAddressOf()))||
+                   FAILED(manager->GetSessionEnumerator(&sessions))||FAILED(sessions->GetCount(&count)))continue;
+                for(int j=0;j<count;j++){
+                    ComPtr<IAudioSessionControl> session;
+                    ComPtr<IAudioSessionControl2> control;
+                    DWORD pid=0;
+                    if(FAILED(sessions->GetSession(j,&session))||FAILED(session.As(&control))||control->GetProcessId(&pid)!=S_OK)continue;
+                    for(int k=0;k<16&&pid&&pid!=root;k++){
+                        auto it=std::find_if(tree.begin(),tree.end(),[&](auto e){return e.first==pid;});
+                        pid=it==tree.end()?0:it->second;
+                    }
+                    ComPtr<IAudioMeterInformation> meter;
+                    if(pid==root&&SUCCEEDED(session.As(&meter)))meters.push_back(meter);
+                }
+            }
+            refresh=GetTickCount64()+(meters.empty()?1500:6000);
+        }
+        float peak=0,value=0;
+        for(auto& meter:meters)if(SUCCEEDED(meter->GetPeakValue(&value)))peak=std::max(peak,value);
+        send(peak);
+    }
+    return S_OK;
+}
+extern "C" __declspec(dllexport) HRESULT LumePlayerMeter(const wchar_t* exe,HANDLE stop,MeterCallback send){
+    HRESULT result=CoInitializeEx(nullptr,COINIT_MULTITHREADED);
+    if(FAILED(result))return result;
+    try{result=MeterLoop(exe,stop,send);}catch(...){result=E_FAIL;}
+    CoUninitialize();
+    return result;
+}

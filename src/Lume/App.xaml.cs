@@ -15,7 +15,7 @@ public partial class App : Application
         if(e.Args.Any(a=>a is "--verify-package" or "--install" or "--uninstall" or "/uninstall" or "/S" or "--silent")
             || (Path.GetFileNameWithoutExtension(Environment.ProcessPath)??"").StartsWith("Foxdrop-Setup",StringComparison.OrdinalIgnoreCase))
         {
-            Shutdown(Setup.Program.Run(e.Args));
+            Shutdown(WindowsEdition.AllowSetup(e.Args) ? Setup.Program.Run(e.Args) : 1150);
             return;
         }
         Services.AppLog.Initialize();

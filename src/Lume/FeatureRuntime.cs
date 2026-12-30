@@ -329,7 +329,7 @@ public partial class MainWindow{
         double z=Math.Min(_settings.WidgetScale/100d,Math.Min(.72,(bar.Bottom-bar.Top-4)/(68*dpi.DpiScaleY)));
         var taken=TaskbarPlacementSolver.Compute(bar,_settings.DockLyricsWidth);
         var gap=GlassWidth*z*dpi.DpiScaleX;
-        if(!scr.Primary||!Topmost||!bar.Usable||z<.52){RestoreCapsule();return;}
+        if(!scr.Primary||!Topmost||!bar.Usable||z<(WindowsEdition.Is10?.38:.52)){RestoreCapsule();return;}
         // Use the nearest free span, subtracting the lyrics instead of rejecting
         // an entire side if the middle happens to be occupied.
         double desired=(_liveLeftDip+Root.Width*Zoom*.5)*dpi.DpiScaleX;

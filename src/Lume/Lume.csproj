@@ -2,6 +2,8 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net8.0-windows10.0.22621.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
+    <DefineConstants Condition="'$(FoxdropTarget)' == 'Win10'">$(DefineConstants);FOXDROP_WIN10</DefineConstants>
     <UseWPF>true</UseWPF>
     <UseWindowsForms>true</UseWindowsForms>
     <Nullable>enable</Nullable>
@@ -11,8 +13,8 @@
     <RootNamespace>Lume</RootNamespace>
     <ApplicationIcon>Assets\foxdrop.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Version>2.0.6</Version>
-    <FileVersion>2.0.6.0</FileVersion>
+    <Version>2.0.7</Version>
+    <FileVersion>2.0.7.0</FileVersion>
     <Product>Foxdrop</Product>
     <Company>Yewfox</Company>
     <Authors>Yewfox</Authors>
