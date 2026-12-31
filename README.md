@@ -21,6 +21,8 @@ Windows 10 / 11 x64　·　MIT　·　Yewfox
 ## Listen without switching windows
 
 - **Control playback** through Windows media sessions. Play, pause and skip tracks, or seek when the source supports it. Collapse the player to a spinning record and hover to expand.
+- **Go full screen** from the widget menu or press F11 with the widget focused. Press M to switch between Classic and Lyrics only, and Esc to return. Choose a local picture or use the album colors.
+- **Color the visualizer** next to the artist name. Use adaptive contrast, the album palette or a custom color.
 - **Follow the words** on the desktop or taskbar. Choose fonts, spacing and motion independently. Word timing depends on the lyric source.
 - **Match the music** with cover colors, bass pulses and treble reflections. Save a favorite look as a local configuration code.
 

@@ -75,10 +75,25 @@ public partial class SettingsWindow
         SongPanel.Visibility=_settings.SongSync?Visibility.Visible:Visibility.Collapsed;
         BindSong(_song);
     }
+    private void ShowBeatColor()
+    {
+        BeatPicker.Visibility=_settings.BeatColorMode==2?Visibility.Visible:Visibility.Collapsed;
+        int rgb=_settings.BeatColor;
+        BeatHex.Text=$"#{rgb:X6}";
+        BeatChip.Background=new SolidColorBrush(Color.FromRgb((byte)(rgb>>16),(byte)(rgb>>8),(byte)rgb));
+    }
+    private void PickBeatColor(object sender,RoutedEventArgs e)
+    {
+        if(ChooseTone(_settings.BeatColor) is not int chosen)return;
+        _settings.BeatColor=chosen;
+        ShowBeatColor();
+        Notify();
+    }
     private void ChoiceChanged(object sender,SelectionChangedEventArgs e)
     {
         if(_loading || sender is not ComboBox box || box.SelectedIndex<0)return;
         if(box==BeatBox)_settings.BeatStyle=box.SelectedIndex;
+        else if(box==BeatColorBox){_settings.BeatColorMode=box.SelectedIndex;ShowBeatColor();}
         else if(box==PlayerBox)_settings.PlayerChoice=box.SelectedIndex;
         else _settings.VisibleRows=box.SelectedIndex+1;
         Notify();

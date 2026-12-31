@@ -96,7 +96,7 @@ public partial class MainWindow : Window
     private DockLyricsWindow? _dockLyrics;
     private DesktopLyricWindow? _floating;
     private bool _appliedDesktop;
-    private bool WantsLyrics => _settings.LyricsEnabled && (_settings.DockLyricsEnabled || _settings.DesktopLyrics);
+    private bool WantsLyrics => _stage != null || _settings.LyricsEnabled && (_settings.DockLyricsEnabled || _settings.DesktopLyrics);
     private int _lyricsGeneration;
     private string _lyricsKey = "";
     private int _lyricRetries;
@@ -334,6 +334,9 @@ public partial class MainWindow : Window
         SourceInitialized += OnSourceInitialized;
         Loaded += OnLoaded;
         Closing += OnClosing;
+        StageButton.ToolTip=StageLabel;
+        System.Windows.Automation.AutomationProperties.SetName(StageButton,StageLabel);
+        PreviewKeyDown+=(_,e)=>{if(e.Key==Key.F11){e.Handled=true;OpenStage();}};
         Closed += OnClosed;
         LocationChanged += (_, _) => { if (_initialized && !_acrylicDrag && dockMotion==null && !taskCapsule) ScheduleSave(); };
         DpiChanged += (_, _) => { _dpiTimer.Stop(); _dpiTimer.Start(); };
@@ -459,6 +462,7 @@ public partial class MainWindow : Window
 
     private void OnClosed(object? sender, EventArgs e)
     {
+        _stage?.Close();
         _syncPrompt?.Close();
         SystemParameters.StaticPropertyChanged -= OnThemeChanged;
         if (GlassHost.Tag is CancellationTokenSource morph) morph.Cancel();

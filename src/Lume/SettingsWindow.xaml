@@ -1408,6 +1408,18 @@
                   <ComboBoxItem Content="流动波形"/>
                   <ComboBoxItem Content="七段频谱"/>
                 </ComboBox>
+                <Grid Margin="0,4,0,12" IsEnabled="{Binding IsChecked,ElementName=BeatRingSwitch}">
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                  <TextBlock Text="律动颜色" Style="{StaticResource RowLabel}" VerticalAlignment="Center"/>
+                  <ComboBox x:Name="BeatColorBox" Grid.Column="1" Width="158" Height="34" SelectionChanged="ChoiceChanged" AutomationProperties.Name="律动颜色">
+                    <ComboBoxItem Content="智能自适应"/>
+                    <ComboBoxItem Content="专辑原色"/>
+                    <ComboBoxItem Content="自定义颜色"/>
+                  </ComboBox>
+                  <Button Grid.Column="2" x:Name="BeatPicker" Margin="8,0,0,0" Style="{StaticResource GhostButton}" Click="PickBeatColor" Visibility="Collapsed" AutomationProperties.Name="自定义颜色">
+                    <StackPanel Orientation="Horizontal"><Border x:Name="BeatChip" Width="15" Height="15" CornerRadius="7.5" BorderBrush="#40808080" BorderThickness="1" Margin="0,0,6,0"/><TextBlock x:Name="BeatHex"/></StackPanel>
+                  </Button>
+                </Grid>
                 <Grid><TextBlock Text="律动强度" Style="{StaticResource RowLabel}"/><TextBlock x:Name="GainValue" HorizontalAlignment="Right" Style="{StaticResource RowValue}"/></Grid>
                 <Slider x:Name="GainSlider" Minimum="0" Maximum="250" ValueChanged="ListeningChanged" Style="{StaticResource LumeSlider}" AutomationProperties.Name="律动强度"/>
                 <TextBlock Text="仅在展开时显示。与唱片动效共用当前播放器的音频。" TextWrapping="Wrap" FontSize="11.5" Foreground="{DynamicResource Muted}" Margin="0,2,0,6"/>

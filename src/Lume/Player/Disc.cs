@@ -131,9 +131,9 @@ public partial class MainWindow
             PointerGlow.Opacity=0;
             _pointerInside=false;
             ConcealSettingsAffordance();
-            SettingsButton.IsHitTestVisible=FoldButton.IsHitTestVisible=false;
+            StageButton.IsHitTestVisible=SettingsButton.IsHitTestVisible=FoldButton.IsHitTestVisible=false;
         }
-        else SettingsButton.IsHitTestVisible=FoldButton.IsHitTestVisible=true;
+        else StageButton.IsHitTestVisible=SettingsButton.IsHitTestVisible=FoldButton.IsHitTestVisible=true;
         CoverGroup.ToolTip=compact && !_settings.DiscHint?Ui.T("单击固定展开 · 拖动唱片移动"):null;
         UpdateChromeState();
         if (!pinning) MoveDisc(compact);

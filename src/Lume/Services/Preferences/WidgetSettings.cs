@@ -143,6 +143,8 @@ public sealed partial class WidgetSettings
     public bool LyricShade { get; set; } = true;
     public double ShadeLevel { get; set; } = 72;
     public int BeatStyle { get; set; }
+    public int BeatColorMode { get; set; }
+    public int BeatColor { get; set; } = 0xF4B679;
     // Window state
     public bool DiscOnRight { get; set; }
     public double? Left { get; set; }
@@ -390,6 +392,8 @@ public sealed partial class WidgetSettings
         BeatGain=Math.Clamp(BeatGain,0,250);
         ShadeLevel=Math.Clamp(ShadeLevel,0,100);
         BeatStyle=Math.Clamp(BeatStyle,0,2);
+        BeatColorMode=Math.Clamp(BeatColorMode,0,2);
+        BeatColor=Math.Clamp(BeatColor,0,0xffffff);
         if(!LyricTranslation && !LyricRoman)LyricOriginal=true;
         PlayerChoice=Math.Clamp(PlayerChoice,0,2);
         VisibleRows=Math.Clamp(VisibleRows,1,7);

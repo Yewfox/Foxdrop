@@ -14,6 +14,25 @@ internal sealed class CoverCache
     private BitmapSource? latest;
     private int decodeWidth;
     private bool enabled=true;
+    // Preserve compressed sources for full-screen decoding without inflating widget thumbnails.
+    readonly Queue<(WeakReference<BitmapSource> Thumbnail,byte[] Bytes)> originals=new();
+    long sourceBytes;
+    internal byte[]? Original(BitmapSource thumbnail)
+    {
+        foreach(var entry in originals)
+            if(entry.Thumbnail.TryGetTarget(out var target) && ReferenceEquals(target,thumbnail))
+                return entry.Bytes;
+        return null;
+    }
+    void KeepSource(BitmapSource thumbnail,byte[] data)
+    {
+        if(!enabled){originals.Clear();sourceBytes=0;}
+        originals.Enqueue((new(thumbnail),data));
+        sourceBytes+=data.Length;
+        while(originals.Count>1 && (sourceBytes>8*1024*1024 || originals.Count>16))
+            sourceBytes-=originals.Dequeue().Bytes.Length;
+    }
+
 
     internal bool Enabled
     {
@@ -21,7 +40,7 @@ internal sealed class CoverCache
         set{
             if(enabled==value)return;
             enabled=value;
-            if(!value){items.Clear();bytes=0;digest=null;latest=null;}
+            if(!value){originals.Clear();sourceBytes=0;items.Clear();bytes=0;digest=null;latest=null;}
         }
     }
     static long Size(BitmapSource art)=>(long)art.PixelWidth*art.PixelHeight*4;
@@ -63,6 +82,7 @@ internal sealed class CoverCache
         // Do not retain the compressed stream or its decoder in the UI or cache.
         var art=new WriteableBitmap(image);
         art.Freeze();
+        KeepSource(art,data);
         if(enabled && art.PixelHeight<=512){
             digest=hash.ToArray();latest=art;decodeWidth=width;
         }

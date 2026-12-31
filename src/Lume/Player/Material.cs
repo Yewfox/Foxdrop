@@ -42,7 +42,7 @@ public partial class MainWindow
         ElapsedText.Foreground = _inkSecondaryBrush;
         DurationText.Foreground = _inkSecondaryBrush;
         DurationText.Opacity = 0.76;
-        SettingsButton.Foreground = FoldButton.Foreground = _inkSecondaryBrush;
+        StageButton.Foreground = SettingsButton.Foreground = FoldButton.Foreground = _inkSecondaryBrush;
         PrevButton.Foreground = _inkSecondaryBrush;
         NextButton.Foreground = _inkSecondaryBrush;
         PlayButton.Foreground = _inkBrush;

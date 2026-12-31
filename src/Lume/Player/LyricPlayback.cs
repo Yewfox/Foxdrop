@@ -43,7 +43,7 @@ public partial class MainWindow
         {
             _dockLyrics = new DockLyricsWindow(_settings);
             _dockLyrics.PreviewMouseWheel+=ReviewWheel;
-            _dockLyrics.SetHostAvailable(!_songHidden && !_resting && IsVisible && !_hiddenToTray);
+            _dockLyrics.SetHostAvailable(_stage==null && !_songHidden && !_resting && IsVisible && !_hiddenToTray);
         }
         else
         {
@@ -96,7 +96,7 @@ public partial class MainWindow
             return;
         }
         DockLyricsWindow dock = EnsureDockWindow();
-        dock.SetHostAvailable(!_songHidden && !_resting && IsVisible && !_hiddenToTray);
+        dock.SetHostAvailable(_stage==null && !_songHidden && !_resting && IsVisible && !_hiddenToTray);
         if (reloadLyrics && _track is not null && _playback.HasSession)
         {
             _ = LoadLyricsForTrackAsync(_track, force: true);
@@ -151,7 +151,7 @@ public partial class MainWindow
     }
     private void TickLyricsClock()
     {
-        if(_resting)return;
+        if(_resting || _stage!=null)return;
         bool active = _lyricsDocument is not null && _playback.IsPlaying && !_hiddenToTray;
         if(meetingHidden)return;
         double position=SmoothLyrics(PositionForLyrics(),active);

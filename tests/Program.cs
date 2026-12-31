@@ -40,6 +40,11 @@ class Checks
         var custom=Lume.Setup.Program.Destination(System.IO.Path.Combine(parent,"My Music 音乐"));
         if(!custom.EndsWith("Foxdrop Open") || custom!=Lume.Setup.Program.Destination(custom))
             throw new Exception("Custom install directory");
+        var warm=System.Windows.Media.Color.FromRgb(217,95,44);
+        var light=Lume.Controls.BeatVisual.ResolveColor(0,false,warm);
+        var dark=Lume.Controls.BeatVisual.ResolveColor(0,true,warm);
+        if(light.R<=light.B || light.B<195 || dark.R>80 || dark.R<=dark.B)
+            throw new Exception("Local visualizer contrast");
         var model=new WidgetSettings();
         if(model.OnlineArtwork || model.LyricsOnline)throw new Exception("Online defaults");
         var shared=ConfigCode.Encode(new WidgetSettings { OnlineArtwork=true, LyricsOnline=true, WidgetWidth=483 });

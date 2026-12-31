@@ -119,7 +119,7 @@ public partial class MainWindow
     private long _nextLayerCheck;
     internal void RepairLayer()
     {
-        if(_hwnd==0 || _exiting || _hiddenToTray || !IsVisible || WindowState==WindowState.Minimized)
+        if(_stage!=null || _hwnd==0 || _exiting || _hiddenToTray || !IsVisible || WindowState==WindowState.Minimized)
         { _acrylicBackdrop?.Hide();return; }
         if(_settings.Topmost && !_songHidden && !_resting)NativeMethods.KeepLyricsAboveForeground(_hwnd,checkTaskbars:true);
         if(_acrylicBackdrop is {Showing:true} glass && !glass.IsOrderedFor(_hwnd))glass.PlaceBelow(_hwnd);

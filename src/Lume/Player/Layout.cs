@@ -103,14 +103,14 @@ public partial class MainWindow
         Place(TitleText, start, Blend(11, 11, 8)+lower+textOffset-halfGap);
         Place(ArtistText, start, Blend(34, 36, 27)+lower+textOffset+halfGap);
         double reveal = (double)GetValue(ActionRevealProperty)*(1-SmoothStep(0,.58,idle));
-        Place(Toolbar, start + textWidth - 48, Blend(11, 12, 6) + textOffset - halfGap - 3*(1-reveal));
+        Place(Toolbar, start + textWidth - 72, Blend(11, 12, 6) + textOffset - halfGap - 3*(1-reveal));
         Toolbar.Opacity = SmoothStep(.14,1,reveal);
         Toolbar.IsHitTestVisible = reveal > .85;
         double indicator=_settings.BeatRing && _settings.BeatGain>0 && textWidth>=78?(_settings.FitMetadata?32+4*SmoothStep(78,165,textWidth):36):0;
         Beat.Visibility=indicator>0?Visibility.Visible:Visibility.Collapsed;
         // Keep the rhythm aligned with the transport when the time row disappears.
         double dockBeat=side*(1-SmoothStep(0,.92,seekPhase))*(1-SmoothStep(0,.55,reveal));
-        TitleText.Width = Math.Max(34, textWidth - Math.Max(52*reveal,indicator*dockBeat));
+        TitleText.Width = Math.Max(34, textWidth - Math.Max(76*reveal,indicator*dockBeat));
         Place(Beat,start+textWidth-31,Lerp(Canvas.GetTop(ArtistText)-1,cy-4*settle-Beat.Height*.5,dockBeat));
         ArtistText.Width = Math.Max(34, textWidth-indicator);
         double room = SmoothStep(64, 153, textWidth);

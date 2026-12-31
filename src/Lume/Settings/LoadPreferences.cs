@@ -106,6 +106,8 @@ public partial class SettingsWindow
         MemoryLyricsSwitch.IsChecked=_settings.MemoryLyrics;
         MemoryCoversSwitch.IsChecked=_settings.MemoryCovers;
         BeatBox.SelectedIndex=_settings.BeatStyle;
+        BeatColorBox.SelectedIndex=_settings.BeatColorMode;
+        ShowBeatColor();
         SongSyncSwitch.IsChecked=_settings.SongSync;
         RollingLinesSwitch.IsChecked=_settings.RollingLines;
         TimingConfidenceSwitch.IsChecked=_settings.TimingConfidence;

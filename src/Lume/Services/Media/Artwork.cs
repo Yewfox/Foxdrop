@@ -114,6 +114,7 @@ public sealed partial class MediaService
         return bytes;
     }
 
+    internal byte[]? StageSource(BitmapSource thumbnail)=>covers.Original(thumbnail);
     internal bool LeanRendering { get; set; }
     internal BitmapSource DecodeBitmap(byte[] bytes)=>covers.Decode(bytes,LeanRendering?192:320);
 }

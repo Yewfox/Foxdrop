@@ -136,7 +136,7 @@ public partial class MainWindow
     {
         if(rest==_resting)return;
         _resting=rest;
-        _dockLyrics?.SetHostAvailable(!_songHidden && !rest && IsVisible && !_hiddenToTray);
+        _dockLyrics?.SetHostAvailable(_stage==null && !_songHidden && !rest && IsVisible && !_hiddenToTray);
         if(rest)
         {
             CloseHint();

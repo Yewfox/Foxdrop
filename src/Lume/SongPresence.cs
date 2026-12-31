@@ -46,7 +46,7 @@ public partial class MainWindow
     private void FinishReveal()
     {
         SyncMonitoring();
-        _dockLyrics?.SetHostAvailable(!_resting && IsVisible && !_hiddenToTray);
+        _dockLyrics?.SetHostAvailable(_stage==null && !_resting && IsVisible && !_hiddenToTray);
         ArmFold();
         ArmTuck();
     }

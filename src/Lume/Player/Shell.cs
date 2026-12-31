@@ -48,6 +48,7 @@ public partial class MainWindow
         _menuStartup = Item(Ui.T("开机自启"), ToggleStartup, _settings.RunAtStartup);
         var exit = Item(Ui.T("退出 Foxdrop"), ExitApplication);
         menu.Items.Add(customize);
+        menu.Items.Add(Item(StageLabel,OpenStage));
         menu.Items.Add(Item(Ui.T("功能中心"),()=>{OpenSettings();if(_settingsWindow!=null)_settingsWindow.Nav14.IsChecked=true;}));
         void QuickAction(string caption,string code,Func<bool> enabled){
             var item=Item(caption,()=>{try{HubAction(code,Toast,(_,_)=>{});}catch(Exception ex){AppLog.Info("Action "+ex.GetType().Name);}});
@@ -125,7 +126,7 @@ public partial class MainWindow
         Activate();
         UpdateAcrylicHost();
         UpdateChromeState();
-        _dockLyrics?.SetHostAvailable(!_songHidden && !_resting);
+        _dockLyrics?.SetHostAvailable(_stage==null && !_songHidden && !_resting);
     }
 
     private bool AutoInkEnabled => (!Bare && _settings.Appearance == GlassAppearance.Auto) ||

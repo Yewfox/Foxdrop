@@ -9,6 +9,17 @@ namespace Lume;
 
 public partial class MainWindow
 {
+    private bool? beatDark;
+    private Color BeatTarget()
+    {
+        if(_settings.BeatColorMode==2)return GlowTint(_settings.BeatColor,Colors.White);
+        double width=GlassWidth;
+        if(_localControls && width>0 && _sampledPlayer){
+            double center=System.Windows.Controls.Canvas.GetLeft(Beat)+Beat.Width*.5;
+            beatDark=Interop.BackgroundInk.Choose(_backgroundInk.At(center/width,Beat.Width*.42/width),beatDark);
+        }else beatDark=null;
+        return Controls.BeatVisual.ResolveColor(_settings.BeatColorMode,beatDark??_resolvedLightInk,_coverPalette.Accent);
+    }
     private BeatSpectrum? _spectrum;
     private double _nextBeat,_lastSignal;
     private double _beatTick;
@@ -97,7 +108,7 @@ public partial class MainWindow
             if(_floating?.IsVisible==true)_floating.Bars(alive,_bands,pulse,dt);
         }
         if(_settings.BeatRing && _settings.BeatGain>0 && _fold<.99)
-            Beat.Update(_bands,pulse,_settings.BeatStyle,_coverPalette.Accent,_inkSecondaryBrush.Color,dt,_settings.BeatGain*.01,_fold);
+            Beat.Update(_bands,pulse,_settings.BeatStyle,BeatTarget(),_motionEnabled && !_settings.PowerLimited,dt,_settings.BeatGain*.01,_fold);
         else if(Beat.Opacity>0)Beat.Reset();
 
         double Smooth(double from,double to,double attack,double release)=>

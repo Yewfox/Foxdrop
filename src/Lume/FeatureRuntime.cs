@@ -176,7 +176,7 @@ public partial class MainWindow{
         if(hidden){
             if(!_hiddenToTray&&IsVisible){meetingWasVisible=true;HideToTray();}
             _floating?.Hide();_dockLyrics?.Hide();ribbon?.Hide();
-        }else if(meetingWasVisible){meetingWasVisible=false;_hiddenToTray=false;ShowActivated=false;if(!IsVisible&&!_songHidden)Show();SyncMonitoring();UpdateAcrylicHost();UpdateChromeState();_dockLyrics?.SetHostAvailable(!_songHidden&&!_resting);TickLyricsClock();}
+        }else if(meetingWasVisible){meetingWasVisible=false;_hiddenToTray=false;ShowActivated=false;if(!IsVisible&&!_songHidden)Show();SyncMonitoring();UpdateAcrylicHost();UpdateChromeState();_dockLyrics?.SetHostAvailable(_stage==null && !_songHidden&&!_resting);TickLyricsClock();}
     }
     bool meetingWasVisible;
     string? deskKey;

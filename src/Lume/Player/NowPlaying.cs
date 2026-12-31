@@ -162,7 +162,7 @@ public partial class MainWindow
         UpdateSongPresence(track);
         OnTrackForLyrics(track);
         if(switched)AnnounceTrack();
-        _dockLyrics?.SetHostAvailable(!_songHidden && !_resting && IsVisible && !_hiddenToTray);
+        _dockLyrics?.SetHostAvailable(_stage==null && !_songHidden && !_resting && IsVisible && !_hiddenToTray);
 
     }
 

@@ -277,6 +277,10 @@
 
           <Canvas x:Name="TrackPanel">
           <StackPanel x:Name="Toolbar" Orientation="Horizontal" Visibility="Collapsed" Opacity="0" Panel.ZIndex="2">
+            <Button x:Name="StageButton" Style="{StaticResource InlineAction}" Click="Stage_Click">
+              <Path Width="14" Height="14" Stroke="{Binding Foreground,ElementName=StageButton}" StrokeThickness="1.45"
+                    StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M1,5 V1 H5 M9,1 H13 V5 M13,9 V13 H9 M5,13 H1 V9"/>
+            </Button>
             <Button x:Name="FoldButton" Style="{StaticResource InlineAction}" AutomationProperties.Name="收起为唱片"
                     ToolTip="收起为唱片" Click="FoldButton_Click">
               <Path Width="14" Height="14" Data="M 2,7 H 12" Stroke="{Binding Foreground,ElementName=FoldButton}"

@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using Lume.Services;
 
 namespace Lume.Controls;
@@ -21,7 +22,25 @@ public sealed class BeatVisual : FrameworkElement
         pen=new Pen(ink,1.7){StartLineCap=PenLineCap.Round,EndLineCap=PenLineCap.Round,LineJoin=PenLineJoin.Round};
     }
     internal void Reset(){Array.Clear(bands);Opacity=Pulse=envelope=0;}
+    // Desktop and taskbar lyrics have their own contrast-aware foreground brushes.
     internal void Update(float[] sample,double transient,int mode,Color accent,Color text,double dt,double gain,double compact)
+    {
+        byte Mix(byte a,byte b)=>(byte)(a*.78+b*.22);
+        Update(sample,transient,mode,Color.FromRgb(Mix(text.R,accent.R),Mix(text.G,accent.G),Mix(text.B,accent.B)),false,dt,gain,compact);
+    }
+    Color? destination;
+    internal static Color ResolveColor(int mode,bool dark,Color accent)
+    {
+        // One local contrast decision for the whole spectrum. Keep the hue on both polarities.
+        double luma=.2126*accent.R+.7152*accent.G+.0722*accent.B;
+        double weight=mode==1
+            ? dark?Math.Min(1,76/Math.Max(1,luma)):Math.Min(1,83/Math.Max(1,255-luma))
+            : .18;
+        double neutral=mode==1?(dark?0:255):(dark?26:248);
+        byte Channel(byte value)=>(byte)Math.Round(neutral+(value-neutral)*weight);
+        return Color.FromRgb(Channel(accent.R),Channel(accent.G),Channel(accent.B));
+    }
+    internal void Update(float[] sample,double transient,int mode,Color color,bool animate,double dt,double gain,double compact)
     {
 
         double attack=1-Math.Exp(-dt/19),decay=1-Math.Exp(-dt/85);
@@ -41,9 +60,15 @@ public sealed class BeatVisual : FrameworkElement
         for(int i=0;!changed && i<(mode==0?2:7);i++)
             changed=Math.Abs(bands[i]-painted[i])>.009;
         style=mode;
-        var color=Color.FromRgb((byte)(text.R*.78+accent.R*.22),(byte)(text.G*.78+accent.G*.22),
-            (byte)(text.B*.78+accent.B*.22));
-        if(ink.Color!=color)ink.Color=color;
+        if(destination!=color){
+            var from=ink.Color;
+            bool smooth=animate && destination.HasValue && Opacity>.01;
+            destination=color;
+            ink.Color=color;
+            ink.BeginAnimation(SolidColorBrush.ColorProperty,smooth?
+                new ColorAnimation(from,color,TimeSpan.FromMilliseconds(165)){
+                    EasingFunction=new SineEase{EasingMode=EasingMode.EaseInOut},FillBehavior=FillBehavior.Stop}:null);
+        }
         double opacity=Math.Min(.96,energy*5)*(1-Math.Clamp(compact*2.3,0,1));
         if(opacity<.01){if(Opacity!=0)Opacity=0;return;}
         if(Math.Abs(Opacity-opacity)>.003)Opacity=opacity;

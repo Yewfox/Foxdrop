@@ -28,14 +28,14 @@ public partial class MainWindow
         InitDecorations();
         InitAtmosphere();
         InitImmersion();
-        foreach(var button in new ButtonBase[]{PrevButton,PlayButton,NextButton,SettingsButton,FoldButton})
+        foreach(var button in new ButtonBase[]{PrevButton,PlayButton,NextButton,SettingsButton,FoldButton,StageButton})
             BindMagnet(button);
         GlassHost.MouseEnter+=(_,_)=>_autoFold.Stop();
         GlassHost.MouseLeave+=(_,_)=>ArmFold();
         IsVisibleChanged+=(_,_)=>ArmFold();
         _autoFold.Tick+=(_,_)=>{
             _autoFold.Stop();
-            if(_songHidden || _resting || _edgeFold || !_settings.AutoFold || _discMode || !IsVisible || GlassHost.IsMouseOver) return;
+            if(_stage!=null || _songHidden || _resting || _edgeFold || !_settings.AutoFold || _discMode || !IsVisible || GlassHost.IsMouseOver) return;
             if(_dragPending || _dragging || _isScrubbing || _contextMenu?.IsOpen==true ||
                 _settingsWindow?.IsVisible==true) { ArmFold(); return; }
             SetDiscMode(true);
@@ -49,7 +49,7 @@ public partial class MainWindow
     private void ArmFold()
     {
         _autoFold.Stop();
-        if(_songHidden || _resting || _edgeFold || !_settings.AutoFold || !IsVisible || _discMode || GlassHost.IsMouseOver) return;
+        if(_stage!=null || _songHidden || _resting || _edgeFold || !_settings.AutoFold || !IsVisible || _discMode || GlassHost.IsMouseOver) return;
         _autoFold.Interval=TimeSpan.FromSeconds(_settings.AutoFoldSeconds);
         _autoFold.Start();
     }

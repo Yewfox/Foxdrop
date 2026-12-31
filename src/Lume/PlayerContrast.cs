@@ -90,8 +90,9 @@ public partial class MainWindow
         ButtonInk(PrevButton,Canvas.GetLeft(PrevButton)+13);
         ButtonInk(PlayButton,Canvas.GetLeft(PlayButton)+15);
         ButtonInk(NextButton,Canvas.GetLeft(NextButton)+13);
-        ButtonInk(FoldButton,Canvas.GetLeft(Toolbar)+12);
-        ButtonInk(SettingsButton,Canvas.GetLeft(Toolbar)+36);
+        ButtonInk(StageButton,Canvas.GetLeft(Toolbar)+12);
+        ButtonInk(FoldButton,Canvas.GetLeft(Toolbar)+36);
+        ButtonInk(SettingsButton,Canvas.GetLeft(Toolbar)+60);
         TimeInk(ElapsedText,Canvas.GetLeft(ElapsedText)+10);
         TimeInk(DurationText,Canvas.GetLeft(DurationText)+DurationText.Width-10);
         if(old!=PlayButton.IsLightInk)UpdateAlbumInk();
